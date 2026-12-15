@@ -12,7 +12,7 @@ Code is grouped by feature first, then by layer:
 
 ```
 io.github.tanmayvaity.stash
-├── core/            shared code: designsystem, database, common utilities, DI
+├── core/            shared code: designsystem, database, model (shared domain models), common, DI
 └── feature/<name>/
     ├── domain/      models, repository interfaces, use cases (pure Kotlin, no Android imports)
     ├── data/        repository implementations, DAOs/DataStore mapping, DI modules
