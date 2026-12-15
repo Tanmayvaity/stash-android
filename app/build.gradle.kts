@@ -89,6 +89,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.okhttp)
     implementation(libs.jsoup)
+    implementation(libs.mlkit.genai.prompt)
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
