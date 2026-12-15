@@ -6,9 +6,10 @@ on:
   pull_request:
 
 concurrency:
-  group: ci-${{ github.ref }}
-  # Only cancel superseded PR runs; every commit on main gets its own result.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # PR runs share a group so a new push cancels the old run; pushes to main are
+  # grouped per commit so every commit gets its own result.
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   build:
