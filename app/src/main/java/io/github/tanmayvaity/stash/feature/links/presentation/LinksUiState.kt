@@ -1,0 +1,49 @@
+package io.github.tanmayvaity.stash.feature.links.presentation
+
+import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
+
+data class LinksUiState(
+    val query: String = "",
+    val chips: List<FilterChipUi> = listOf(FilterChipUi(categoryId = null, label = "All", selected = true)),
+    val groups: List<LinkGroupUi> = emptyList(),
+    val totalLinks: Int = 0,
+    val categoryCount: Int = 0,
+    val autoSortEnabled: Boolean = true,
+    val isLoading: Boolean = true,
+) {
+    val summary: String
+        get() = buildString {
+            append(if (totalLinks == 1) "1 link" else "$totalLinks links")
+            append(" in ")
+            append(if (categoryCount == 1) "1 category" else "$categoryCount categories")
+            if (autoSortEnabled) append(", sorted for you")
+        }
+
+    val isEmpty: Boolean get() = !isLoading && groups.isEmpty()
+}
+
+/** A filter chip; [categoryId] null is the "All" chip. */
+data class FilterChipUi(val categoryId: Long?, val label: String, val selected: Boolean)
+
+data class LinkGroupUi(val group: DateGroup, val links: List<LinkItemUi>) {
+    val label: String
+        get() = when (group) {
+            DateGroup.Today -> "Today"
+            DateGroup.Yesterday -> "Yesterday"
+            DateGroup.ThisWeek -> "This week"
+            DateGroup.Earlier -> "Earlier"
+        }
+}
+
+data class LinkItemUi(
+    val id: Long,
+    val title: String,
+    val url: String,
+    val domain: String,
+    val time: String,
+    val category: Category?,
+    val autoSorted: Boolean,
+) {
+    val letter: String get() = domain.firstOrNull()?.uppercase() ?: "#"
+}

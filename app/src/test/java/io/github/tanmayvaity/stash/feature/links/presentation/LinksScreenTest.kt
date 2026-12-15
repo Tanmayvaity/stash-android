@@ -1,0 +1,91 @@
+package io.github.tanmayvaity.stash.feature.links.presentation
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.tanmayvaity.stash.core.designsystem.theme.StashTheme
+import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
+import io.github.tanmayvaity.stash.testing.TestData.dev
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "w390dp-h844dp-xxhdpi")
+class LinksScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val item = LinkItemUi(
+        id = 1,
+        title = "Writing a memory allocator in C, step by step",
+        url = "https://github.com/example/malloc",
+        domain = "github.com",
+        time = "2h ago",
+        category = dev,
+        autoSorted = true,
+    )
+
+    private val state = LinksUiState(
+        chips = listOf(FilterChipUi(null, "All", true), FilterChipUi(dev.id, "Dev", false)),
+        groups = listOf(LinkGroupUi(DateGroup.Today, listOf(item))),
+        totalLinks = 1,
+        categoryCount = 1,
+        isLoading = false,
+    )
+
+    @Test
+    fun rendersMockupSections() {
+        compose.setContent { StashTheme(darkTheme = false) { LinksScreen(state, {}, {}, LinksActions()) } }
+
+        compose.onNodeWithText("Your links").assertIsDisplayed()
+        compose.onNodeWithText("1 link in 1 category, sorted for you").assertIsDisplayed()
+        compose.onNodeWithText("Auto-sort is on").assertIsDisplayed()
+        compose.onNodeWithText("Today").assertIsDisplayed()
+        compose.onNodeWithText(item.title).assertIsDisplayed()
+        compose.onNodeWithText("github.com · 2h ago").assertIsDisplayed()
+        compose.onNodeWithText("Save link").assertIsDisplayed()
+        compose.onAllNodesWithContentDescription("Auto-sorted").fetchSemanticsNodes().size.let { assertEquals(1, it) }
+    }
+
+    @Test
+    fun forwardsActions() {
+        var copied: LinkItemUi? = null
+        var filter: Long? = -1
+        var saved = false
+        compose.setContent {
+            StashTheme(darkTheme = false) {
+                LinksScreen(
+                    state = state,
+                    onQueryChange = {},
+                    onFilterSelected = { filter = it },
+                    actions = LinksActions(onSaveLink = { saved = true }, onCopyLink = { copied = it }),
+                )
+            }
+        }
+
+        compose.onNodeWithContentDescription("Copy link").performClick()
+        compose.onAllNodesWithText("Dev")[0].performClick() // chip comes before the tag
+        compose.onNodeWithText("Save link").performClick()
+
+        assertEquals(item, copied)
+        assertEquals(dev.id, filter)
+        assertEquals(true, saved)
+    }
+
+    @Test
+    fun showsEmptyStateWhenSearchFindsNothing() {
+        compose.setContent {
+            StashTheme(darkTheme = false) {
+                LinksScreen(state.copy(groups = emptyList(), query = "zzz"), {}, {}, LinksActions())
+            }
+        }
+        compose.onNodeWithText("Nothing matches that. Try another search or category.").assertIsDisplayed()
+    }
+}
