@@ -83,6 +83,7 @@ class SettingsTest {
         }
         compose.onNodeWithText("Categories and site rules").assertIsDisplayed()
         compose.onNodeWithText("6 · 3 rules").assertIsDisplayed()
+        compose.onNodeWithText("Use on-device AI").assertIsDisplayed()
         compose.onNodeWithText("Ask before sorting").performClick()
         compose.onNodeWithText("Markdown").performScrollTo().performClick()
         compose.onNodeWithText("Export links").performScrollTo().performClick()

@@ -35,6 +35,9 @@ import io.github.tanmayvaity.stash.core.designsystem.component.SwitchRow
 import io.github.tanmayvaity.stash.core.designsystem.theme.groupedShape
 import io.github.tanmayvaity.stash.core.designsystem.util.LocalSnackbarHostState
 import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.feature.ai.domain.AiAvailability
+import io.github.tanmayvaity.stash.feature.ai.presentation.OnDeviceAiUiState
+import io.github.tanmayvaity.stash.feature.ai.presentation.OnDeviceAiViewModel
 import io.github.tanmayvaity.stash.feature.backup.domain.model.ExportFormat
 import io.github.tanmayvaity.stash.feature.backup.presentation.BackupViewModel
 import io.github.tanmayvaity.stash.feature.backup.presentation.CreateTypedDocument
@@ -51,8 +54,10 @@ fun SettingsRoute(
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: SettingsViewModel = hiltViewModel(),
     backupViewModel: BackupViewModel = hiltViewModel(),
+    aiViewModel: OnDeviceAiViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val ai by aiViewModel.uiState.collectAsStateWithLifecycle()
     val backupBusy by backupViewModel.busy.collectAsStateWithLifecycle()
     val snackbars = LocalSnackbarHostState.current
     LaunchedEffect(backupViewModel) {
@@ -97,10 +102,15 @@ fun SettingsRoute(
             onToggle = viewModel::onToggle,
             onCopyFormat = viewModel::onCopyFormat,
             onDeleteAllLinks = viewModel::onDeleteAllLinks,
+            onUseOnDeviceAi = { on ->
+                viewModel.onToggle(Toggle.UseOnDeviceAi, on)
+                if (on && ai.availability == AiAvailability.Downloadable) aiViewModel.onDownload()
+            },
             onExport = { pickFormat = true },
             onImport = { importLauncher.launch(importMimeTypes) },
         ),
         backupBusy = backupBusy,
+        ai = ai,
         version = version,
         modifier = modifier,
         contentPadding = contentPadding,
@@ -113,6 +123,7 @@ data class SettingsActions(
     val onToggle: (Toggle, Boolean) -> Unit = { _, _ -> },
     val onCopyFormat: (CopyFormat) -> Unit = {},
     val onDeleteAllLinks: () -> Unit = {},
+    val onUseOnDeviceAi: (Boolean) -> Unit = {},
     val onExport: () -> Unit = {},
     val onImport: () -> Unit = {},
 )
@@ -140,6 +151,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     version: String? = null,
     backupBusy: Boolean = false,
+    ai: OnDeviceAiUiState = OnDeviceAiUiState(),
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -155,7 +167,7 @@ fun SettingsScreen(
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
             SectionHeader("Auto-sort", Modifier.padding(top = 0.dp))
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                val count = autoSortRows.size + 1
+                val count = autoSortRows.size + 2
                 autoSortRows.forEachIndexed { i, row ->
                     SwitchRow(
                         title = row.title,
@@ -165,6 +177,13 @@ fun SettingsScreen(
                         shape = groupedShape(i, count),
                     )
                 }
+                SwitchRow(
+                    title = "Use on-device AI",
+                    subtitle = ai.subtitle(settings.useOnDeviceAi),
+                    checked = ai.isOn(settings.useOnDeviceAi),
+                    onCheckedChange = actions.onUseOnDeviceAi,
+                    shape = groupedShape(autoSortRows.size, count),
+                )
                 NavigationRow(
                     title = "Categories and site rules",
                     value = state.categoriesValue,
