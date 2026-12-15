@@ -1,0 +1,62 @@
+package io.github.tanmayvaity.stash.feature.categories.presentation.component
+
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.tanmayvaity.stash.core.designsystem.component.ScallopBadge
+import io.github.tanmayvaity.stash.core.designsystem.icon.CategoryIcons
+import io.github.tanmayvaity.stash.core.designsystem.theme.colors
+import io.github.tanmayvaity.stash.feature.categories.domain.model.CategoryWithCount
+import io.github.tanmayvaity.stash.feature.categories.presentation.countLabel
+
+/** Pastel category tile from the mockup grid; corners tighten while pressed. */
+@Composable
+fun CategoryCard(item: CategoryWithCount, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val palette = item.category.colors
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val radius by animateDpAsState(if (pressed) 12.dp else 28.dp, tween(300), label = "card-radius")
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(radius),
+        color = palette.container,
+        contentColor = palette.onContainer,
+        interactionSource = interaction,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            ScallopBadge(spec = palette.shape, color = palette.accent) {
+                Icon(CategoryIcons.forKey(item.category.iconKey), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+            }
+            Column {
+                Text(
+                    item.category.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(item.countLabel(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            }
+        }
+    }
+}

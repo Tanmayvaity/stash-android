@@ -3,9 +3,13 @@ package io.github.tanmayvaity.stash.testing
 import io.github.tanmayvaity.stash.core.model.Category
 import io.github.tanmayvaity.stash.core.model.Link
 import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
+import io.github.tanmayvaity.stash.feature.categories.domain.SiteRuleRepository
+import io.github.tanmayvaity.stash.feature.categories.domain.model.CategoryWithCount
+import io.github.tanmayvaity.stash.core.model.SiteRule
 import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 class FakeLinkRepository(initial: List<Link> = emptyList()) : LinkRepository {
@@ -26,9 +30,39 @@ class FakeCategoryRepository(initial: List<Category> = listOf(TestData.dev, Test
     override suspend fun findByName(name: String): Category? =
         categories.value.find { it.name.equals(name.trim(), ignoreCase = true) }
 
+    val counts = MutableStateFlow<Map<Long, Int>>(emptyMap())
+
+    override fun observeCategoriesWithCounts(): Flow<List<CategoryWithCount>> =
+        combine(categories, counts) { list, c -> list.map { CategoryWithCount(it, c[it.id] ?: 0) } }
+
+    override suspend fun renameCategory(id: Long, name: String) {
+        categories.value = categories.value.map { if (it.id == id) it.copy(name = name) else it }
+    }
+
+    override suspend fun deleteCategory(id: Long) {
+        categories.value = categories.value.filterNot { it.id == id }
+    }
+
     override suspend fun createCategory(name: String, colorIndex: Int, iconKey: String): Category {
         val created = Category((categories.value.maxOfOrNull { it.id } ?: 0) + 1, name, colorIndex, iconKey)
         categories.value = categories.value + created
         return created
+    }
+}
+
+class FakeSiteRuleRepository(initial: List<SiteRule> = emptyList()) : SiteRuleRepository {
+    val rules = MutableStateFlow(initial)
+
+    override fun observeRules(): Flow<List<SiteRule>> = rules
+    override suspend fun getRules(): List<SiteRule> = rules.value
+
+    override suspend fun addRule(domain: String, categoryId: Long) {
+        val category = TestData.categories.first { it.id == categoryId }
+        rules.value = rules.value.filterNot { it.domain == domain } +
+            SiteRule((rules.value.maxOfOrNull { it.id } ?: 0) + 1, domain, category)
+    }
+
+    override suspend fun deleteRule(id: Long) {
+        rules.value = rules.value.filterNot { it.id == id }
     }
 }

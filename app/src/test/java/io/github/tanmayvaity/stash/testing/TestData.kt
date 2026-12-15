@@ -16,6 +16,8 @@ object TestData {
 
     val dev = Category(1, "Dev", 0, "code")
     val ai = Category(2, "AI", 1, "bot")
+    val videos = Category(4, "Videos", 3, "play")
+    val categories = listOf(dev, ai, videos)
 
     fun link(
         id: Long,

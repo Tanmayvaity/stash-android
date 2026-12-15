@@ -7,4 +7,9 @@ interface SiteRuleRepository {
     fun observeRules(): Flow<List<SiteRule>>
 
     suspend fun getRules(): List<SiteRule>
+
+    /** Adds a rule, replacing any existing rule for the same domain. */
+    suspend fun addRule(domain: String, categoryId: Long)
+
+    suspend fun deleteRule(id: Long)
 }

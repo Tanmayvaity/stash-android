@@ -1,0 +1,207 @@
+package io.github.tanmayvaity.stash.feature.categories.presentation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.tanmayvaity.stash.core.designsystem.component.CategoryNameDialog
+import io.github.tanmayvaity.stash.core.designsystem.component.LargeScreenHeader
+import io.github.tanmayvaity.stash.core.designsystem.component.OutlinedPillButton
+import io.github.tanmayvaity.stash.core.designsystem.component.SectionHeader
+import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
+import io.github.tanmayvaity.stash.core.designsystem.theme.groupedShape
+import io.github.tanmayvaity.stash.core.designsystem.util.LocalSnackbarHostState
+import io.github.tanmayvaity.stash.feature.categories.presentation.component.AddSiteRuleDialog
+import io.github.tanmayvaity.stash.feature.categories.presentation.component.CategoryActionsSheet
+import io.github.tanmayvaity.stash.feature.categories.presentation.component.CategoryCard
+import io.github.tanmayvaity.stash.feature.categories.presentation.component.DeleteCategoryDialog
+import io.github.tanmayvaity.stash.feature.categories.presentation.component.SiteRuleRow
+
+@Composable
+fun CategoriesRoute(
+    onBack: () -> Unit,
+    onShowLinks: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+    viewModel: CategoriesViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbars = LocalSnackbarHostState.current
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                is CategoriesEffect.Message -> snackbars.showSnackbar(effect.text)
+                CategoriesEffect.ShowLinks -> onShowLinks()
+            }
+        }
+    }
+    CategoriesScreen(
+        state = state,
+        actions = CategoriesActions(
+            onBack = onBack,
+            onShowLinks = viewModel::onShowLinks,
+            onCreate = viewModel::onCreate,
+            onRename = viewModel::onRename,
+            onDelete = viewModel::onDelete,
+            onAddRule = viewModel::onAddRule,
+            onDeleteRule = viewModel::onDeleteRule,
+        ),
+        modifier = modifier,
+        contentPadding = contentPadding,
+    )
+}
+
+data class CategoriesActions(
+    val onBack: () -> Unit = {},
+    val onShowLinks: (Long) -> Unit = {},
+    val onCreate: (String) -> Unit = {},
+    val onRename: (Long, String) -> Unit = { _, _ -> },
+    val onDelete: (Long) -> Unit = {},
+    val onAddRule: (String, Long) -> Unit = { _, _ -> },
+    val onDeleteRule: (Long) -> Unit = {},
+)
+
+
+@Composable
+fun CategoriesScreen(
+    state: CategoriesUiState,
+    actions: CategoriesActions,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+    topContent: @Composable () -> Unit = {},
+) {
+    var creating by rememberSaveable { mutableStateOf(false) }
+    var addingRule by rememberSaveable { mutableStateOf(false) }
+    var actionsFor by rememberSaveable { mutableStateOf<Long?>(null) }
+    var renaming by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    Column(
+        modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+            .verticalScroll(rememberScrollState()),
+    ) {
+        LargeScreenHeader(title = "Categories", subtitle = state.summary, onBack = actions.onBack)
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp)) {
+            topContent()
+
+            SectionHeader("Your categories", Modifier.padding(bottom = 2.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                state.categories.chunked(2).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { item ->
+                            CategoryCard(item, onClick = { actionsFor = item.category.id }, modifier = Modifier.weight(1f))
+                        }
+                        if (row.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+            OutlinedPillButton(
+                text = "New category",
+                icon = StashIcons.Plus,
+                onClick = { creating = true },
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            )
+
+            Column(Modifier.padding(start = 16.dp, top = 28.dp, bottom = 10.dp)) {
+                Text("Site rules", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(
+                    "Links from these sites always skip auto-sorting.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                val count = state.rules.size + 1
+                state.rules.forEachIndexed { index, rule ->
+                    SiteRuleRow(rule, shape = groupedShape(index, count), onRemove = { actions.onDeleteRule(rule.id) })
+                }
+                Surface(
+                    onClick = { addingRule = true },
+                    enabled = state.categories.isNotEmpty(),
+                    shape = groupedShape(count - 1, count),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        Modifier.heightIn(min = 56.dp).padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(StashIcons.Plus, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Text("Add a site rule", style = MaterialTheme.typography.titleSmall)
+                    }
+                }
+            }
+        }
+    }
+
+    val selected = state.categories.find { it.category.id == actionsFor }
+    if (selected != null) {
+        CategoryActionsSheet(
+            item = selected,
+            onShowLinks = { actionsFor = null; actions.onShowLinks(selected.category.id) },
+            onRename = { actionsFor = null; renaming = selected.category.id },
+            onDelete = { actionsFor = null; deleting = selected.category.id },
+            onDismiss = { actionsFor = null },
+        )
+    }
+    if (creating) {
+        CategoryNameDialog(
+            title = "New category",
+            confirmLabel = "Create",
+            onConfirm = { creating = false; actions.onCreate(it) },
+            onDismiss = { creating = false },
+        )
+    }
+    state.categories.find { it.category.id == renaming }?.let { item ->
+        CategoryNameDialog(
+            title = "Rename category",
+            confirmLabel = "Rename",
+            initialName = item.category.name,
+            onConfirm = { renaming = null; actions.onRename(item.category.id, it) },
+            onDismiss = { renaming = null },
+        )
+    }
+    state.categories.find { it.category.id == deleting }?.let { item ->
+        DeleteCategoryDialog(
+            name = item.category.name,
+            linkCount = item.linkCount,
+            onConfirm = { deleting = null; actions.onDelete(item.category.id) },
+            onDismiss = { deleting = null },
+        )
+    }
+    if (addingRule) {
+        AddSiteRuleDialog(
+            categories = state.plainCategories,
+            onAdd = { site, id -> addingRule = false; actions.onAddRule(site, id) },
+            onDismiss = { addingRule = false },
+        )
+    }
+}

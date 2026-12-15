@@ -1,0 +1,26 @@
+package io.github.tanmayvaity.stash.feature.categories.presentation
+
+import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.model.SiteRule
+import io.github.tanmayvaity.stash.feature.categories.domain.model.CategoryWithCount
+
+data class CategoriesUiState(
+    val categories: List<CategoryWithCount> = emptyList(),
+    val rules: List<SiteRule> = emptyList(),
+    val totalLinks: Int = 0,
+) {
+    val summary: String
+        get() {
+            val c = categories.size
+            return "${if (c == 1) "1 category" else "$c categories"} · ${if (totalLinks == 1) "1 link" else "$totalLinks links"}"
+        }
+
+    val plainCategories: List<Category> get() = categories.map { it.category }
+}
+
+fun CategoryWithCount.countLabel(): String = if (linkCount == 1) "1 link" else "$linkCount links"
+
+sealed interface CategoriesEffect {
+    data class Message(val text: String) : CategoriesEffect
+    data object ShowLinks : CategoriesEffect
+}

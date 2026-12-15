@@ -1,0 +1,96 @@
+package io.github.tanmayvaity.stash.feature.categories.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
+import io.github.tanmayvaity.stash.feature.categories.domain.SiteRuleRepository
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.AddSiteRuleResult
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.AddSiteRuleUseCase
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryResult
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryUseCase
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.DeleteCategoryUseCase
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.DeleteSiteRuleUseCase
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.RenameCategoryUseCase
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.RenameResult
+import io.github.tanmayvaity.stash.feature.links.domain.LinkFilterSelection
+import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
+import io.github.tanmayvaity.stash.feature.links.domain.model.LinkFilter
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class CategoriesViewModel @Inject constructor(
+    categoryRepository: CategoryRepository,
+    siteRuleRepository: SiteRuleRepository,
+    linkRepository: LinkRepository,
+    private val createCategory: CreateCategoryUseCase,
+    private val renameCategory: RenameCategoryUseCase,
+    private val deleteCategory: DeleteCategoryUseCase,
+    private val addSiteRule: AddSiteRuleUseCase,
+    private val deleteSiteRule: DeleteSiteRuleUseCase,
+    private val filterSelection: LinkFilterSelection,
+) : ViewModel() {
+
+    val uiState: StateFlow<CategoriesUiState> = combine(
+        categoryRepository.observeCategoriesWithCounts(),
+        siteRuleRepository.observeRules(),
+        linkRepository.observeLinkCount(),
+    ) { categories, rules, count -> CategoriesUiState(categories, rules, count) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CategoriesUiState())
+
+    private val _effects = Channel<CategoriesEffect>(Channel.BUFFERED)
+    val effects: Flow<CategoriesEffect> = _effects.receiveAsFlow()
+
+    fun onShowLinks(categoryId: Long) {
+        filterSelection.select(LinkFilter.InCategory(categoryId))
+        _effects.trySend(CategoriesEffect.ShowLinks)
+    }
+
+    fun onCreate(name: String) = launch {
+        when (val result = createCategory(name)) {
+            is CreateCategoryResult.Created -> Unit
+            is CreateCategoryResult.AlreadyExists -> message("${result.category.name} already exists")
+            CreateCategoryResult.BlankName -> message("Give the category a name")
+            CreateCategoryResult.TooLong -> message("Keep the name under ${CreateCategoryUseCase.MAX_LENGTH} characters")
+        }
+    }
+
+    fun onRename(id: Long, name: String) = launch {
+        when (renameCategory(id, name)) {
+            RenameResult.Renamed -> Unit
+            RenameResult.BlankName -> message("Give the category a name")
+            RenameResult.TooLong -> message("Keep the name under ${CreateCategoryUseCase.MAX_LENGTH} characters")
+            RenameResult.NameTaken -> message("Another category already has that name")
+        }
+    }
+
+    fun onDelete(id: Long) = launch {
+        val name = uiState.value.categories.find { it.category.id == id }?.category?.name
+        deleteCategory(id)
+        if (filterSelection.filter.value == LinkFilter.InCategory(id)) filterSelection.select(LinkFilter.All)
+        if (name != null) message("Deleted $name")
+    }
+
+    fun onAddRule(site: String, categoryId: Long) = launch {
+        when (addSiteRule(site, categoryId)) {
+            is AddSiteRuleResult.Added -> Unit
+            AddSiteRuleResult.InvalidSite -> message("Enter a site like youtube.com")
+        }
+    }
+
+    fun onDeleteRule(id: Long) = launch { deleteSiteRule(id) }
+
+    private suspend fun message(text: String) = _effects.send(CategoriesEffect.Message(text))
+
+    private fun launch(block: suspend () -> Unit) {
+        viewModelScope.launch { block() }
+    }
+}

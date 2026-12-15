@@ -1,0 +1,23 @@
+package io.github.tanmayvaity.stash.feature.categories.domain.usecase
+
+import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
+import javax.inject.Inject
+
+sealed interface RenameResult {
+    data object Renamed : RenameResult
+    data object BlankName : RenameResult
+    data object TooLong : RenameResult
+    data object NameTaken : RenameResult
+}
+
+class RenameCategoryUseCase @Inject constructor(private val repository: CategoryRepository) {
+    suspend operator fun invoke(id: Long, name: String): RenameResult {
+        val clean = name.trim().replace(Regex("\\s+"), " ")
+        if (clean.isEmpty()) return RenameResult.BlankName
+        if (clean.length > CreateCategoryUseCase.MAX_LENGTH) return RenameResult.TooLong
+        val existing = repository.findByName(clean)
+        if (existing != null && existing.id != id) return RenameResult.NameTaken
+        repository.renameCategory(id, clean)
+        return RenameResult.Renamed
+    }
+}

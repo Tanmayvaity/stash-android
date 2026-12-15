@@ -1,6 +1,7 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
 import app.cash.turbine.test
+import io.github.tanmayvaity.stash.feature.links.data.InMemoryLinkFilterSelection
 import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.FilterLinksUseCase
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.FormatLinkTextUseCase
@@ -37,6 +38,7 @@ class LinksViewModelTest {
         observeLinkGroups = ObserveLinkGroupsUseCase(links, FilterLinksUseCase(), GroupLinksByDateUseCase(TestData.clock)),
         linkRepository = links,
         categoryRepository = categories,
+        filterSelection = InMemoryLinkFilterSelection(),
         formatLinkText = FormatLinkTextUseCase(),
         clock = TestData.clock,
     )

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.tanmayvaity.stash.core.model.Category
 import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
+import io.github.tanmayvaity.stash.feature.links.domain.LinkFilterSelection
 import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
 import io.github.tanmayvaity.stash.feature.links.domain.model.LinkFilter
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.ObserveLinkGroupsUseCase
@@ -27,12 +28,13 @@ class LinksViewModel @Inject constructor(
     observeLinkGroups: ObserveLinkGroupsUseCase,
     linkRepository: LinkRepository,
     categoryRepository: CategoryRepository,
+    private val filterSelection: LinkFilterSelection,
     private val formatLinkText: FormatLinkTextUseCase,
     private val clock: Clock,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
-    private val filter = MutableStateFlow<LinkFilter>(LinkFilter.All)
+    private val filter = filterSelection.filter
     private val sharingId = MutableStateFlow<Long?>(null)
 
     private val _effects = Channel<LinksEffect>(Channel.BUFFERED)
@@ -81,7 +83,7 @@ class LinksViewModel @Inject constructor(
     }
 
     fun onFilterSelected(categoryId: Long?) {
-        filter.value = categoryId?.let { LinkFilter.InCategory(it) } ?: LinkFilter.All
+        filterSelection.select(categoryId?.let { LinkFilter.InCategory(it) } ?: LinkFilter.All)
     }
 
     fun onCopy(item: LinkItemUi) {

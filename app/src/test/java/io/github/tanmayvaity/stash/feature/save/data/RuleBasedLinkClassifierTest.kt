@@ -2,10 +2,9 @@ package io.github.tanmayvaity.stash.feature.save.data
 
 import io.github.tanmayvaity.stash.core.model.Category
 import io.github.tanmayvaity.stash.core.model.SiteRule
-import io.github.tanmayvaity.stash.feature.categories.domain.SiteRuleRepository
+import io.github.tanmayvaity.stash.testing.FakeSiteRuleRepository
 import io.github.tanmayvaity.stash.feature.save.domain.model.LinkToClassify
 import io.github.tanmayvaity.stash.feature.save.domain.model.MatchStrength
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -20,10 +19,7 @@ class RuleBasedLinkClassifierTest {
     private val categories = listOf(dev, ai, videos, recipes)
 
     private fun classifier(vararg rules: SiteRule) = RuleBasedLinkClassifier(
-        object : SiteRuleRepository {
-            override fun observeRules() = flowOf(rules.toList())
-            override suspend fun getRules() = rules.toList()
-        },
+        FakeSiteRuleRepository(rules.toList()),
     )
 
     private fun link(domain: String, title: String?, description: String? = null) =
