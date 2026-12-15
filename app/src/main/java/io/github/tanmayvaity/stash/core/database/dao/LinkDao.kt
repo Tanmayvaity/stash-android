@@ -1,0 +1,46 @@
+package io.github.tanmayvaity.stash.core.database.dao
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import io.github.tanmayvaity.stash.core.database.entity.LinkEntity
+import io.github.tanmayvaity.stash.core.database.entity.LinkWithCategory
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface LinkDao {
+    @Transaction
+    @Query("SELECT * FROM links ORDER BY created_at DESC")
+    fun observeAll(): Flow<List<LinkWithCategory>>
+
+    @Transaction
+    @Query("SELECT * FROM links WHERE id = :id")
+    suspend fun getById(id: Long): LinkWithCategory?
+
+    @Query("SELECT * FROM links WHERE url = :url LIMIT 1")
+    suspend fun getByUrl(url: String): LinkEntity?
+
+    @Query("SELECT * FROM links ORDER BY created_at DESC")
+    suspend fun getAll(): List<LinkEntity>
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insert(link: LinkEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAllIgnoringDuplicates(links: List<LinkEntity>): List<Long>
+
+    @Update
+    suspend fun update(link: LinkEntity)
+
+    @Query("DELETE FROM links WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM links")
+    suspend fun deleteAll()
+
+    @Query("SELECT COUNT(*) FROM links")
+    fun observeCount(): Flow<Int>
+}
