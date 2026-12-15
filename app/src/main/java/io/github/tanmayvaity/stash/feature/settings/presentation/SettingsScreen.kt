@@ -1,5 +1,7 @@
 package io.github.tanmayvaity.stash.feature.settings.presentation
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -33,6 +35,10 @@ import io.github.tanmayvaity.stash.core.designsystem.component.SwitchRow
 import io.github.tanmayvaity.stash.core.designsystem.theme.groupedShape
 import io.github.tanmayvaity.stash.core.designsystem.util.LocalSnackbarHostState
 import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.feature.backup.domain.model.ExportFormat
+import io.github.tanmayvaity.stash.feature.backup.presentation.BackupViewModel
+import io.github.tanmayvaity.stash.feature.backup.presentation.CreateTypedDocument
+import io.github.tanmayvaity.stash.feature.backup.presentation.component.ExportFormatDialog
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.settings.domain.isOn
 import io.github.tanmayvaity.stash.feature.settings.presentation.component.CopyFormatPicker
@@ -44,9 +50,34 @@ fun SettingsRoute(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: SettingsViewModel = hiltViewModel(),
+    backupViewModel: BackupViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val backupBusy by backupViewModel.busy.collectAsStateWithLifecycle()
     val snackbars = LocalSnackbarHostState.current
+    LaunchedEffect(backupViewModel) {
+        backupViewModel.messages.collect { snackbars.showSnackbar(it) }
+    }
+    var exportFormat by rememberSaveable { mutableStateOf<ExportFormat?>(null) }
+    var pickFormat by rememberSaveable { mutableStateOf(false) }
+    val exportLauncher = rememberLauncherForActivityResult(CreateTypedDocument()) { uri ->
+        val format = exportFormat
+        if (uri != null && format != null) backupViewModel.onExport(format, uri.toString())
+        exportFormat = null
+    }
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) backupViewModel.onImport(uri.toString())
+    }
+    if (pickFormat) {
+        ExportFormatDialog(
+            onPick = { format ->
+                pickFormat = false
+                exportFormat = format
+                exportLauncher.launch(format.mimeType to backupViewModel.fileName(format))
+            },
+            onDismiss = { pickFormat = false },
+        )
+    }
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
             when (effect) {
@@ -66,7 +97,10 @@ fun SettingsRoute(
             onToggle = viewModel::onToggle,
             onCopyFormat = viewModel::onCopyFormat,
             onDeleteAllLinks = viewModel::onDeleteAllLinks,
+            onExport = { pickFormat = true },
+            onImport = { importLauncher.launch(importMimeTypes) },
         ),
+        backupBusy = backupBusy,
         version = version,
         modifier = modifier,
         contentPadding = contentPadding,
@@ -79,7 +113,11 @@ data class SettingsActions(
     val onToggle: (Toggle, Boolean) -> Unit = { _, _ -> },
     val onCopyFormat: (CopyFormat) -> Unit = {},
     val onDeleteAllLinks: () -> Unit = {},
+    val onExport: () -> Unit = {},
+    val onImport: () -> Unit = {},
 )
+
+private val importMimeTypes = arrayOf("text/html", "application/json", "text/csv", "text/comma-separated-values", "text/plain", "application/octet-stream")
 
 private data class ToggleRow(val toggle: Toggle, val title: String, val subtitle: String)
 
@@ -101,6 +139,7 @@ fun SettingsScreen(
     actions: SettingsActions,
     modifier: Modifier = Modifier,
     version: String? = null,
+    backupBusy: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -163,6 +202,28 @@ fun SettingsScreen(
                     shape = groupedShape(1, 2),
                 )
             }
+
+            SectionHeader("Your data")
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                NavigationRow(
+                    title = "Export links",
+                    value = if (backupBusy) "Working…" else "JSON, CSV or HTML",
+                    onClick = { if (!backupBusy) actions.onExport() },
+                    shape = groupedShape(0, 2),
+                )
+                NavigationRow(
+                    title = "Import links",
+                    value = "Stash backup or browser bookmarks",
+                    onClick = { if (!backupBusy) actions.onImport() },
+                    shape = groupedShape(1, 2),
+                )
+            }
+            Text(
+                "Everything stays on this phone. Exports are plain files you can keep anywhere.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
 
             PillButton(
                 text = "Delete all links",

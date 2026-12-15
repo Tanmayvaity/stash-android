@@ -65,11 +65,18 @@ class SettingsTest {
     fun screenShowsSectionsAndForwardsActions() {
         var toggled: Pair<Toggle, Boolean>? = null
         var format: CopyFormat? = null
+        var exported = false
+        var imported = false
         compose.setContent {
             StashTheme(darkTheme = false) {
                 SettingsScreen(
                     state = SettingsUiState(categoryCount = 6, ruleCount = 3, linkCount = 8),
-                    actions = SettingsActions(onToggle = { t, on -> toggled = t to on }, onCopyFormat = { format = it }),
+                    actions = SettingsActions(
+                        onToggle = { t, on -> toggled = t to on },
+                        onCopyFormat = { format = it },
+                        onExport = { exported = true },
+                        onImport = { imported = true },
+                    ),
                     version = "1.0",
                 )
             }
@@ -78,8 +85,12 @@ class SettingsTest {
         compose.onNodeWithText("6 · 3 rules").assertIsDisplayed()
         compose.onNodeWithText("Ask before sorting").performClick()
         compose.onNodeWithText("Markdown").performScrollTo().performClick()
+        compose.onNodeWithText("Export links").performScrollTo().performClick()
+        compose.onNodeWithText("Import links").performScrollTo().performClick()
         compose.onNodeWithText("Stash 1.0").performScrollTo().assertIsDisplayed()
         assertEquals(Toggle.AskBeforeSorting to true, toggled)
         assertEquals(CopyFormat.Markdown, format)
+        assertEquals(true, exported)
+        assertEquals(true, imported)
     }
 }
