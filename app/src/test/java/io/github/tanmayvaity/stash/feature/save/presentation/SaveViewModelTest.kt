@@ -14,6 +14,10 @@ import io.github.tanmayvaity.stash.feature.save.domain.usecase.PrepareLinkUseCas
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.SaveLinkUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.SuggestTagsUseCase
 import io.github.tanmayvaity.stash.testing.FakeCategoryRepository
+import io.github.tanmayvaity.stash.testing.FakeSettingsRepository
+import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.GetSaveOptionsUseCase
+import io.mockk.coVerify
 import io.github.tanmayvaity.stash.testing.MainDispatcherRule
 import io.github.tanmayvaity.stash.testing.TestData
 import io.github.tanmayvaity.stash.testing.TestData.ai
@@ -37,6 +41,7 @@ class SaveViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule(StandardTestDispatcher())
 
     private val categories = FakeCategoryRepository()
+    private val settings = FakeSettingsRepository()
     private val fetcher = mockk<LinkPreviewFetcher>()
     private val classifier = mockk<LinkClassifier>()
     private val repo = mockk<SaveRepository>()
@@ -56,6 +61,7 @@ class SaveViewModelTest {
         prepareLink = PrepareLinkUseCase(ParseLinkUseCase(), fetcher, classifier, SuggestTagsUseCase(), repo),
         saveLink = SaveLinkUseCase(repo),
         createCategory = CreateCategoryUseCase(categories),
+        getSaveOptions = GetSaveOptionsUseCase(settings),
     )
 
     @Test
@@ -147,5 +153,16 @@ class SaveViewModelTest {
         vm.onCreateCategory("Recipes")
         advanceUntilIdle()
         assertEquals("Save to Recipes", vm.uiState.value.saveLabel)
+    }
+
+    @Test
+    fun `settings turn off previews and sorting`() = runTest {
+        settings.setToggle(Toggle.FetchPreviews, false)
+        settings.setToggle(Toggle.AutoSort, false)
+        val vm = viewModel("https://a.dev/x")
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.suggestion)
+        assertEquals("No preview for this page", vm.uiState.value.statusText)
+        coVerify(exactly = 0) { fetcher.fetch(any()) }
     }
 }

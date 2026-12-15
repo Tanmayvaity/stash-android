@@ -10,6 +10,7 @@ import io.github.tanmayvaity.stash.feature.links.data.InMemoryLinkFilterSelectio
 import io.github.tanmayvaity.stash.feature.links.domain.model.LinkFilter
 import io.github.tanmayvaity.stash.testing.FakeCategoryRepository
 import io.github.tanmayvaity.stash.testing.FakeLinkRepository
+import io.github.tanmayvaity.stash.testing.FakeSettingsRepository
 import io.github.tanmayvaity.stash.testing.FakeSiteRuleRepository
 import io.github.tanmayvaity.stash.testing.MainDispatcherRule
 import io.github.tanmayvaity.stash.testing.TestData.ai
@@ -26,6 +27,7 @@ class CategoriesViewModelTest {
     private val categories = FakeCategoryRepository().apply { counts.value = mapOf(dev.id to 2, ai.id to 1) }
     private val rules = FakeSiteRuleRepository()
     private val filter = InMemoryLinkFilterSelection()
+    private val settings = FakeSettingsRepository()
 
     private fun viewModel() = CategoriesViewModel(
         categoryRepository = categories,
@@ -37,6 +39,7 @@ class CategoriesViewModelTest {
         addSiteRule = AddSiteRuleUseCase(rules),
         deleteSiteRule = DeleteSiteRuleUseCase(rules),
         filterSelection = filter,
+        settingsRepository = settings,
     )
 
     @Test
@@ -80,5 +83,16 @@ class CategoriesViewModelTest {
             vm.onAddRule("nope", dev.id)
             assertEquals(CategoriesEffect.Message("Enter a site like youtube.com"), awaitItem())
         }
+    }
+
+    @Test
+    fun `auto-sort switch updates settings`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            assertEquals(true, expectMostRecentItem().autoSort)
+            vm.onAutoSortChange(false)
+            assertEquals(false, expectMostRecentItem().autoSort)
+        }
+        assertEquals(false, settings.state.value.autoSort)
     }
 }

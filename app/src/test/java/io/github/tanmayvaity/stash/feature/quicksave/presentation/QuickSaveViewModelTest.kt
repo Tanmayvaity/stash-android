@@ -13,6 +13,9 @@ import io.github.tanmayvaity.stash.feature.save.domain.usecase.PrepareLinkUseCas
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.SaveLinkUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.SuggestTagsUseCase
 import io.github.tanmayvaity.stash.testing.FakeCategoryRepository
+import io.github.tanmayvaity.stash.testing.FakeSettingsRepository
+import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.GetSaveOptionsUseCase
 import io.github.tanmayvaity.stash.testing.MainDispatcherRule
 import io.github.tanmayvaity.stash.testing.TestData
 import io.github.tanmayvaity.stash.testing.TestData.ai
@@ -35,6 +38,7 @@ class QuickSaveViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule(StandardTestDispatcher())
 
     private val fetcher = mockk<LinkPreviewFetcher>()
+    private val settings = FakeSettingsRepository()
     private val classifier = mockk<LinkClassifier>()
     private val repo = mockk<SaveRepository>(relaxUnitFun = true)
     private val saved = slot<NewLink>()
@@ -53,6 +57,8 @@ class QuickSaveViewModelTest {
         prepareLink = PrepareLinkUseCase(ParseLinkUseCase(), fetcher, classifier, SuggestTagsUseCase(), repo),
         saveLink = SaveLinkUseCase(repo),
         moveLink = MoveLinkUseCase(repo),
+        getSaveOptions = GetSaveOptionsUseCase(settings),
+        settingsRepository = settings,
     )
 
     @Test
@@ -106,5 +112,13 @@ class QuickSaveViewModelTest {
         val vm = viewModel("https://example.com/p", subject = "Shared title")
         advanceUntilIdle()
         assertEquals("Shared title", vm.uiState.value.title)
+    }
+
+    @Test
+    fun `ask before sorting opens the category picker`() = runTest {
+        settings.setToggle(Toggle.AskBeforeSorting, true)
+        val vm = viewModel("https://blog.example.ai/x")
+        advanceUntilIdle()
+        assertTrue(vm.uiState.value.changing)
     }
 }

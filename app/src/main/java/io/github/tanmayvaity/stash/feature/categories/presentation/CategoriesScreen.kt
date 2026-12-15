@@ -36,6 +36,7 @@ import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
 import io.github.tanmayvaity.stash.core.designsystem.theme.groupedShape
 import io.github.tanmayvaity.stash.core.designsystem.util.LocalSnackbarHostState
 import io.github.tanmayvaity.stash.feature.categories.presentation.component.AddSiteRuleDialog
+import io.github.tanmayvaity.stash.feature.categories.presentation.component.AutoSortCard
 import io.github.tanmayvaity.stash.feature.categories.presentation.component.CategoryActionsSheet
 import io.github.tanmayvaity.stash.feature.categories.presentation.component.CategoryCard
 import io.github.tanmayvaity.stash.feature.categories.presentation.component.DeleteCategoryDialog
@@ -69,6 +70,7 @@ fun CategoriesRoute(
             onDelete = viewModel::onDelete,
             onAddRule = viewModel::onAddRule,
             onDeleteRule = viewModel::onDeleteRule,
+            onAutoSortChange = viewModel::onAutoSortChange,
         ),
         modifier = modifier,
         contentPadding = contentPadding,
@@ -83,6 +85,7 @@ data class CategoriesActions(
     val onDelete: (Long) -> Unit = {},
     val onAddRule: (String, Long) -> Unit = { _, _ -> },
     val onDeleteRule: (Long) -> Unit = {},
+    val onAutoSortChange: (Boolean) -> Unit = {},
 )
 
 
@@ -92,7 +95,6 @@ fun CategoriesScreen(
     actions: CategoriesActions,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
-    topContent: @Composable () -> Unit = {},
 ) {
     var creating by rememberSaveable { mutableStateOf(false) }
     var addingRule by rememberSaveable { mutableStateOf(false) }
@@ -108,7 +110,7 @@ fun CategoriesScreen(
     ) {
         LargeScreenHeader(title = "Categories", subtitle = state.summary, onBack = actions.onBack)
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp)) {
-            topContent()
+            AutoSortCard(on = state.autoSort, onChange = actions.onAutoSortChange)
 
             SectionHeader("Your categories", Modifier.padding(bottom = 2.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

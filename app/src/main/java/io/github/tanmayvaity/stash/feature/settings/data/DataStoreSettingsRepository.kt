@@ -1,0 +1,66 @@
+package io.github.tanmayvaity.stash.feature.settings.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
+import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
+import io.github.tanmayvaity.stash.feature.settings.domain.UserSettings
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import java.io.IOException
+import javax.inject.Inject
+
+class DataStoreSettingsRepository @Inject constructor(
+    private val dataStore: DataStore<Preferences>,
+) : SettingsRepository {
+
+    override val settings: Flow<UserSettings> = dataStore.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { prefs ->
+            val defaults = UserSettings()
+            fun Toggle.read(default: Boolean) = prefs[key] ?: default
+            UserSettings(
+                autoSort = Toggle.AutoSort.read(defaults.autoSort),
+                askBeforeSorting = Toggle.AskBeforeSorting.read(defaults.askBeforeSorting),
+                offerClipboardLinks = Toggle.OfferClipboardLinks.read(defaults.offerClipboardLinks),
+                fetchPreviews = Toggle.FetchPreviews.read(defaults.fetchPreviews),
+                removeTracking = Toggle.RemoveTracking.read(defaults.removeTracking),
+                warnDuplicates = Toggle.WarnDuplicates.read(defaults.warnDuplicates),
+                copyFormat = prefs[COPY_FORMAT]?.let { name -> CopyFormat.entries.find { it.name == name } } ?: defaults.copyFormat,
+                includeCategory = Toggle.IncludeCategory.read(defaults.includeCategory),
+            )
+        }
+        .distinctUntilChanged()
+
+    override suspend fun setToggle(toggle: Toggle, on: Boolean) {
+        dataStore.edit { it[toggle.key] = on }
+    }
+
+    override suspend fun setCopyFormat(format: CopyFormat) {
+        dataStore.edit { it[COPY_FORMAT] = format.name }
+    }
+
+    private val Toggle.key: Preferences.Key<Boolean>
+        get() = booleanPreferencesKey(
+            when (this) {
+                Toggle.AutoSort -> "auto_sort"
+                Toggle.AskBeforeSorting -> "ask_before_sorting"
+                Toggle.OfferClipboardLinks -> "offer_clipboard_links"
+                Toggle.FetchPreviews -> "fetch_previews"
+                Toggle.RemoveTracking -> "remove_tracking"
+                Toggle.WarnDuplicates -> "warn_duplicates"
+                Toggle.IncludeCategory -> "include_category"
+            },
+        )
+
+    private companion object {
+        val COPY_FORMAT = stringPreferencesKey("copy_format")
+    }
+}

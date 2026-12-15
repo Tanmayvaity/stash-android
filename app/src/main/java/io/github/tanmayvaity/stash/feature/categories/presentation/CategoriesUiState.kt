@@ -8,6 +8,7 @@ data class CategoriesUiState(
     val categories: List<CategoryWithCount> = emptyList(),
     val rules: List<SiteRule> = emptyList(),
     val totalLinks: Int = 0,
+    val autoSort: Boolean = true,
 ) {
     val summary: String
         get() {

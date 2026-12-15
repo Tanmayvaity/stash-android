@@ -1,17 +1,12 @@
 package io.github.tanmayvaity.stash.navigation
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import io.github.tanmayvaity.stash.core.designsystem.util.LocalSnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -21,10 +16,10 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import io.github.tanmayvaity.stash.core.designsystem.component.LargeScreenHeader
 import io.github.tanmayvaity.stash.feature.categories.presentation.CategoriesRoute as CategoriesScreenRoute
 import io.github.tanmayvaity.stash.feature.links.presentation.LinksNavigation
 import io.github.tanmayvaity.stash.feature.save.presentation.SaveRoute as SaveScreenRoute
+import io.github.tanmayvaity.stash.feature.settings.presentation.SettingsRoute as SettingsScreenRoute
 import io.github.tanmayvaity.stash.feature.links.presentation.LinksRoute as LinksScreenRoute
 
 /** Root composable: bottom bar plus a Navigation 3 back stack of the app's screens. */
@@ -59,6 +54,7 @@ fun StashApp(startRoute: NavKey? = null) {
                         LinksScreenRoute(
                             navigation = LinksNavigation(
                                 onSaveLink = { backStack.push(SaveRoute()) },
+                                onSaveUrl = { url -> backStack.push(SaveRoute(url)) },
                                 onOpenSettings = { backStack.selectTopLevel(TopLevelDestination.Settings) },
                                 onManageCategories = { backStack.selectTopLevel(TopLevelDestination.Categories) },
                             ),
@@ -73,7 +69,11 @@ fun StashApp(startRoute: NavKey? = null) {
                         )
                     }
                     entry<SettingsRoute> {
-                        PlaceholderScreen("Settings", padding) { backStack.pop() }
+                        SettingsScreenRoute(
+                            onBack = { backStack.pop() },
+                            onOpenCategories = { backStack.selectTopLevel(TopLevelDestination.Categories) },
+                            contentPadding = padding,
+                        )
                     }
                     entry<SaveRoute> { route ->
                         SaveScreenRoute(
@@ -85,18 +85,5 @@ fun StashApp(startRoute: NavKey? = null) {
                 },
             )
         }
-    }
-}
-
-@Composable
-private fun PlaceholderScreen(title: String, padding: PaddingValues, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(padding)) {
-        LargeScreenHeader(title = title, onBack = onBack)
-        Text(
-            "Coming soon",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 24.dp),
-        )
     }
 }

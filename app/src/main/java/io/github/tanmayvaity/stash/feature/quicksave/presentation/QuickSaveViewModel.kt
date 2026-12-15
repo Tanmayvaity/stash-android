@@ -11,7 +11,8 @@ import io.github.tanmayvaity.stash.feature.save.domain.model.NewLink
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.MoveLinkUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.PrepareLinkUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.SaveLinkUseCase
-import io.github.tanmayvaity.stash.feature.save.domain.usecase.SaveOptions
+import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.GetSaveOptionsUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.SaveResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,8 @@ class QuickSaveViewModel @AssistedInject constructor(
     private val prepareLink: PrepareLinkUseCase,
     private val saveLink: SaveLinkUseCase,
     private val moveLink: MoveLinkUseCase,
+    private val getSaveOptions: GetSaveOptionsUseCase,
+    private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -44,9 +47,6 @@ class QuickSaveViewModel @AssistedInject constructor(
 
     private var linkId: Long? = null
 
-    // Replaced by the user's settings once Settings lands. Duplicates are always detected here.
-    private val options = SaveOptions(warnDuplicates = true)
-
     init {
         viewModelScope.launch { save(sharedText.orEmpty(), sharedSubject) }
     }
@@ -54,6 +54,9 @@ class QuickSaveViewModel @AssistedInject constructor(
     private suspend fun save(text: String, subject: String?) {
         val categories = categoryRepository.observeCategories().first()
         _state.update { it.copy(categories = categories) }
+        // Duplicates are always detected here: saving twice from the share sheet is never wanted.
+        val options = getSaveOptions().copy(warnDuplicates = true)
+        val askFirst = settingsRepository.settings.first().askBeforeSorting
         val prepared = prepareLink(text, categories, options)
         if (prepared == null) {
             _state.update { it.copy(stage = QuickSaveStage.NoLink, title = text.take(80)) }
@@ -92,6 +95,8 @@ class QuickSaveViewModel @AssistedInject constructor(
                             autoSorted = suggestion != null && !suggestion.fromSiteRule,
                             alreadySaved = false,
                         ),
+                        // "Ask before sorting": open the category picker straight away.
+                        changing = askFirst,
                     )
                 }
             }

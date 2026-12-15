@@ -14,7 +14,11 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -53,6 +57,7 @@ data class LinksActions(
 /** Navigation callbacks the app shell provides. */
 data class LinksNavigation(
     val onSaveLink: () -> Unit = {},
+    val onSaveUrl: (String) -> Unit = {},
     val onOpenSettings: () -> Unit = {},
     val onManageCategories: () -> Unit = {},
 )
@@ -68,6 +73,7 @@ fun LinksRoute(
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val snackbars = LocalSnackbarHostState.current
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(viewModel) {
         viewModel.effects.collect { effect ->
@@ -83,8 +89,25 @@ fun LinksRoute(
                     launch { snackbars.showSnackbar("No messaging app found") }
                 }
                 is LinksEffect.ShareText -> ExternalActions.shareText(context, effect.text, effect.title)
+                is LinksEffect.OfferClipboardLink -> launch {
+                    val result = snackbars.showSnackbar(
+                        message = "Save the link you copied?",
+                        actionLabel = "Save",
+                        duration = SnackbarDuration.Long,
+                    )
+                    if (result == SnackbarResult.ActionPerformed) navigation.onSaveUrl(effect.url)
+                }
             }
         }
+    }
+
+    // Offer to save a copied link whenever the screen comes back to the foreground.
+    LifecycleResumeEffect(viewModel) {
+        val job = scope.launch {
+            val text = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.text?.toString()
+            viewModel.onClipboardText(text)
+        }
+        onPauseOrDispose { job.cancel() }
     }
 
     LinksScreen(

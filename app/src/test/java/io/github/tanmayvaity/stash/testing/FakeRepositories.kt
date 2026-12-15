@@ -6,6 +6,10 @@ import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
 import io.github.tanmayvaity.stash.feature.categories.domain.SiteRuleRepository
 import io.github.tanmayvaity.stash.feature.categories.domain.model.CategoryWithCount
 import io.github.tanmayvaity.stash.core.model.SiteRule
+import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
+import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
+import io.github.tanmayvaity.stash.feature.settings.domain.UserSettings
 import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,5 +68,27 @@ class FakeSiteRuleRepository(initial: List<SiteRule> = emptyList()) : SiteRuleRe
 
     override suspend fun deleteRule(id: Long) {
         rules.value = rules.value.filterNot { it.id == id }
+    }
+}
+
+class FakeSettingsRepository(initial: UserSettings = UserSettings()) : SettingsRepository {
+    val state = MutableStateFlow(initial)
+
+    override val settings: Flow<UserSettings> = state
+
+    override suspend fun setToggle(toggle: Toggle, on: Boolean) {
+        state.value = when (toggle) {
+            Toggle.AutoSort -> state.value.copy(autoSort = on)
+            Toggle.AskBeforeSorting -> state.value.copy(askBeforeSorting = on)
+            Toggle.OfferClipboardLinks -> state.value.copy(offerClipboardLinks = on)
+            Toggle.FetchPreviews -> state.value.copy(fetchPreviews = on)
+            Toggle.RemoveTracking -> state.value.copy(removeTracking = on)
+            Toggle.WarnDuplicates -> state.value.copy(warnDuplicates = on)
+            Toggle.IncludeCategory -> state.value.copy(includeCategory = on)
+        }
+    }
+
+    override suspend fun setCopyFormat(format: CopyFormat) {
+        state.value = state.value.copy(copyFormat = format)
     }
 }

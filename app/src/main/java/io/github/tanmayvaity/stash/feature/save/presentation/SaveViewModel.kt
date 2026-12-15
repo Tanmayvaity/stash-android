@@ -14,7 +14,7 @@ import io.github.tanmayvaity.stash.feature.save.domain.model.NewLink
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.PrepareLinkUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.PreparedLink
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.SaveLinkUseCase
-import io.github.tanmayvaity.stash.feature.save.domain.usecase.SaveOptions
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.GetSaveOptionsUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.SaveResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -35,6 +35,7 @@ class SaveViewModel @AssistedInject constructor(
     private val prepareLink: PrepareLinkUseCase,
     private val saveLink: SaveLinkUseCase,
     private val createCategory: CreateCategoryUseCase,
+    private val getSaveOptions: GetSaveOptionsUseCase,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -50,9 +51,6 @@ class SaveViewModel @AssistedInject constructor(
 
     private var prepared: PreparedLink? = null
     private var lookup: Job? = null
-
-    // Replaced by the user's settings once Settings lands.
-    private val options = SaveOptions()
 
     init {
         viewModelScope.launch {
@@ -84,7 +82,7 @@ class SaveViewModel @AssistedInject constructor(
         lookup = viewModelScope.launch {
             if (debounce) delay(DEBOUNCE_MS)
             val categories = categoryRepository.observeCategories().first()
-            val result = prepareLink(value, categories, options)
+            val result = prepareLink(value, categories, getSaveOptions())
             prepared = result
             _state.update { state ->
                 if (result == null) {

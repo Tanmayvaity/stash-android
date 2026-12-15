@@ -14,6 +14,8 @@ import io.github.tanmayvaity.stash.feature.categories.domain.usecase.DeleteSiteR
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.RenameCategoryUseCase
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.RenameResult
 import io.github.tanmayvaity.stash.feature.links.domain.LinkFilterSelection
+import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
+import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
 import io.github.tanmayvaity.stash.feature.links.domain.model.LinkFilter
 import kotlinx.coroutines.channels.Channel
@@ -37,13 +39,15 @@ class CategoriesViewModel @Inject constructor(
     private val addSiteRule: AddSiteRuleUseCase,
     private val deleteSiteRule: DeleteSiteRuleUseCase,
     private val filterSelection: LinkFilterSelection,
+    private val settingsRepository: SettingsRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<CategoriesUiState> = combine(
         categoryRepository.observeCategoriesWithCounts(),
         siteRuleRepository.observeRules(),
         linkRepository.observeLinkCount(),
-    ) { categories, rules, count -> CategoriesUiState(categories, rules, count) }
+        settingsRepository.settings,
+    ) { categories, rules, count, settings -> CategoriesUiState(categories, rules, count, settings.autoSort) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CategoriesUiState())
 
     private val _effects = Channel<CategoriesEffect>(Channel.BUFFERED)
@@ -87,6 +91,8 @@ class CategoriesViewModel @Inject constructor(
     }
 
     fun onDeleteRule(id: Long) = launch { deleteSiteRule(id) }
+
+    fun onAutoSortChange(on: Boolean) = launch { settingsRepository.setToggle(Toggle.AutoSort, on) }
 
     private suspend fun message(text: String) = _effects.send(CategoriesEffect.Message(text))
 

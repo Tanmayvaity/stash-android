@@ -15,7 +15,12 @@ import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareTar
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.FindNewClipboardLinkUseCase
+import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
+import io.github.tanmayvaity.stash.feature.settings.domain.UserSettings
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -29,6 +34,8 @@ class LinksViewModel @Inject constructor(
     linkRepository: LinkRepository,
     categoryRepository: CategoryRepository,
     private val filterSelection: LinkFilterSelection,
+    private val settingsRepository: SettingsRepository,
+    private val findNewClipboardLink: FindNewClipboardLinkUseCase,
     private val formatLinkText: FormatLinkTextUseCase,
     private val clock: Clock,
 ) : ViewModel() {
@@ -74,8 +81,14 @@ class LinksViewModel @Inject constructor(
         )
     }
 
-    val uiState: StateFlow<LinksUiState> = combine(content, sharingId) { state, id ->
-        state.copy(sharing = id?.let { sharedId -> state.groups.flatMap { it.links }.find { it.id == sharedId } })
+    private val settings = settingsRepository.settings
+        .stateIn(viewModelScope, SharingStarted.Eagerly, UserSettings())
+
+    val uiState: StateFlow<LinksUiState> = combine(content, sharingId, settings) { state, id, s ->
+        state.copy(
+            sharing = id?.let { sharedId -> state.groups.flatMap { it.links }.find { it.id == sharedId } },
+            autoSortEnabled = s.autoSort,
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LinksUiState())
 
     fun onQueryChange(value: String) {
@@ -113,12 +126,22 @@ class LinksViewModel @Inject constructor(
         _effects.trySend(LinksEffect.OpenUrl(item.url))
     }
 
-    // Replaced by the user's copy settings once Settings lands.
-    private val copyFormat = CopyFormat.Url
-    private val includeCategory = false
+    private val copyFormat get() = settings.value.copyFormat
 
     private fun format(item: LinkItemUi, format: CopyFormat) =
-        formatLinkText(item.title, item.url, format, item.category?.name, includeCategory)
+        formatLinkText(item.title, item.url, format, item.category?.name, settings.value.includeCategory)
+
+    private var lastClipboardText: String? = null
+
+    /** Called when the screen resumes with the current clipboard text; may offer to save it. */
+    fun onClipboardText(text: String?) {
+        if (text.isNullOrBlank() || text == lastClipboardText) return
+        lastClipboardText = text
+        viewModelScope.launch {
+            if (!settingsRepository.settings.first().offerClipboardLinks) return@launch
+            findNewClipboardLink(text)?.let { _effects.send(LinksEffect.OfferClipboardLink(it)) }
+        }
+    }
 
     private fun chips(categories: List<Category>, selected: LinkFilter): List<FilterChipUi> {
         // A filter for a category that no longer exists falls back to All.

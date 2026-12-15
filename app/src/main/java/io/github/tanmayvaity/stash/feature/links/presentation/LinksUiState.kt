@@ -55,4 +55,5 @@ sealed interface LinksEffect {
     data class SendMessage(val text: String) : LinksEffect
     data class ShareText(val text: String, val title: String) : LinksEffect
     data class OpenUrl(val url: String) : LinksEffect
+    data class OfferClipboardLink(val url: String) : LinksEffect
 }

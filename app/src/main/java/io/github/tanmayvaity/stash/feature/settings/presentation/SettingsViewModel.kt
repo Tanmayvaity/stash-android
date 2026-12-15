@@ -1,0 +1,59 @@
+package io.github.tanmayvaity.stash.feature.settings.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
+import io.github.tanmayvaity.stash.feature.categories.domain.SiteRuleRepository
+import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
+import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
+import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.DeleteAllLinksUseCase
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    private val settingsRepository: SettingsRepository,
+    categoryRepository: CategoryRepository,
+    siteRuleRepository: SiteRuleRepository,
+    linkRepository: LinkRepository,
+    private val deleteAllLinks: DeleteAllLinksUseCase,
+) : ViewModel() {
+
+    val uiState: StateFlow<SettingsUiState> = combine(
+        settingsRepository.settings,
+        categoryRepository.observeCategories(),
+        siteRuleRepository.observeRules(),
+        linkRepository.observeLinkCount(),
+    ) { settings, categories, rules, links ->
+        SettingsUiState(settings, categories.size, rules.size, links)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+
+    private val _effects = Channel<SettingsEffect>(Channel.BUFFERED)
+    val effects: Flow<SettingsEffect> = _effects.receiveAsFlow()
+
+    fun onToggle(toggle: Toggle, on: Boolean) {
+        viewModelScope.launch { settingsRepository.setToggle(toggle, on) }
+    }
+
+    fun onCopyFormat(format: CopyFormat) {
+        viewModelScope.launch { settingsRepository.setCopyFormat(format) }
+    }
+
+    fun onDeleteAllLinks() {
+        viewModelScope.launch {
+            val count = uiState.value.linkCount
+            deleteAllLinks()
+            _effects.send(SettingsEffect.Message(if (count == 1) "Deleted 1 link" else "Deleted $count links"))
+        }
+    }
+}

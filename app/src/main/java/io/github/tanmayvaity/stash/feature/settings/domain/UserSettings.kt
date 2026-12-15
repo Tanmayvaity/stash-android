@@ -1,0 +1,36 @@
+package io.github.tanmayvaity.stash.feature.settings.domain
+
+import io.github.tanmayvaity.stash.core.model.CopyFormat
+
+/** Everything the user can switch in Settings, with the mockup's defaults. */
+data class UserSettings(
+    val autoSort: Boolean = true,
+    val askBeforeSorting: Boolean = false,
+    val offerClipboardLinks: Boolean = true,
+    val fetchPreviews: Boolean = true,
+    val removeTracking: Boolean = true,
+    val warnDuplicates: Boolean = true,
+    val copyFormat: CopyFormat = CopyFormat.Url,
+    val includeCategory: Boolean = false,
+)
+
+/** The on/off settings, so screens and storage can treat them uniformly. */
+enum class Toggle {
+    AutoSort,
+    AskBeforeSorting,
+    OfferClipboardLinks,
+    FetchPreviews,
+    RemoveTracking,
+    WarnDuplicates,
+    IncludeCategory,
+}
+
+fun UserSettings.isOn(toggle: Toggle): Boolean = when (toggle) {
+    Toggle.AutoSort -> autoSort
+    Toggle.AskBeforeSorting -> askBeforeSorting
+    Toggle.OfferClipboardLinks -> offerClipboardLinks
+    Toggle.FetchPreviews -> fetchPreviews
+    Toggle.RemoveTracking -> removeTracking
+    Toggle.WarnDuplicates -> warnDuplicates
+    Toggle.IncludeCategory -> includeCategory
+}

@@ -10,6 +10,14 @@ import org.junit.Assert.assertNull
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.GroupLinksByDateUseCase
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.ObserveLinkGroupsUseCase
 import io.github.tanmayvaity.stash.testing.FakeCategoryRepository
+import io.github.tanmayvaity.stash.testing.FakeSettingsRepository
+import io.github.tanmayvaity.stash.feature.save.domain.SaveRepository
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.FindNewClipboardLinkUseCase
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.ParseLinkUseCase
+import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
+import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.mockk.coEvery
+import io.mockk.mockk
 import io.github.tanmayvaity.stash.testing.FakeLinkRepository
 import io.github.tanmayvaity.stash.testing.MainDispatcherRule
 import io.github.tanmayvaity.stash.testing.TestData
@@ -33,12 +41,16 @@ class LinksViewModelTest {
         ),
     )
     private val categories = FakeCategoryRepository()
+    private val settings = FakeSettingsRepository()
+    private val saveRepo = mockk<SaveRepository> { coEvery { findByUrl(any()) } returns null }
 
     private fun viewModel() = LinksViewModel(
         observeLinkGroups = ObserveLinkGroupsUseCase(links, FilterLinksUseCase(), GroupLinksByDateUseCase(TestData.clock)),
         linkRepository = links,
         categoryRepository = categories,
         filterSelection = InMemoryLinkFilterSelection(),
+        settingsRepository = settings,
+        findNewClipboardLink = FindNewClipboardLinkUseCase(ParseLinkUseCase(), saveRepo),
         formatLinkText = FormatLinkTextUseCase(),
         clock = TestData.clock,
     )
@@ -123,6 +135,52 @@ class LinksViewModelTest {
                 assertEquals(LinksEffect.ShareText("Allocator — https://example.com/1", "Allocator"), awaitItem())
             }
             assertNull(expectMostRecentItem().sharing)
+        }
+    }
+
+    @Test
+    fun `copy follows the copy format and category settings`() = runTest {
+        settings.setCopyFormat(CopyFormat.TitleAndUrl)
+        settings.setToggle(Toggle.IncludeCategory, true)
+        val vm = viewModel()
+        lateinit var item: LinkItemUi
+        vm.uiState.test {
+            item = expectMostRecentItem().groups[0].links[0]
+            cancelAndIgnoreRemainingEvents()
+        }
+        vm.effects.test {
+            vm.onCopy(item)
+            assertEquals(
+                LinksEffect.CopyToClipboard("Allocator — https://example.com/1\nSaved in Dev", "Link copied"),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `auto-sort off hides the banner text from the summary`() = runTest {
+        settings.setToggle(Toggle.AutoSort, false)
+        viewModel().uiState.test {
+            val state = expectMostRecentItem()
+            assertEquals(false, state.autoSortEnabled)
+            assertEquals("2 links in 2 categories", state.summary)
+        }
+    }
+
+    @Test
+    fun `offers a copied link once, and only when enabled`() = runTest {
+        val vm = viewModel()
+        vm.effects.test {
+            vm.onClipboardText("see https://new.dev/a")
+            assertEquals(LinksEffect.OfferClipboardLink("https://new.dev/a"), awaitItem())
+            vm.onClipboardText("see https://new.dev/a")
+            vm.onClipboardText("no link here")
+            expectNoEvents()
+        }
+        settings.setToggle(Toggle.OfferClipboardLinks, false)
+        vm.effects.test {
+            vm.onClipboardText("https://other.dev/b")
+            expectNoEvents()
         }
     }
 }
