@@ -3,6 +3,9 @@ package io.github.tanmayvaity.stash.feature.links.presentation
 import app.cash.turbine.test
 import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.FilterLinksUseCase
+import io.github.tanmayvaity.stash.feature.links.domain.usecase.FormatLinkTextUseCase
+import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareTarget
+import org.junit.Assert.assertNull
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.GroupLinksByDateUseCase
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.ObserveLinkGroupsUseCase
 import io.github.tanmayvaity.stash.testing.FakeCategoryRepository
@@ -34,6 +37,7 @@ class LinksViewModelTest {
         observeLinkGroups = ObserveLinkGroupsUseCase(links, FilterLinksUseCase(), GroupLinksByDateUseCase(TestData.clock)),
         linkRepository = links,
         categoryRepository = categories,
+        formatLinkText = FormatLinkTextUseCase(),
         clock = TestData.clock,
     )
 
@@ -82,6 +86,41 @@ class LinksViewModelTest {
             categories.categories.value = listOf(dev)
             val state = expectMostRecentItem()
             assertTrue(state.chips.first().selected)
+        }
+    }
+
+    @Test
+    fun `copy emits the url with a confirmation`() = runTest {
+        val vm = viewModel()
+        lateinit var item: LinkItemUi
+        vm.uiState.test {
+            item = expectMostRecentItem().groups[0].links[0]
+            cancelAndIgnoreRemainingEvents()
+        }
+        vm.effects.test {
+            vm.onCopy(item)
+            assertEquals(LinksEffect.CopyToClipboard("https://example.com/1", "Link copied"), awaitItem())
+        }
+    }
+
+    @Test
+    fun `share sheet opens, routes targets and closes`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            val item = expectMostRecentItem().groups[0].links[0]
+            vm.onShare(item)
+            assertEquals(item, expectMostRecentItem().sharing)
+
+            vm.effects.test {
+                vm.onShareTarget(item, ShareTarget.CopyMarkdown)
+                assertEquals(
+                    LinksEffect.CopyToClipboard("[Allocator](https://example.com/1)", "Copied as Markdown"),
+                    awaitItem(),
+                )
+                vm.onShareTarget(item, ShareTarget.MoreApps)
+                assertEquals(LinksEffect.ShareText("Allocator — https://example.com/1", "Allocator"), awaitItem())
+            }
+            assertNull(expectMostRecentItem().sharing)
         }
     }
 }

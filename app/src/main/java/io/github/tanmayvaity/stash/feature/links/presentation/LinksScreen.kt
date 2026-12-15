@@ -14,7 +14,16 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
+import io.github.tanmayvaity.stash.core.common.platform.ExternalActions
+import io.github.tanmayvaity.stash.core.designsystem.util.LocalSnackbarHostState
+import io.github.tanmayvaity.stash.core.designsystem.util.copyText
+import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareLinkSheet
+import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareTarget
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -29,7 +38,7 @@ import io.github.tanmayvaity.stash.feature.links.presentation.component.AutoSort
 import io.github.tanmayvaity.stash.feature.links.presentation.component.LinkCard
 import io.github.tanmayvaity.stash.feature.links.presentation.component.LinksSearchBar
 
-/** Actions the links screen hands to the app (navigation and system integrations). */
+/** Callbacks from the links screen: navigation plus per-link actions. */
 data class LinksActions(
     val onSaveLink: () -> Unit = {},
     val onOpenSettings: () -> Unit = {},
@@ -37,21 +46,61 @@ data class LinksActions(
     val onOpenLink: (LinkItemUi) -> Unit = {},
     val onCopyLink: (LinkItemUi) -> Unit = {},
     val onShareLink: (LinkItemUi) -> Unit = {},
+    val onShareTarget: (LinkItemUi, ShareTarget) -> Unit = { _, _ -> },
+    val onDismissShare: () -> Unit = {},
+)
+
+/** Navigation callbacks the app shell provides. */
+data class LinksNavigation(
+    val onSaveLink: () -> Unit = {},
+    val onOpenSettings: () -> Unit = {},
+    val onManageCategories: () -> Unit = {},
 )
 
 @Composable
 fun LinksRoute(
-    actions: LinksActions,
+    navigation: LinksNavigation,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: LinksViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val clipboard = LocalClipboard.current
+    val snackbars = LocalSnackbarHostState.current
+
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                is LinksEffect.CopyToClipboard -> {
+                    clipboard.copyText(effect.text)
+                    launch { snackbars.showSnackbar(effect.message) }
+                }
+                is LinksEffect.OpenUrl -> if (!ExternalActions.openUrl(context, effect.url)) {
+                    launch { snackbars.showSnackbar("No app can open this link") }
+                }
+                is LinksEffect.SendMessage -> if (!ExternalActions.sendAsMessage(context, effect.text)) {
+                    launch { snackbars.showSnackbar("No messaging app found") }
+                }
+                is LinksEffect.ShareText -> ExternalActions.shareText(context, effect.text, effect.title)
+            }
+        }
+    }
+
     LinksScreen(
         state = state,
         onQueryChange = viewModel::onQueryChange,
         onFilterSelected = viewModel::onFilterSelected,
-        actions = actions,
+        actions = LinksActions(
+            onSaveLink = navigation.onSaveLink,
+            onOpenSettings = navigation.onOpenSettings,
+            onManageCategories = navigation.onManageCategories,
+            onOpenLink = viewModel::onOpen,
+            onCopyLink = viewModel::onCopy,
+            onShareLink = viewModel::onShare,
+            onShareTarget = viewModel::onShareTarget,
+            onDismissShare = viewModel::onDismissShare,
+        ),
         contentPadding = contentPadding,
         modifier = modifier,
     )
@@ -158,6 +207,13 @@ fun LinksScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(16.dp),
+        )
+    }
+    state.sharing?.let { item ->
+        ShareLinkSheet(
+            item = item,
+            onTarget = { target -> actions.onShareTarget(item, target) },
+            onDismiss = actions.onDismissShare,
         )
     }
 }

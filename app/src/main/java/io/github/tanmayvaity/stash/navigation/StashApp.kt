@@ -6,6 +6,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import io.github.tanmayvaity.stash.core.designsystem.util.LocalSnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,7 +23,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.tanmayvaity.stash.core.designsystem.component.LargeScreenHeader
 import io.github.tanmayvaity.stash.core.designsystem.component.SmallScreenHeader
-import io.github.tanmayvaity.stash.feature.links.presentation.LinksActions
+import io.github.tanmayvaity.stash.feature.links.presentation.LinksNavigation
 import io.github.tanmayvaity.stash.feature.links.presentation.LinksRoute as LinksScreenRoute
 
 /** Root composable: bottom bar plus a Navigation 3 back stack of the app's screens. */
@@ -26,45 +31,53 @@ import io.github.tanmayvaity.stash.feature.links.presentation.LinksRoute as Link
 fun StashApp(startRoute: NavKey? = null) {
     val backStack = rememberNavBackStack(*listOfNotNull<NavKey>(LinksRoute, startRoute).toTypedArray())
     val currentTab = backStack.currentTopLevel()
+    val snackbars = remember { SnackbarHostState() }
 
-    Scaffold(
-        bottomBar = {
-            if (currentTab != null) {
-                StashNavigationBar(current = currentTab, onSelect = backStack::selectTopLevel)
-            }
-        },
-    ) { padding ->
-        NavDisplay(
-            backStack = backStack,
-            onBack = { backStack.pop() },
-            entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator(),
-            ),
-            entryProvider = entryProvider {
-                entry<LinksRoute> {
-                    LinksScreenRoute(
-                        actions = LinksActions(
-                            onSaveLink = { backStack.push(SaveRoute()) },
-                            onOpenSettings = { backStack.selectTopLevel(TopLevelDestination.Settings) },
-                            onManageCategories = { backStack.selectTopLevel(TopLevelDestination.Categories) },
-                        ),
-                        contentPadding = padding,
-                    )
-                }
-                entry<CategoriesRoute> {
-                    PlaceholderScreen("Categories", padding) { backStack.pop() }
-                }
-                entry<SettingsRoute> {
-                    PlaceholderScreen("Settings", padding) { backStack.pop() }
-                }
-                entry<SaveRoute> {
-                    Column(Modifier.fillMaxSize().padding(padding)) {
-                        SmallScreenHeader("Save a link", onBack = { backStack.pop() })
-                    }
+    CompositionLocalProvider(LocalSnackbarHostState provides snackbars) {
+        Scaffold(
+            snackbarHost = {
+                // Keep confirmations clear of the Save link button on the links screen.
+                val lift = if (currentTab == TopLevelDestination.Links) 80.dp else 0.dp
+                SnackbarHost(snackbars, Modifier.padding(bottom = lift))
+            },
+            bottomBar = {
+                if (currentTab != null) {
+                    StashNavigationBar(current = currentTab, onSelect = backStack::selectTopLevel)
                 }
             },
-        )
+        ) { padding ->
+            NavDisplay(
+                backStack = backStack,
+                onBack = { backStack.pop() },
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator(),
+                ),
+                entryProvider = entryProvider {
+                    entry<LinksRoute> {
+                        LinksScreenRoute(
+                            navigation = LinksNavigation(
+                                onSaveLink = { backStack.push(SaveRoute()) },
+                                onOpenSettings = { backStack.selectTopLevel(TopLevelDestination.Settings) },
+                                onManageCategories = { backStack.selectTopLevel(TopLevelDestination.Categories) },
+                            ),
+                            contentPadding = padding,
+                        )
+                    }
+                    entry<CategoriesRoute> {
+                        PlaceholderScreen("Categories", padding) { backStack.pop() }
+                    }
+                    entry<SettingsRoute> {
+                        PlaceholderScreen("Settings", padding) { backStack.pop() }
+                    }
+                    entry<SaveRoute> {
+                        Column(Modifier.fillMaxSize().padding(padding)) {
+                            SmallScreenHeader("Save a link", onBack = { backStack.pop() })
+                        }
+                    }
+                },
+            )
+        }
     }
 }
 

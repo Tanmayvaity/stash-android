@@ -11,6 +11,8 @@ data class LinksUiState(
     val categoryCount: Int = 0,
     val autoSortEnabled: Boolean = true,
     val isLoading: Boolean = true,
+    /** Link whose share sheet is open, if any. */
+    val sharing: LinkItemUi? = null,
 ) {
     val summary: String
         get() = buildString {
@@ -46,4 +48,11 @@ data class LinkItemUi(
     val autoSorted: Boolean,
 ) {
     val letter: String get() = domain.firstOrNull()?.uppercase() ?: "#"
+}
+
+sealed interface LinksEffect {
+    data class CopyToClipboard(val text: String, val message: String) : LinksEffect
+    data class SendMessage(val text: String) : LinksEffect
+    data class ShareText(val text: String, val title: String) : LinksEffect
+    data class OpenUrl(val url: String) : LinksEffect
 }

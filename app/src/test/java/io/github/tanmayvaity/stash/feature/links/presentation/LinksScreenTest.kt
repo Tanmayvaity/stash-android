@@ -10,6 +10,8 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tanmayvaity.stash.core.designsystem.theme.StashTheme
 import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
+import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareLinkSheetContent
+import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareTarget
 import io.github.tanmayvaity.stash.testing.TestData.dev
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -87,5 +89,21 @@ class LinksScreenTest {
             }
         }
         compose.onNodeWithText("Nothing matches that. Try another search or category.").assertIsDisplayed()
+    }
+
+    @Test
+    fun shareSheetShowsTargetsAndReportsChoice() {
+        var chosen: ShareTarget? = null
+        compose.setContent {
+            StashTheme(darkTheme = false) {
+                ShareLinkSheetContent(item = item, onTarget = { chosen = it }, onCancel = {})
+            }
+        }
+        compose.onNodeWithText("Share link").assertIsDisplayed()
+        compose.onNodeWithText("https://github.com/example/malloc").assertIsDisplayed()
+        compose.onNodeWithText("Messages").assertIsDisplayed()
+        compose.onNodeWithText("More apps").assertIsDisplayed()
+        compose.onNodeWithText("Copy as Markdown").performClick()
+        assertEquals(ShareTarget.CopyMarkdown, chosen)
     }
 }
