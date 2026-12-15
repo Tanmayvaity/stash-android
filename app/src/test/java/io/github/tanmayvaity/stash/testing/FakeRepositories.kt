@@ -80,6 +80,7 @@ class FakeSettingsRepository(initial: UserSettings = UserSettings()) : SettingsR
         state.value = when (toggle) {
             Toggle.AutoSort -> state.value.copy(autoSort = on)
             Toggle.AskBeforeSorting -> state.value.copy(askBeforeSorting = on)
+            Toggle.UseOnDeviceAi -> state.value.copy(useOnDeviceAi = on)
             Toggle.OfferClipboardLinks -> state.value.copy(offerClipboardLinks = on)
             Toggle.FetchPreviews -> state.value.copy(fetchPreviews = on)
             Toggle.RemoveTracking -> state.value.copy(removeTracking = on)

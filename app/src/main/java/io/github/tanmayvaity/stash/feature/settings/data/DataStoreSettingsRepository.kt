@@ -29,6 +29,7 @@ class DataStoreSettingsRepository @Inject constructor(
             UserSettings(
                 autoSort = Toggle.AutoSort.read(defaults.autoSort),
                 askBeforeSorting = Toggle.AskBeforeSorting.read(defaults.askBeforeSorting),
+                useOnDeviceAi = Toggle.UseOnDeviceAi.read(defaults.useOnDeviceAi),
                 offerClipboardLinks = Toggle.OfferClipboardLinks.read(defaults.offerClipboardLinks),
                 fetchPreviews = Toggle.FetchPreviews.read(defaults.fetchPreviews),
                 removeTracking = Toggle.RemoveTracking.read(defaults.removeTracking),
@@ -52,6 +53,7 @@ class DataStoreSettingsRepository @Inject constructor(
             when (this) {
                 Toggle.AutoSort -> "auto_sort"
                 Toggle.AskBeforeSorting -> "ask_before_sorting"
+                Toggle.UseOnDeviceAi -> "use_on_device_ai"
                 Toggle.OfferClipboardLinks -> "offer_clipboard_links"
                 Toggle.FetchPreviews -> "fetch_previews"
                 Toggle.RemoveTracking -> "remove_tracking"

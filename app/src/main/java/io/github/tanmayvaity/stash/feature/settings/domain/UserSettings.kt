@@ -6,6 +6,7 @@ import io.github.tanmayvaity.stash.core.model.CopyFormat
 data class UserSettings(
     val autoSort: Boolean = true,
     val askBeforeSorting: Boolean = false,
+    val useOnDeviceAi: Boolean = true,
     val offerClipboardLinks: Boolean = true,
     val fetchPreviews: Boolean = true,
     val removeTracking: Boolean = true,
@@ -18,6 +19,7 @@ data class UserSettings(
 enum class Toggle {
     AutoSort,
     AskBeforeSorting,
+    UseOnDeviceAi,
     OfferClipboardLinks,
     FetchPreviews,
     RemoveTracking,
@@ -28,6 +30,7 @@ enum class Toggle {
 fun UserSettings.isOn(toggle: Toggle): Boolean = when (toggle) {
     Toggle.AutoSort -> autoSort
     Toggle.AskBeforeSorting -> askBeforeSorting
+    Toggle.UseOnDeviceAi -> useOnDeviceAi
     Toggle.OfferClipboardLinks -> offerClipboardLinks
     Toggle.FetchPreviews -> fetchPreviews
     Toggle.RemoveTracking -> removeTracking
