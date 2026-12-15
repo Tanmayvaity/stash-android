@@ -1,0 +1,82 @@
+package io.github.tanmayvaity.stash.navigation
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import io.github.tanmayvaity.stash.core.designsystem.component.LargeScreenHeader
+import io.github.tanmayvaity.stash.core.designsystem.component.SmallScreenHeader
+import io.github.tanmayvaity.stash.feature.links.presentation.LinksActions
+import io.github.tanmayvaity.stash.feature.links.presentation.LinksRoute as LinksScreenRoute
+
+/** Root composable: bottom bar plus a Navigation 3 back stack of the app's screens. */
+@Composable
+fun StashApp(startRoute: NavKey? = null) {
+    val backStack = rememberNavBackStack(*listOfNotNull<NavKey>(LinksRoute, startRoute).toTypedArray())
+    val currentTab = backStack.currentTopLevel()
+
+    Scaffold(
+        bottomBar = {
+            if (currentTab != null) {
+                StashNavigationBar(current = currentTab, onSelect = backStack::selectTopLevel)
+            }
+        },
+    ) { padding ->
+        NavDisplay(
+            backStack = backStack,
+            onBack = { backStack.pop() },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            entryProvider = entryProvider {
+                entry<LinksRoute> {
+                    LinksScreenRoute(
+                        actions = LinksActions(
+                            onSaveLink = { backStack.push(SaveRoute()) },
+                            onOpenSettings = { backStack.selectTopLevel(TopLevelDestination.Settings) },
+                            onManageCategories = { backStack.selectTopLevel(TopLevelDestination.Categories) },
+                        ),
+                        contentPadding = padding,
+                    )
+                }
+                entry<CategoriesRoute> {
+                    PlaceholderScreen("Categories", padding) { backStack.pop() }
+                }
+                entry<SettingsRoute> {
+                    PlaceholderScreen("Settings", padding) { backStack.pop() }
+                }
+                entry<SaveRoute> {
+                    Column(Modifier.fillMaxSize().padding(padding)) {
+                        SmallScreenHeader("Save a link", onBack = { backStack.pop() })
+                    }
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun PlaceholderScreen(title: String, padding: PaddingValues, onBack: () -> Unit) {
+    Column(Modifier.fillMaxSize().padding(padding)) {
+        LargeScreenHeader(title = title, onBack = onBack)
+        Text(
+            "Coming soon",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 24.dp),
+        )
+    }
+}
