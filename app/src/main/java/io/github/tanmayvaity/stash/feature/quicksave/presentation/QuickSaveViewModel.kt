@@ -1,0 +1,122 @@
+package io.github.tanmayvaity.stash.feature.quicksave.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
+import io.github.tanmayvaity.stash.feature.save.domain.model.NewLink
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.MoveLinkUseCase
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.PrepareLinkUseCase
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.SaveLinkUseCase
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.SaveOptions
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.SaveResult
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * Saves a link shared from another app straight away, sorted into the suggested category,
+ * and lets the user change the category afterwards.
+ */
+@HiltViewModel(assistedFactory = QuickSaveViewModel.Factory::class)
+class QuickSaveViewModel @AssistedInject constructor(
+    @Assisted("text") sharedText: String?,
+    @Assisted("subject") sharedSubject: String?,
+    private val categoryRepository: CategoryRepository,
+    private val prepareLink: PrepareLinkUseCase,
+    private val saveLink: SaveLinkUseCase,
+    private val moveLink: MoveLinkUseCase,
+) : ViewModel() {
+
+    @AssistedFactory
+    interface Factory {
+        fun create(@Assisted("text") sharedText: String?, @Assisted("subject") sharedSubject: String?): QuickSaveViewModel
+    }
+
+    private val _state = MutableStateFlow(QuickSaveUiState())
+    val uiState: StateFlow<QuickSaveUiState> = _state.asStateFlow()
+
+    private var linkId: Long? = null
+
+    // Replaced by the user's settings once Settings lands. Duplicates are always detected here.
+    private val options = SaveOptions(warnDuplicates = true)
+
+    init {
+        viewModelScope.launch { save(sharedText.orEmpty(), sharedSubject) }
+    }
+
+    private suspend fun save(text: String, subject: String?) {
+        val categories = categoryRepository.observeCategories().first()
+        _state.update { it.copy(categories = categories) }
+        val prepared = prepareLink(text, categories, options)
+        if (prepared == null) {
+            _state.update { it.copy(stage = QuickSaveStage.NoLink, title = text.take(80)) }
+            return
+        }
+        val title = prepared.preview?.title ?: subject?.takeIf { it.isNotBlank() } ?: prepared.link.domain
+        _state.update { it.copy(title = title, url = prepared.link.url, domain = prepared.link.domain) }
+
+        prepared.existing?.let { existing ->
+            linkId = existing.id
+            _state.update {
+                it.copy(stage = QuickSaveStage.Saved(existing.category, existing.autoSorted, alreadySaved = true))
+            }
+            return
+        }
+
+        val suggestion = prepared.suggestion
+        val result = saveLink(
+            NewLink(
+                url = prepared.link.url,
+                domain = prepared.link.domain,
+                title = title,
+                description = prepared.preview?.description,
+                categoryId = suggestion?.category?.id,
+                autoSorted = suggestion != null && !suggestion.fromSiteRule,
+                tags = prepared.tags,
+            ),
+        )
+        when (result) {
+            is SaveResult.Saved -> {
+                linkId = result.id
+                _state.update {
+                    it.copy(
+                        stage = QuickSaveStage.Saved(
+                            suggestion?.category,
+                            autoSorted = suggestion != null && !suggestion.fromSiteRule,
+                            alreadySaved = false,
+                        ),
+                    )
+                }
+            }
+            is SaveResult.Duplicate -> {
+                linkId = result.existing.id
+                _state.update {
+                    it.copy(stage = QuickSaveStage.Saved(result.existing.category, result.existing.autoSorted, alreadySaved = true))
+                }
+            }
+        }
+    }
+
+    fun onToggleChange() {
+        _state.update { it.copy(changing = !it.changing) }
+    }
+
+    fun onCategoryPicked(categoryId: Long) {
+        val id = linkId ?: return
+        val category = _state.value.categories.find { it.id == categoryId } ?: return
+        viewModelScope.launch {
+            moveLink(id, category.id)
+            _state.update { state ->
+                val stage = state.stage as? QuickSaveStage.Saved ?: return@update state
+                state.copy(stage = stage.copy(category = category, autoSorted = false), changing = false)
+            }
+        }
+    }
+}

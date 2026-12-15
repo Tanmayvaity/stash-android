@@ -1,0 +1,110 @@
+package io.github.tanmayvaity.stash.feature.quicksave.presentation
+
+import io.github.tanmayvaity.stash.feature.save.domain.LinkClassifier
+import io.github.tanmayvaity.stash.feature.save.domain.LinkPreviewFetcher
+import io.github.tanmayvaity.stash.feature.save.domain.SaveRepository
+import io.github.tanmayvaity.stash.feature.save.domain.model.CategorySuggestion
+import io.github.tanmayvaity.stash.feature.save.domain.model.LinkPreview
+import io.github.tanmayvaity.stash.feature.save.domain.model.MatchStrength
+import io.github.tanmayvaity.stash.feature.save.domain.model.NewLink
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.MoveLinkUseCase
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.ParseLinkUseCase
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.PrepareLinkUseCase
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.SaveLinkUseCase
+import io.github.tanmayvaity.stash.feature.save.domain.usecase.SuggestTagsUseCase
+import io.github.tanmayvaity.stash.testing.FakeCategoryRepository
+import io.github.tanmayvaity.stash.testing.MainDispatcherRule
+import io.github.tanmayvaity.stash.testing.TestData
+import io.github.tanmayvaity.stash.testing.TestData.ai
+import io.github.tanmayvaity.stash.testing.TestData.dev
+import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.mockk
+import io.mockk.slot
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class QuickSaveViewModelTest {
+    @get:Rule val mainRule = MainDispatcherRule(StandardTestDispatcher())
+
+    private val fetcher = mockk<LinkPreviewFetcher>()
+    private val classifier = mockk<LinkClassifier>()
+    private val repo = mockk<SaveRepository>(relaxUnitFun = true)
+    private val saved = slot<NewLink>()
+
+    init {
+        coEvery { repo.findByUrl(any()) } returns null
+        coEvery { repo.save(capture(saved)) } returns 5
+        coEvery { fetcher.fetch(any()) } returns LinkPreview("A practical guide to KV-cache quantization", null, null, 9)
+        coEvery { classifier.classify(any(), any()) } returns CategorySuggestion(ai, MatchStrength.Strong, "why")
+    }
+
+    private fun viewModel(text: String?, subject: String? = null) = QuickSaveViewModel(
+        sharedText = text,
+        sharedSubject = subject,
+        categoryRepository = FakeCategoryRepository(),
+        prepareLink = PrepareLinkUseCase(ParseLinkUseCase(), fetcher, classifier, SuggestTagsUseCase(), repo),
+        saveLink = SaveLinkUseCase(repo),
+        moveLink = MoveLinkUseCase(repo),
+    )
+
+    @Test
+    fun `saves the shared link into the suggested category`() = runTest {
+        val vm = viewModel("Check this out https://blog.example.ai/kv-cache-quantization")
+        assertEquals("Saving to Stash…", vm.uiState.value.heading)
+        advanceUntilIdle()
+
+        val state = vm.uiState.value
+        assertEquals("Saved to Stash", state.heading)
+        assertEquals(QuickSaveStage.Saved(ai, autoSorted = true, alreadySaved = false), state.stage)
+        assertEquals("blog.example.ai", state.domain)
+        assertEquals(ai.id, saved.captured.categoryId)
+        assertTrue(saved.captured.autoSorted)
+    }
+
+    @Test
+    fun `changing the category moves the saved link`() = runTest {
+        val vm = viewModel("https://blog.example.ai/x")
+        advanceUntilIdle()
+        vm.onToggleChange()
+        assertTrue(vm.uiState.value.changing)
+
+        vm.onCategoryPicked(dev.id)
+        advanceUntilIdle()
+
+        coVerify { repo.moveToCategory(5, dev.id) }
+        assertEquals(QuickSaveStage.Saved(dev, autoSorted = false, alreadySaved = false), vm.uiState.value.stage)
+        assertEquals(false, vm.uiState.value.changing)
+    }
+
+    @Test
+    fun `already saved links are not saved twice`() = runTest {
+        coEvery { repo.findByUrl(any()) } returns TestData.link(8, category = dev)
+        val vm = viewModel("https://example.com/8")
+        advanceUntilIdle()
+        assertEquals("Already in Stash", vm.uiState.value.heading)
+        coVerify(exactly = 0) { repo.save(any()) }
+    }
+
+    @Test
+    fun `shared text without a link`() = runTest {
+        val vm = viewModel("hello there")
+        advanceUntilIdle()
+        assertEquals(QuickSaveStage.NoLink, vm.uiState.value.stage)
+    }
+
+    @Test
+    fun `subject is the title when the page has no preview`() = runTest {
+        coEvery { fetcher.fetch(any()) } returns null
+        val vm = viewModel("https://example.com/p", subject = "Shared title")
+        advanceUntilIdle()
+        assertEquals("Shared title", vm.uiState.value.title)
+    }
+}
