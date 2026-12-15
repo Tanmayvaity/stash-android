@@ -1,0 +1,115 @@
+package io.github.tanmayvaity.stash.core.designsystem.icon
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.dp
+
+/**
+ * Line icons used across the app, drawn on a 24x24 grid with a 2dp round stroke to match
+ * the mockup. Tint them with `Icon(tint = ...)`.
+ */
+object StashIcons {
+    val Search by lazy { icon("Search", circle(11f, 11f, 8f), "m21 21-4.3-4.3") }
+    val User by lazy { icon("User", "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", circle(12f, 7f, 4f)) }
+    val AutoSort by lazy {
+        icon(
+            "AutoSort",
+            "M15 4V2", "M15 16v-2", "M8 9h2", "M20 9h2", "M17.8 11.8 19 13", "M17.8 6.2 19 5",
+            "m3 21 9-9", "M12.2 6.2 11 5",
+        )
+    }
+    val Copy by lazy {
+        icon("Copy", rect(8f, 8f, 14f, 14f, 2f), "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2")
+    }
+    val Share by lazy { icon("Share", "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8", "m16 6-4-4-4 4", "M12 2v13") }
+    val Plus by lazy { icon("Plus", "M5 12h14", "M12 5v14") }
+    val Link by lazy {
+        icon(
+            "Link",
+            "M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71",
+            "M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71",
+        )
+    }
+    val Categories by lazy {
+        icon(
+            "Categories",
+            rect(3f, 3f, 7f, 7f, 1f), rect(14f, 3f, 7f, 7f, 1f),
+            rect(14f, 14f, 7f, 7f, 1f), rect(3f, 14f, 7f, 7f, 1f),
+        )
+    }
+    val Settings by lazy {
+        icon("Settings", "M20 7h-9", "M14 17H5", circle(17f, 17f, 3f), circle(7f, 7f, 3f))
+    }
+    val Check by lazy { icon("Check", "M20 6 9 17l-5-5") }
+    val ArrowBack by lazy { icon("ArrowBack", "M19 12H5", "m12 19-7-7 7-7") }
+    val ArrowForward by lazy { icon("ArrowForward", "M5 12h14", "m12 5 7 7-7 7") }
+    val ChevronRight by lazy { icon("ChevronRight", "m9 18 6-6-6-6") }
+    val Close by lazy { icon("Close", "M18 6 6 18", "m6 6 12 12") }
+    val Bookmark by lazy { icon("Bookmark", "M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z") }
+    val More by lazy { icon("More", circle(12f, 12f, 1f), circle(19f, 12f, 1f), circle(5f, 12f, 1f)) }
+    val Message by lazy { icon("Message", "M7.9 20A9 9 0 1 0 4 16.1L2 22Z") }
+    val Markdown by lazy { icon("Markdown", "M16 3h3v18h-3", "M8 21H5V3h3") }
+    val Lock by lazy { icon("Lock", rect(3f, 11f, 18f, 11f, 2f), "M7 11V7a5 5 0 0 1 10 0v4") }
+
+    // Category icons
+    val Code by lazy { icon("Code", "M16 18l6-6-6-6", "M8 6l-6 6 6 6") }
+    val Bot by lazy {
+        icon(
+            "Bot",
+            "M12 8V4H8",
+            "M6 8h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z",
+            "M2 14h2", "M20 14h2", "M15 13v2", "M9 13v2",
+        )
+    }
+    val Pen by lazy {
+        icon(
+            "Pen",
+            "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+            "M15 5l4 4",
+        )
+    }
+    val Play by lazy { icon("Play", "M7 4l12 8-12 8V4z") }
+    val Book by lazy {
+        icon(
+            "Book",
+            "M12 7v14",
+            "M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z",
+        )
+    }
+    val Bag by lazy { icon("Bag", "M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z", "M3 6h18", "M16 10a4 4 0 0 1-8 0") }
+    val Folder by lazy {
+        icon("Folder", "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z")
+    }
+}
+
+private fun circle(cx: Float, cy: Float, r: Float): String =
+    "M${cx - r} ${cy}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0"
+
+private fun rect(x: Float, y: Float, w: Float, h: Float, r: Float): String =
+    "M${x + r} ${y}h${w - 2 * r}a$r $r 0 0 1 $r ${r}v${h - 2 * r}a$r $r 0 0 1 ${-r} ${r}" +
+        "h${-(w - 2 * r)}a$r $r 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a$r $r 0 0 1 $r ${-r}z"
+
+private fun icon(name: String, vararg paths: String): ImageVector {
+    val builder = ImageVector.Builder(
+        name = name,
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    )
+    paths.forEach { data ->
+        builder.addPath(
+            pathData = addPathNodes(data),
+            fill = null,
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        )
+    }
+    return builder.build()
+}
