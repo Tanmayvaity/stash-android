@@ -23,6 +23,8 @@ Rules:
 - `domain` never depends on `data` or `presentation`.
 - ViewModels talk to use cases, not to repositories or DAOs directly.
 - Screens get state from the ViewModel as an immutable `UiState` and send events back as lambdas.
+- Dependency injection is split: no single app-wide Hilt module. Each feature binds its own
+  dependencies in `feature/<name>/data/di`, and shared infrastructure lives in `core/*/di`.
 
 ## UI
 The UI must match the Android row of the design mockup (Material 3 Expressive, monochrome base,

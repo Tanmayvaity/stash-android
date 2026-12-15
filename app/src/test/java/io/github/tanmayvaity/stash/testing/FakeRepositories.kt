@@ -22,4 +22,13 @@ class FakeCategoryRepository(initial: List<Category> = listOf(TestData.dev, Test
     val categories = MutableStateFlow(initial)
 
     override fun observeCategories(): Flow<List<Category>> = categories
+
+    override suspend fun findByName(name: String): Category? =
+        categories.value.find { it.name.equals(name.trim(), ignoreCase = true) }
+
+    override suspend fun createCategory(name: String, colorIndex: Int, iconKey: String): Category {
+        val created = Category((categories.value.maxOfOrNull { it.id } ?: 0) + 1, name, colorIndex, iconKey)
+        categories.value = categories.value + created
+        return created
+    }
 }

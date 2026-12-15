@@ -22,8 +22,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.tanmayvaity.stash.core.designsystem.component.LargeScreenHeader
-import io.github.tanmayvaity.stash.core.designsystem.component.SmallScreenHeader
 import io.github.tanmayvaity.stash.feature.links.presentation.LinksNavigation
+import io.github.tanmayvaity.stash.feature.save.presentation.SaveRoute as SaveScreenRoute
 import io.github.tanmayvaity.stash.feature.links.presentation.LinksRoute as LinksScreenRoute
 
 /** Root composable: bottom bar plus a Navigation 3 back stack of the app's screens. */
@@ -70,10 +70,12 @@ fun StashApp(startRoute: NavKey? = null) {
                     entry<SettingsRoute> {
                         PlaceholderScreen("Settings", padding) { backStack.pop() }
                     }
-                    entry<SaveRoute> {
-                        Column(Modifier.fillMaxSize().padding(padding)) {
-                            SmallScreenHeader("Save a link", onBack = { backStack.pop() })
-                        }
+                    entry<SaveRoute> { route ->
+                        SaveScreenRoute(
+                            initialUrl = route.url,
+                            onDone = { backStack.pop() },
+                            contentPadding = padding,
+                        )
                     }
                 },
             )
