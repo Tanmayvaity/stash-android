@@ -91,6 +91,7 @@ class SettingsTest {
         var style: ColorStyle? = null
         var exported = false
         var imported = false
+        val opened = mutableListOf<String>()
         compose.setContent {
             StashTheme(darkTheme = false) {
                 SettingsScreen(
@@ -102,6 +103,7 @@ class SettingsTest {
                         onColorStyle = { style = it },
                         onExport = { exported = true },
                         onImport = { imported = true },
+                        onOpenUrl = { opened += it },
                     ),
                     version = "1.0",
                 )
@@ -119,7 +121,11 @@ class SettingsTest {
         compose.onNodeWithText("Markdown").performScrollTo().performClick()
         compose.onNodeWithText("Export links").performScrollTo().performClick()
         compose.onNodeWithText("Import links").performScrollTo().performClick()
+        compose.onNodeWithText("Source code").performScrollTo().performClick()
+        compose.onNodeWithText("Developer").performScrollTo().performClick()
+        compose.onNodeWithText("Report a problem").performScrollTo().performClick()
         compose.onNodeWithText("Stash 1.0").performScrollTo().assertIsDisplayed()
+        assertEquals(listOf(AboutLinks.SOURCE_CODE, AboutLinks.DEVELOPER, AboutLinks.REPORT_PROBLEM), opened)
         assertEquals(Toggle.AskBeforeSorting to true, toggled)
         assertEquals(CopyFormat.Markdown, format)
         assertEquals(ThemeMode.Dark, theme)

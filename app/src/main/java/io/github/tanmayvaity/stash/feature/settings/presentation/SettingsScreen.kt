@@ -1,5 +1,9 @@
 package io.github.tanmayvaity.stash.feature.settings.presentation
 
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.InfoRow
+import io.github.tanmayvaity.stash.core.presentation.platform.ExternalActions
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -106,6 +110,7 @@ fun SettingsRoute(
         }
     }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
     }
@@ -124,6 +129,9 @@ fun SettingsRoute(
             },
             onExport = { pickFormat = true },
             onImport = { showImportSheet = true },
+            onOpenUrl = { url ->
+                if (!ExternalActions.openUrl(context, url)) scope.launch { snackbars.showSnackbar("No app can open this link") }
+            },
         ),
         backupBusy = backupBusy,
         importSorting = importSorting,
@@ -144,6 +152,7 @@ data class SettingsActions(
     val onUseOnDeviceAi: (Boolean) -> Unit = {},
     val onExport: () -> Unit = {},
     val onImport: () -> Unit = {},
+    val onOpenUrl: (String) -> Unit = {},
 )
 
 private val importMimeTypes = arrayOf("text/html", "application/json", "text/csv", "text/comma-separated-values", "text/plain", "text/markdown", "text/x-markdown", "application/octet-stream")
@@ -290,14 +299,31 @@ fun SettingsScreen(
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
             )
-            if (version != null) {
-                Text(
-                    "Stash $version",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+
+            SectionHeader("About")
+            val aboutCount = if (version != null) 4 else 3
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                NavigationRow(
+                    title = "Source code",
+                    value = "View Stash on GitHub",
+                    onClick = { actions.onOpenUrl(AboutLinks.SOURCE_CODE) },
+                    shape = groupedShape(0, aboutCount),
                 )
+                NavigationRow(
+                    title = "Developer",
+                    value = "Tanmay Vaity on GitHub",
+                    onClick = { actions.onOpenUrl(AboutLinks.DEVELOPER) },
+                    shape = groupedShape(1, aboutCount),
+                )
+                NavigationRow(
+                    title = "Report a problem",
+                    value = "Open an issue on GitHub",
+                    onClick = { actions.onOpenUrl(AboutLinks.REPORT_PROBLEM) },
+                    shape = groupedShape(2, aboutCount),
+                )
+                if (version != null) {
+                    InfoRow(title = "Version", value = "Stash $version", shape = groupedShape(3, aboutCount))
+                }
             }
         }
     }
