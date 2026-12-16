@@ -76,6 +76,7 @@ class QuickSaveActivity : ComponentActivity() {
                         },
                         onToggleChange = viewModel::onToggleChange,
                         onCategoryPicked = viewModel::onCategoryPicked,
+                        onCreateCategory = { name, color, argb -> viewModel.onCreateCategory(name, color, argb) },
                     )
                 }
             }

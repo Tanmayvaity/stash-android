@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.CategoryChooser
 import io.github.tanmayvaity.stash.core.presentation.designsystem.component.CategoryEditorSheet
 import io.github.tanmayvaity.stash.core.presentation.designsystem.component.CategoryTag
 import io.github.tanmayvaity.stash.core.presentation.designsystem.component.PillButton
@@ -160,25 +161,12 @@ fun SaveScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 4.dp, top = 4.dp),
                     )
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        state.otherCategories.forEach { category ->
-                            val palette = category.colors
-                            StashFilterChip(
-                                label = category.name,
-                                selected = category.id == state.selectedCategoryId,
-                                onClick = { onCategorySelected(category.id) },
-                                selectedContainer = palette.container,
-                                selectedContent = palette.onContainer,
-                                dot = palette.accent,
-                            )
-                        }
-                        StashFilterChip(
-                            label = "New",
-                            selected = false,
-                            onClick = { creatingCategory = true },
-                            leading = { Icon(StashIcons.Plus, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                        )
-                    }
+                    CategoryChooser(
+                        categories = state.otherCategories,
+                        selectedId = state.selectedCategoryId,
+                        onPick = onCategorySelected,
+                        onNewCategory = { creatingCategory = true },
+                    )
                 }
 
                 if (state.tags.isNotEmpty()) {

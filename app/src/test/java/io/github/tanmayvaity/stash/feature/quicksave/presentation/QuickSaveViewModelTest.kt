@@ -34,6 +34,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryUseCase
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class QuickSaveViewModelTest {
@@ -53,16 +54,19 @@ class QuickSaveViewModelTest {
         coEvery { classifier.classify(any(), any()) } returns CategorySuggestion(ai, MatchStrength.Strong, "why")
     }
 
+    private val categories = FakeCategoryRepository()
+
     private fun viewModel(text: String?, subject: String? = null) = QuickSaveViewModel(
         sharedText = text,
         sharedSubject = subject,
-        categoryRepository = FakeCategoryRepository(),
+        categoryRepository = categories,
         prepareLink = PrepareLinkUseCase(ParseLinkUseCase(), fetcher, classifier, SuggestTagsUseCase(), repo),
         saveLink = SaveLinkUseCase(repo),
         moveLink = MoveLinkUseCase(repo),
         getSaveOptions = GetSaveOptionsUseCase(settings),
         settingsRepository = settings,
         deleteLink = DeleteLinkUseCase(links),
+        createCategory = CreateCategoryUseCase(categories),
     )
 
     @Test
@@ -163,6 +167,18 @@ class QuickSaveViewModelTest {
         assertEquals(null, vm.closingMessage()) // still saving
         advanceUntilIdle()
         assertEquals("Saved to Stash · ${ai.name}", vm.closingMessage())
+    }
+
+    @Test
+    fun `a category made in the sheet gets the link`() = runTest {
+        val vm = viewModel("https://blog.example.ai/x")
+        advanceUntilIdle()
+        vm.onCreateCategory("Papers")
+        advanceUntilIdle()
+        val stage = vm.uiState.value.stage as QuickSaveStage.Saved
+        assertEquals("Papers", stage.category?.name)
+        assertTrue(vm.uiState.value.categories.any { it.name == "Papers" })
+        assertEquals("Saved to Stash · Papers", vm.closingMessage())
     }
 
     @Test

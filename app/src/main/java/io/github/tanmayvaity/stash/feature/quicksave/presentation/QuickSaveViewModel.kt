@@ -6,6 +6,8 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryResult
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryUseCase
 import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.DeleteLinkUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.model.NewLink
@@ -37,6 +39,7 @@ class QuickSaveViewModel @AssistedInject constructor(
     private val getSaveOptions: GetSaveOptionsUseCase,
     private val settingsRepository: SettingsRepository,
     private val deleteLink: DeleteLinkUseCase,
+    private val createCategory: CreateCategoryUseCase,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -147,6 +150,19 @@ class QuickSaveViewModel @AssistedInject constructor(
 
     fun onToggleChange() {
         _state.update { it.copy(changing = !it.changing) }
+    }
+
+    /** Makes a category from the sheet and moves the link into it (or into one of that name). */
+    fun onCreateCategory(name: String, colorIndex: Int? = null, colorArgb: Int? = null) {
+        viewModelScope.launch {
+            val category = when (val result = createCategory(name, colorIndex = colorIndex, colorArgb = colorArgb)) {
+                is CreateCategoryResult.Created -> result.category
+                is CreateCategoryResult.AlreadyExists -> result.category
+                else -> return@launch
+            }
+            _state.update { s -> if (s.categories.any { it.id == category.id }) s else s.copy(categories = s.categories + category) }
+            onCategoryPicked(category.id)
+        }
     }
 
     fun onCategoryPicked(categoryId: Long) {

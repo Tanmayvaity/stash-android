@@ -9,6 +9,11 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.CategoryEditorSheet
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.CategoryChooser
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +65,9 @@ fun QuickSaveSheetContent(
     onOpenStash: () -> Unit,
     onToggleChange: () -> Unit,
     onCategoryPicked: (Long) -> Unit,
+    onCreateCategory: (name: String, colorIndex: Int, colorArgb: Int?) -> Unit = { _, _, _ -> },
 ) {
+    var creatingCategory by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
     // Everything above the buttons scrolls, so a long category list never squeezes them.
     Column(
@@ -139,7 +146,12 @@ fun QuickSaveSheetContent(
                     }
                 }
                 if (state.changing) {
-                    CategoryPicker(state.categories, stage.category, onCategoryPicked)
+                    CategoryChooser(
+                        categories = state.categories,
+                        selectedId = stage.category?.id,
+                        onPick = onCategoryPicked,
+                        onNewCategory = { creatingCategory = true },
+                    )
                 }
             }
         }
@@ -156,23 +168,18 @@ fun QuickSaveSheetContent(
             PillButton(text = "Done", onClick = onClose, modifier = Modifier.weight(1f))
         }
     }
-}
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CategoryPicker(categories: List<Category>, current: Category?, onPick: (Long) -> Unit) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        categories.forEach { category ->
-            val palette = category.colors
-            StashFilterChip(
-                label = category.name,
-                selected = category.id == current?.id,
-                onClick = { onPick(category.id) },
-                selectedContainer = palette.container,
-                selectedContent = palette.onContainer,
-                dot = palette.accent,
-            )
-        }
+    if (creatingCategory) {
+        CategoryEditorSheet(
+            title = "New category",
+            confirmLabel = "Create",
+            initialColorIndex = state.categories.size,
+            onConfirm = { name, color, argb ->
+                creatingCategory = false
+                onCreateCategory(name, color, argb)
+            },
+            onDismiss = { creatingCategory = false },
+        )
     }
 }
 
