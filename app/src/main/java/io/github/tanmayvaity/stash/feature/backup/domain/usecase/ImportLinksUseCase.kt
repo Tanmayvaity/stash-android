@@ -5,10 +5,12 @@ import io.github.tanmayvaity.stash.feature.backup.domain.DocumentStore
 import io.github.tanmayvaity.stash.feature.backup.domain.DocumentTooLargeException
 import io.github.tanmayvaity.stash.feature.backup.domain.model.ImportSummary
 import io.github.tanmayvaity.stash.feature.backup.domain.model.PortableLink
+import io.github.tanmayvaity.stash.feature.backup.domain.model.UnsortedImport
 import javax.inject.Inject
 
 sealed interface ImportResult {
-    data class Done(val summary: ImportSummary) : ImportResult
+    /** [unsorted] are the new links that got no category from the file, for auto-sort to file. */
+    data class Done(val summary: ImportSummary, val unsorted: List<UnsortedImport> = emptyList()) : ImportResult
     data object NothingFound : ImportResult
     data object Unreadable : ImportResult
     data object TooLarge : ImportResult
@@ -49,8 +51,8 @@ class ImportLinksUseCase @Inject constructor(
         }.getOrElse { return ImportResult.Unreadable }
         val valid = links.filter { it.isWebLink() }.distinctBy { it.url }.map { it.capped() }
         if (valid.isEmpty()) return ImportResult.NothingFound
-        val (imported, skipped, created) = repository.importLinks(valid, createCategories)
-        return ImportResult.Done(ImportSummary(imported, skipped, created))
+        val result = repository.importLinks(valid, createCategories)
+        return ImportResult.Done(ImportSummary(result.imported, result.skipped, result.newCategories), result.unsorted)
     }
 
     /** Images, PDFs, archives: null bytes or mostly undecodable characters near the start. */

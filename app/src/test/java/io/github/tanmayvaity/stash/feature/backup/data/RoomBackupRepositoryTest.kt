@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -43,8 +45,12 @@ class RoomBackupRepositoryTest {
 
     @Test
     fun importCreatesMissingCategoriesAndSkipsDuplicates() = runTest {
-        assertEquals(Triple(3, 0, 1), repo.importLinks(links, createCategories = true))
-        assertEquals(Triple(0, 3, 0), repo.importLinks(links, createCategories = true))
+        val first = repo.importLinks(links, createCategories = true)
+        assertEquals(Triple(3, 0, 1), Triple(first.imported, first.skipped, first.newCategories))
+        assertEquals(listOf("https://plain.example/"), first.unsorted.map { it.url })
+        val again = repo.importLinks(links, createCategories = true)
+        assertEquals(Triple(0, 3, 0), Triple(again.imported, again.skipped, again.newCategories))
+        assertEquals(emptyList<Any>(), again.unsorted)
 
         val saved = repo.exportLinks().associateBy { it.url }
         assertEquals("Videos", saved.getValue("https://www.youtube.com/watch?v=1").category)
@@ -56,9 +62,24 @@ class RoomBackupRepositoryTest {
 
     @Test
     fun browserFoldersOnlyMapToExistingCategories() = runTest {
-        assertEquals(Triple(3, 0, 0), repo.importLinks(links, createCategories = false))
+        val result = repo.importLinks(links, createCategories = false)
+        assertEquals(Triple(3, 0, 0), Triple(result.imported, result.skipped, result.newCategories))
+        assertEquals(listOf("cooking.example", "plain.example"), result.unsorted.map { it.domain })
         val saved = repo.exportLinks().associateBy { it.url }
         assertEquals("Videos", saved.getValue("https://www.youtube.com/watch?v=1").category)
         assertNull(saved.getValue("https://cooking.example/pie").category)
+    }
+
+    @Test
+    fun sortingOnlyFilesLinksThatAreStillUnsorted() = runTest {
+        val unsorted = repo.importLinks(links, createCategories = false).unsorted
+        val videos = db.categoryDao().getAll().first { it.name == "Videos" }
+        val pie = unsorted.first { it.domain == "cooking.example" }
+        assertTrue(repo.sortImportedLink(pie.id, videos.id, autoSorted = true))
+        assertFalse(repo.sortImportedLink(pie.id, videos.id + 1, autoSorted = true))
+
+        val row = db.linkDao().getById(pie.id)!!
+        assertEquals(videos.id, row.link.categoryId)
+        assertTrue(row.link.autoSorted)
     }
 }

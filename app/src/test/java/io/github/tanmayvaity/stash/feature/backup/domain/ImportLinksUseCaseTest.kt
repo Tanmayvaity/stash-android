@@ -1,6 +1,7 @@
 package io.github.tanmayvaity.stash.feature.backup.domain
 
 import io.github.tanmayvaity.stash.feature.backup.domain.model.ImportSummary
+import io.github.tanmayvaity.stash.feature.backup.domain.model.ImportedLinks
 import io.github.tanmayvaity.stash.feature.backup.domain.model.PortableLink
 import io.github.tanmayvaity.stash.feature.backup.domain.usecase.BackupFormats
 import io.github.tanmayvaity.stash.feature.backup.domain.usecase.ImportLinksUseCase
@@ -17,11 +18,12 @@ class ImportLinksUseCaseTest {
         var received: List<PortableLink> = emptyList()
         var createCategories: Boolean? = null
         override suspend fun exportLinks() = emptyList<PortableLink>()
-        override suspend fun importLinks(links: List<PortableLink>, createCategories: Boolean): Triple<Int, Int, Int> {
+        override suspend fun importLinks(links: List<PortableLink>, createCategories: Boolean): ImportedLinks {
             received = links
             this.createCategories = createCategories
-            return Triple(links.size, 0, 0)
+            return ImportedLinks(links.size, 0, 0)
         }
+        override suspend fun sortImportedLink(linkId: Long, categoryId: Long, autoSorted: Boolean) = true
     }
 
     private class FakeDocuments(private val text: String?) : DocumentStore {

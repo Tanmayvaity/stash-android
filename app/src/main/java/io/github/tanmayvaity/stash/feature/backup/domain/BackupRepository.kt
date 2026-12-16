@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.feature.backup.domain
 
+import io.github.tanmayvaity.stash.feature.backup.domain.model.ImportedLinks
 import io.github.tanmayvaity.stash.feature.backup.domain.model.PortableLink
 import java.io.IOException
 
@@ -10,9 +11,16 @@ interface BackupRepository {
     /**
      * Saves [links] (category names are resolved to ids, creating missing categories when
      * [createCategories] is true, else leaving those links Unsorted). Links whose URL is already
-     * saved are skipped. Returns how many were imported, skipped and created.
+     * saved are skipped. Returns how many were imported, skipped and created, and the new links
+     * that ended up Unsorted.
      */
-    suspend fun importLinks(links: List<PortableLink>, createCategories: Boolean): Triple<Int, Int, Int>
+    suspend fun importLinks(links: List<PortableLink>, createCategories: Boolean): ImportedLinks
+
+    /**
+     * Files an imported link under [categoryId], unless it has been given a category since
+     * (for example, moved by hand while sorting ran). Returns false when nothing changed.
+     */
+    suspend fun sortImportedLink(linkId: Long, categoryId: Long, autoSorted: Boolean): Boolean
 }
 
 /** Reads and writes user-picked documents (Storage Access Framework URIs). */

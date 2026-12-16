@@ -1,6 +1,7 @@
 package io.github.tanmayvaity.stash.feature.backup.domain
 
 import io.github.tanmayvaity.stash.feature.backup.domain.model.ImportFormat
+import io.github.tanmayvaity.stash.feature.backup.domain.model.ImportedLinks
 import io.github.tanmayvaity.stash.feature.backup.domain.model.PortableLink
 import io.github.tanmayvaity.stash.feature.backup.domain.usecase.FileExamples
 import io.github.tanmayvaity.stash.feature.backup.domain.usecase.ImportLinksUseCase
@@ -14,10 +15,11 @@ class FileExamplesTest {
     private class Capture : BackupRepository {
         var received: List<PortableLink> = emptyList()
         override suspend fun exportLinks() = emptyList<PortableLink>()
-        override suspend fun importLinks(links: List<PortableLink>, createCategories: Boolean): Triple<Int, Int, Int> {
+        override suspend fun importLinks(links: List<PortableLink>, createCategories: Boolean): ImportedLinks {
             received = links
-            return Triple(links.size, 0, 0)
+            return ImportedLinks(links.size, 0, 0)
         }
+        override suspend fun sortImportedLink(linkId: Long, categoryId: Long, autoSorted: Boolean) = true
     }
 
     private class Docs(private val text: String) : DocumentStore {

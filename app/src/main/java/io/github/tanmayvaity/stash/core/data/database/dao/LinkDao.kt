@@ -42,6 +42,10 @@ interface LinkDao {
     @Query("DELETE FROM links WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: Collection<Long>)
 
+    /** Sets the category only while the link is still Unsorted; returns the rows changed. */
+    @Query("UPDATE links SET category_id = :categoryId, auto_sorted = :autoSorted WHERE id = :id AND category_id IS NULL")
+    suspend fun setCategoryIfUnsorted(id: Long, categoryId: Long, autoSorted: Boolean): Int
+
     @Query("DELETE FROM links WHERE id = :id")
     suspend fun deleteById(id: Long)
 

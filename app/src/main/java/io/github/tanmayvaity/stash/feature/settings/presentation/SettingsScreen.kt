@@ -37,6 +37,7 @@ import io.github.tanmayvaity.stash.feature.ai.domain.AiAvailability
 import io.github.tanmayvaity.stash.feature.ai.presentation.OnDeviceAiUiState
 import io.github.tanmayvaity.stash.feature.ai.presentation.OnDeviceAiViewModel
 import io.github.tanmayvaity.stash.feature.backup.domain.model.ExportFormat
+import io.github.tanmayvaity.stash.feature.backup.domain.model.ImportSortState
 import io.github.tanmayvaity.stash.feature.backup.presentation.BackupViewModel
 import io.github.tanmayvaity.stash.feature.backup.presentation.CreateTypedDocument
 import io.github.tanmayvaity.stash.core.presentation.designsystem.component.StashActionSheet
@@ -61,6 +62,7 @@ fun SettingsRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val ai by aiViewModel.uiState.collectAsStateWithLifecycle()
     val backupBusy by backupViewModel.busy.collectAsStateWithLifecycle()
+    val importSorting by backupViewModel.sorting.collectAsStateWithLifecycle()
     val snackbars = LocalSnackbarHostState.current
     LaunchedEffect(backupViewModel) {
         backupViewModel.messages.collect { snackbars.showSnackbar(it) }
@@ -124,6 +126,7 @@ fun SettingsRoute(
             onImport = { showImportSheet = true },
         ),
         backupBusy = backupBusy,
+        importSorting = importSorting,
         ai = ai,
         version = version,
         modifier = modifier,
@@ -144,6 +147,16 @@ data class SettingsActions(
 )
 
 private val importMimeTypes = arrayOf("text/html", "application/json", "text/csv", "text/comma-separated-values", "text/plain", "text/markdown", "text/x-markdown", "application/octet-stream")
+
+/** What the Import row says while imported links are being sorted, or just after. */
+internal fun ImportSortState.label(): String? = when (this) {
+    ImportSortState.Idle -> null
+    is ImportSortState.Running -> "Sorting imported links · $done of $total"
+    is ImportSortState.Finished -> buildString {
+        append(if (sorted == 1) "Sorted 1 link" else "Sorted $sorted links")
+        if (leftUnsorted > 0) append(", $leftUnsorted left in Unsorted")
+    }
+}
 
 private data class ToggleRow(val toggle: Toggle, val title: String, val subtitle: String)
 
@@ -166,6 +179,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     version: String? = null,
     backupBusy: Boolean = false,
+    importSorting: ImportSortState = ImportSortState.Idle,
     ai: OnDeviceAiUiState = OnDeviceAiUiState(),
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -256,7 +270,7 @@ fun SettingsScreen(
                 )
                 NavigationRow(
                     title = "Import links",
-                    value = "Stash backup or browser bookmarks",
+                    value = importSorting.label() ?: "Stash backup or browser bookmarks",
                     onClick = { if (!backupBusy) actions.onImport() },
                     shape = groupedShape(1, 2),
                 )

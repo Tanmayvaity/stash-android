@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.tanmayvaity.stash.feature.backup.domain.model.ExportFormat
+import io.github.tanmayvaity.stash.feature.backup.domain.model.ImportSortState
 import io.github.tanmayvaity.stash.feature.backup.domain.usecase.ExportLinksUseCase
 import io.github.tanmayvaity.stash.feature.backup.domain.usecase.ImportLinksUseCase
 import io.github.tanmayvaity.stash.feature.backup.domain.usecase.ImportResult
+import io.github.tanmayvaity.stash.feature.backup.domain.usecase.SortImportedLinksUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +23,11 @@ import javax.inject.Inject
 class BackupViewModel @Inject constructor(
     private val exportLinks: ExportLinksUseCase,
     private val importLinks: ImportLinksUseCase,
+    private val sortImportedLinks: SortImportedLinksUseCase,
 ) : ViewModel() {
+
+    /** Progress of auto-sorting imported links, which goes on after this screen closes. */
+    val sorting: StateFlow<ImportSortState> = sortImportedLinks.state
 
     private val _busy = MutableStateFlow(false)
     val busy: StateFlow<Boolean> = _busy.asStateFlow()
@@ -38,7 +44,10 @@ class BackupViewModel @Inject constructor(
 
     fun onImport(uri: String) = run {
         when (val result = importLinks(uri)) {
-            is ImportResult.Done -> result.summary.message
+            is ImportResult.Done -> {
+                val sorting = sortImportedLinks(result.unsorted)
+                if (sorting) "${result.summary.message}. Sorting ${result.unsorted.size} into categories" else result.summary.message
+            }
             ImportResult.NothingFound -> "No links found in that file"
             ImportResult.Unreadable -> "Couldn't read that file"
             ImportResult.TooLarge -> "That file is too big to be a links file"

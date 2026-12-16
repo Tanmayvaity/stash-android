@@ -5,7 +5,9 @@ import io.github.tanmayvaity.stash.core.data.database.StashDatabase
 import io.github.tanmayvaity.stash.core.data.database.entity.CategoryEntity
 import io.github.tanmayvaity.stash.core.data.database.entity.LinkEntity
 import io.github.tanmayvaity.stash.feature.backup.domain.BackupRepository
+import io.github.tanmayvaity.stash.feature.backup.domain.model.ImportedLinks
 import io.github.tanmayvaity.stash.feature.backup.domain.model.PortableLink
+import io.github.tanmayvaity.stash.feature.backup.domain.model.UnsortedImport
 import kotlinx.coroutines.flow.first
 import java.net.URI
 import java.time.Clock
@@ -29,7 +31,7 @@ class RoomBackupRepository @Inject constructor(
         )
     }
 
-    override suspend fun importLinks(links: List<PortableLink>, createCategories: Boolean): Triple<Int, Int, Int> =
+    override suspend fun importLinks(links: List<PortableLink>, createCategories: Boolean): ImportedLinks =
         db.withTransaction {
             val categoryDao = db.categoryDao()
             val byName = categoryDao.getAll().associateBy { it.name.lowercase() }.toMutableMap()
@@ -69,6 +71,12 @@ class RoomBackupRepository @Inject constructor(
             }
             val ids = db.linkDao().insertAllIgnoringDuplicates(entities)
             val imported = ids.count { it != -1L }
-            Triple(imported, ids.size - imported, created)
+            val unsorted = entities.zip(ids)
+                .filter { (entity, id) -> id != -1L && entity.categoryId == null }
+                .map { (e, id) -> UnsortedImport(id, e.url, e.domain, e.title, e.description) }
+            ImportedLinks(imported, ids.size - imported, created, unsorted)
         }
+
+    override suspend fun sortImportedLink(linkId: Long, categoryId: Long, autoSorted: Boolean): Boolean =
+        db.linkDao().setCategoryIfUnsorted(linkId, categoryId, autoSorted) > 0
 }
