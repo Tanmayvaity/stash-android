@@ -7,6 +7,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
+import io.github.tanmayvaity.stash.feature.links.domain.usecase.DeleteLinkUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.model.NewLink
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.MoveLinkUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.PrepareLinkUseCase
@@ -35,6 +36,7 @@ class QuickSaveViewModel @AssistedInject constructor(
     private val moveLink: MoveLinkUseCase,
     private val getSaveOptions: GetSaveOptionsUseCase,
     private val settingsRepository: SettingsRepository,
+    private val deleteLink: DeleteLinkUseCase,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -47,8 +49,28 @@ class QuickSaveViewModel @AssistedInject constructor(
 
     private var linkId: Long? = null
 
-    init {
-        viewModelScope.launch { save(sharedText.orEmpty(), sharedSubject) }
+    /** True when this sheet saved the link (it was not in Stash before). */
+    private var savedHere = false
+
+    private val saveJob = viewModelScope.launch { save(sharedText.orEmpty(), sharedSubject) }
+
+    /**
+     * Hands the shared link to the full Save screen: [open] gets its URL, or null when nothing
+     * usable was shared. A link this sheet just saved is taken back first, so the Save screen
+     * saves it once, with the category and tags picked there, instead of reporting a duplicate.
+     * A link that was already in Stash before sharing stays as it is.
+     */
+    fun onOpenStash(open: (url: String?) -> Unit) {
+        viewModelScope.launch {
+            saveJob.join()
+            val id = linkId
+            if (savedHere && id != null) {
+                deleteLink(id)
+                savedHere = false
+                linkId = null
+            }
+            open(_state.value.url.ifBlank { null })
+        }
     }
 
     private suspend fun save(text: String, subject: String?) {
@@ -88,6 +110,7 @@ class QuickSaveViewModel @AssistedInject constructor(
         when (result) {
             is SaveResult.Saved -> {
                 linkId = result.id
+                savedHere = true
                 _state.update {
                     it.copy(
                         stage = QuickSaveStage.Saved(

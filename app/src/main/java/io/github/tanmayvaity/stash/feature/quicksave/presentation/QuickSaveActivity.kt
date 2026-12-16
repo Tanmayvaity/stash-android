@@ -68,11 +68,10 @@ class QuickSaveActivity : ComponentActivity() {
                         sourceLabel = source,
                         onClose = close,
                         onOpenStash = {
-                            startActivity(
-                                Intent(this@QuickSaveActivity, MainActivity::class.java)
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                            )
-                            finish()
+                            viewModel.onOpenStash { url ->
+                                startActivity(MainActivity.intent(this@QuickSaveActivity, saveUrl = url))
+                                finish()
+                            }
                         },
                         onToggleChange = viewModel::onToggleChange,
                         onCategoryPicked = viewModel::onCategoryPicked,

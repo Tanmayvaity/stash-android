@@ -1,5 +1,7 @@
 package io.github.tanmayvaity.stash.feature.quicksave.presentation
 
+import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
+import io.github.tanmayvaity.stash.feature.links.domain.usecase.DeleteLinkUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.LinkClassifier
 import io.github.tanmayvaity.stash.feature.save.domain.LinkPreviewFetcher
 import io.github.tanmayvaity.stash.feature.save.domain.SaveRepository
@@ -42,6 +44,7 @@ class QuickSaveViewModelTest {
     private val classifier = mockk<LinkClassifier>()
     private val repo = mockk<SaveRepository>(relaxUnitFun = true)
     private val saved = slot<NewLink>()
+    private val links = mockk<LinkRepository>(relaxUnitFun = true)
 
     init {
         coEvery { repo.findByUrl(any()) } returns null
@@ -59,6 +62,7 @@ class QuickSaveViewModelTest {
         moveLink = MoveLinkUseCase(repo),
         getSaveOptions = GetSaveOptionsUseCase(settings),
         settingsRepository = settings,
+        deleteLink = DeleteLinkUseCase(links),
     )
 
     @Test
@@ -97,6 +101,37 @@ class QuickSaveViewModelTest {
         advanceUntilIdle()
         assertEquals("Already in Stash", vm.uiState.value.heading)
         coVerify(exactly = 0) { repo.save(any()) }
+    }
+
+    @Test
+    fun `open stash hands the link over and takes back the quick save`() = runTest {
+        val vm = viewModel("Check this out https://blog.example.ai/kv-cache-quantization")
+        var opened: String? = "not called"
+        vm.onOpenStash { opened = it } // before the save finishes: waits for it
+        advanceUntilIdle()
+        assertEquals("https://blog.example.ai/kv-cache-quantization", opened)
+        coVerify(exactly = 1) { links.deleteLink(5) }
+    }
+
+    @Test
+    fun `open stash keeps a link that was already saved`() = runTest {
+        coEvery { repo.findByUrl(any()) } returns TestData.link(8, category = dev)
+        val vm = viewModel("https://example.com/8")
+        advanceUntilIdle()
+        var opened: String? = null
+        vm.onOpenStash { opened = it }
+        advanceUntilIdle()
+        assertEquals("https://example.com/8", opened)
+        coVerify(exactly = 0) { links.deleteLink(any()) }
+    }
+
+    @Test
+    fun `open stash without a link opens stash plainly`() = runTest {
+        val vm = viewModel("hello there")
+        var opened: String? = "not called"
+        vm.onOpenStash { opened = it }
+        advanceUntilIdle()
+        assertEquals(null, opened)
     }
 
     @Test

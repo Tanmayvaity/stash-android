@@ -5,6 +5,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import io.github.tanmayvaity.stash.core.designsystem.util.LocalSnackbarHostState
 import androidx.compose.runtime.Composable
@@ -24,8 +25,20 @@ import io.github.tanmayvaity.stash.feature.links.presentation.LinksRoute as Link
 
 /** Root composable: bottom bar plus a Navigation 3 back stack of the app's screens. */
 @Composable
-fun StashApp(startRoute: NavKey? = null) {
+fun StashApp(
+    startRoute: NavKey? = null,
+    pendingSaveUrl: String? = null,
+    onPendingSaveUrlHandled: () -> Unit = {},
+) {
     val backStack = rememberNavBackStack(*listOfNotNull<NavKey>(LinksRoute, startRoute).toTypedArray())
+    // A link handed over from outside (Share → Stash → Open Stash): open it on the Save screen,
+    // on top of whatever is showing, so Back returns there.
+    LaunchedEffect(pendingSaveUrl) {
+        if (pendingSaveUrl != null) {
+            backStack.push(SaveRoute(pendingSaveUrl))
+            onPendingSaveUrlHandled()
+        }
+    }
     val currentTab = backStack.currentTopLevel()
     val snackbars = remember { SnackbarHostState() }
 
