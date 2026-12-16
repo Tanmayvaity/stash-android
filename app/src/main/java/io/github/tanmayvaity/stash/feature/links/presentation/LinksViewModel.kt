@@ -1,5 +1,7 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
+import io.github.tanmayvaity.stash.feature.links.presentation.move.MoveSheetUi
+import io.github.tanmayvaity.stash.feature.links.presentation.move.LinkMoving
 import io.github.tanmayvaity.stash.feature.browser.domain.usecase.DecideLinkOpeningUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -49,6 +51,7 @@ class LinksViewModel @Inject constructor(
     private val setLinkLayout: SetLinkLayoutUseCase,
     private val setPinnedCategories: SetPinnedCategoriesUseCase,
     private val decideLinkOpening: DecideLinkOpeningUseCase,
+    private val moving: LinkMoving,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -160,6 +163,33 @@ class LinksViewModel @Inject constructor(
     fun onClearSelection() {
         selection.value = emptySet()
     }
+
+    /** The Move to… sheet, open while links are being moved. */
+    val moveSheet: StateFlow<MoveSheetUi?> = moving.sheet
+
+    /** Opens Move to… for the selected links. */
+    fun onMoveSelected() {
+        val ids = uiState.value.selectedIds
+        moving.start(uiState.value.groups.flatMap { it.links }.filter { it.id in ids })
+    }
+
+    fun onMovePick(categoryId: Long) = moving.pick(categoryId)
+
+    fun onMoveDismiss() = moving.dismiss()
+
+    fun onMoveCreateCategory(name: String, colorIndex: Int, colorArgb: Int?) {
+        viewModelScope.launch { moving.create(name, colorIndex, colorArgb)?.let { _effects.send(LinksEffect.Message(it)) } }
+    }
+
+    fun onMoveConfirm() {
+        viewModelScope.launch {
+            val message = moving.confirm() ?: return@launch
+            selection.value = emptySet()
+            _effects.send(LinksEffect.Moved(message))
+        }
+    }
+
+    fun onUndoMove() = moving.undo(viewModelScope)
 
     fun onDeleteSelected() {
         val ids = uiState.value.selectedIds

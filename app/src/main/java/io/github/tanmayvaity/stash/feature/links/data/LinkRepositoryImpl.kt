@@ -23,6 +23,17 @@ class LinkRepositoryImpl @Inject constructor(
 
     override suspend fun deleteLink(id: Long) = dao.deleteById(id)
 
+    override suspend fun moveLinks(ids: Set<Long>, categoryId: Long?): List<Link> {
+        if (ids.isEmpty()) return emptyList()
+        val before = dao.getByIds(ids).map { it.toModel() }
+        dao.moveAll(ids, categoryId)
+        return before
+    }
+
+    override suspend fun restoreCategories(links: List<Link>) {
+        links.forEach { dao.setCategory(it.id, it.category?.id, it.autoSorted) }
+    }
+
     override suspend fun deleteLinks(ids: Set<Long>): List<Link> {
         if (ids.isEmpty()) return emptyList()
         val links = dao.getByIds(ids).map { it.toModel() }

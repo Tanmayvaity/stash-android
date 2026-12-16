@@ -78,6 +78,12 @@ sealed interface LinksEffect {
     data class ShareText(val text: String, val title: String) : LinksEffect
     data class OpenUrl(val url: String) : LinksEffect
 
+    /** A short note for the snackbar. */
+    data class Message(val text: String) : LinksEffect
+
+    /** Links were moved to another category; the snackbar offers Undo. */
+    data class Moved(val message: String) : LinksEffect
+
     /** Open in Stash's own browser screen. */
     data class OpenInApp(val url: String) : LinksEffect
     data class OfferClipboardLink(val url: String) : LinksEffect

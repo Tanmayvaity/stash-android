@@ -24,7 +24,7 @@ import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcon
 
 /**
  * Takes the search bar's place while links are being selected: close, how many are ticked,
- * select all, and delete.
+ * select all, move to another category, and delete.
  */
 @Composable
 fun SelectionBar(
@@ -34,6 +34,7 @@ fun SelectionBar(
     onSelectAll: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
+    onMove: () -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
@@ -72,6 +73,9 @@ fun SelectionBar(
                 maxLines = 1,
                 softWrap = false,
             )
+        }
+        IconButton(onClick = onMove) {
+            Icon(StashIcons.MoveTo, contentDescription = "Move selected links", tint = colors.onSecondaryContainer)
         }
         IconButton(onClick = onDelete) {
             Icon(StashIcons.Trash, contentDescription = "Delete selected links", tint = colors.onSecondaryContainer)

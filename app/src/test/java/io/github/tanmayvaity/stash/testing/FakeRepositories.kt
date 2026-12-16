@@ -33,6 +33,21 @@ class FakeLinkRepository(initial: List<Link> = emptyList()) : LinkRepository {
     }
     override suspend fun restoreLinks(links: List<Link>) { this.links.value = this.links.value + links }
 
+    /** Categories to look up by id when moving; tests add theirs. */
+    var knownCategories: List<io.github.tanmayvaity.stash.core.domain.model.Category> = listOf(TestData.dev, TestData.ai, TestData.videos)
+
+    override suspend fun moveLinks(ids: Set<Long>, categoryId: Long?): List<Link> {
+        val before = links.value.filter { it.id in ids }
+        val target = categoryId?.let { id -> knownCategories.first { it.id == id } }
+        links.value = links.value.map { if (it.id in ids) it.copy(category = target, autoSorted = false) else it }
+        return before
+    }
+
+    override suspend fun restoreCategories(links: List<Link>) {
+        val byId = links.associateBy { it.id }
+        this.links.value = this.links.value.map { l -> byId[l.id]?.let { l.copy(category = it.category, autoSorted = it.autoSorted) } ?: l }
+    }
+
     /** Ids whose page has been checked for a picture. */
     val pictureChecked = mutableSetOf<Long>()
     override suspend fun linksNeedingPicture(limit: Int): List<Link> =

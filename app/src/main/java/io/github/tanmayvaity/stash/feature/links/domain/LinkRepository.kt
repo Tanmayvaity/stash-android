@@ -19,6 +19,15 @@ interface LinkRepository {
     /** Puts deleted [links] back with their ids, dates and categories. */
     suspend fun restoreLinks(links: List<Link>)
 
+    /**
+     * Moves the links with [ids] to [categoryId] (null is Unsorted) as a choice made by hand, so
+     * they're no longer marked auto-sorted. Returns them as they were, so the move can be undone.
+     */
+    suspend fun moveLinks(ids: Set<Long>, categoryId: Long?): List<Link>
+
+    /** Gives each of [links] back the category and auto-sorted mark it has in the list. */
+    suspend fun restoreCategories(links: List<Link>)
+
     suspend fun deleteAllLinks()
 
     /** Up to [limit] links whose page was never checked for a picture, newest first. */

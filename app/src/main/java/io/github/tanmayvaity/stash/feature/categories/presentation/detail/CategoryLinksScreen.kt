@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.feature.categories.presentation.detail
 
+import io.github.tanmayvaity.stash.feature.links.presentation.move.MoveLinksSheet
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.lazy.items
@@ -81,6 +82,7 @@ data class CategoryLinksActions(
     val onSelectAll: () -> Unit = {},
     val onClearSelection: () -> Unit = {},
     val onDeleteSelected: () -> Unit = {},
+    val onMoveSelected: () -> Unit = {},
     val onLayoutChosen: (LinkLayout) -> Unit = {},
 )
 
@@ -127,6 +129,12 @@ fun CategoryLinksRoute(
                     val result = snackbars.showSnackbar(effect.message, actionLabel = "Undo", duration = SnackbarDuration.Long)
                     if (result == SnackbarResult.ActionPerformed) viewModel.onUndoDelete()
                 }
+                is LinksEffect.Moved -> launch {
+                    snackbars.currentSnackbarData?.dismiss()
+                    val result = snackbars.showSnackbar(effect.message, actionLabel = "Undo", duration = SnackbarDuration.Long)
+                    if (result == SnackbarResult.ActionPerformed) viewModel.onUndoMove()
+                }
+                is LinksEffect.Message -> launch { snackbars.showSnackbar(effect.text) }
                 else -> Unit
             }
         }
@@ -158,11 +166,23 @@ fun CategoryLinksRoute(
             onSelectAll = viewModel::onSelectAll,
             onClearSelection = viewModel::onClearSelection,
             onDeleteSelected = viewModel::onDeleteSelected,
+            onMoveSelected = viewModel::onMoveSelected,
             onLayoutChosen = viewModel::onLayoutChosen,
         ),
         modifier = modifier,
         contentPadding = contentPadding,
     )
+    val moveSheet by viewModel.moveSheet.collectAsStateWithLifecycle()
+    moveSheet?.let { sheet ->
+        MoveLinksSheet(
+            sheet = sheet,
+            categories = categories.plainCategories,
+            onPick = viewModel::onMovePick,
+            onCreateCategory = viewModel::onMoveCreateCategory,
+            onMove = viewModel::onMoveConfirm,
+            onDismiss = viewModel::onMoveDismiss,
+        )
+    }
 }
 
 /**
@@ -353,6 +373,7 @@ fun CategoryLinksScreen(
                 onClose = actions.onClearSelection,
                 onSelectAll = actions.onSelectAll,
                 onDelete = actions.onDeleteSelected,
+                onMove = actions.onMoveSelected,
                 modifier = Modifier.align(Alignment.TopCenter).padding(horizontal = 16.dp, vertical = 12.dp),
             )
         }

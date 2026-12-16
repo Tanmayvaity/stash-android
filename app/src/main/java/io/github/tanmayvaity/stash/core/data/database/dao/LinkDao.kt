@@ -46,6 +46,13 @@ interface LinkDao {
     @Query("UPDATE links SET category_id = :categoryId, auto_sorted = :autoSorted WHERE id = :id AND category_id IS NULL")
     suspend fun setCategoryIfUnsorted(id: Long, categoryId: Long, autoSorted: Boolean): Int
 
+    /** Moves links by hand: they're no longer auto-sorted. Null is Unsorted. */
+    @Query("UPDATE links SET category_id = :categoryId, auto_sorted = 0 WHERE id IN (:ids)")
+    suspend fun moveAll(ids: Collection<Long>, categoryId: Long?)
+
+    @Query("UPDATE links SET category_id = :categoryId, auto_sorted = :autoSorted WHERE id = :id")
+    suspend fun setCategory(id: Long, categoryId: Long?, autoSorted: Boolean)
+
     @Query("DELETE FROM links WHERE id = :id")
     suspend fun deleteById(id: Long)
 

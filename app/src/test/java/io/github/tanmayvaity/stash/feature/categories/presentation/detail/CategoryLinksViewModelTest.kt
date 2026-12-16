@@ -1,5 +1,11 @@
 package io.github.tanmayvaity.stash.feature.categories.presentation.detail
 
+import io.github.tanmayvaity.stash.testing.FakeCategoryRepository
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.ObserveCategoriesUseCase
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryUseCase
+import io.github.tanmayvaity.stash.feature.links.domain.usecase.UndoMoveLinksUseCase
+import io.github.tanmayvaity.stash.feature.links.domain.usecase.MoveLinksUseCase
+import io.github.tanmayvaity.stash.feature.links.presentation.move.LinkMoving
 import io.github.tanmayvaity.stash.core.domain.model.Category
 import kotlinx.coroutines.flow.first
 import io.github.tanmayvaity.stash.feature.settings.domain.OpenLinksIn
@@ -51,7 +57,10 @@ class CategoryLinksViewModelTest {
         clock = TestData.clock,
         setLinkLayout = SetLinkLayoutUseCase(settings),
         decideLinkOpening = DecideLinkOpeningUseCase(FakeInAppBrowserSupport()),
+        moving = LinkMoving(MoveLinksUseCase(links), UndoMoveLinksUseCase(links), CreateCategoryUseCase(categories), ObserveCategoriesUseCase(categories, settings)),
     )
+
+    private val categories = FakeCategoryRepository()
 
     @Test
     fun `tapping a link opens it in-app when chosen`() = runTest {
@@ -108,5 +117,19 @@ class CategoryLinksViewModelTest {
         viewModel(Category.UNSORTED_ID).uiState.test {
             assertEquals(listOf(4L), expectMostRecentItem().groups.flatMap { g -> g.links.map { it.id } })
         }
+    }
+
+    @Test
+    fun `selected links move out of the category`() = runTest {
+        val vm = viewModel()
+        val state = vm.uiState.first { !it.isLoading }
+        vm.onToggleSelected(state.groups.flatMap { it.links }.first { it.id == 3L })
+        vm.onMoveSelected()
+        vm.effects.test {
+            vm.onMovePick(ai.id)
+            vm.onMoveConfirm()
+            assertEquals(LinksEffect.Moved("Moved to AI"), awaitItem())
+        }
+        vm.uiState.test { assertEquals(listOf(1L), expectMostRecentItem().groups.flatMap { g -> g.links.map { it.id } }) }
     }
 }

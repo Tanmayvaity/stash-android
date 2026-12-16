@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
+import io.github.tanmayvaity.stash.feature.links.presentation.move.MoveLinksSheet
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.activity.compose.BackHandler
@@ -73,6 +74,7 @@ data class LinksActions(
     val onSelectAll: () -> Unit = {},
     val onClearSelection: () -> Unit = {},
     val onDeleteSelected: () -> Unit = {},
+    val onMoveSelected: () -> Unit = {},
     val onLayoutChosen: (LinkLayout) -> Unit = {},
     val onPinnedChosen: (Set<Long>) -> Unit = {},
 )
@@ -125,6 +127,12 @@ fun LinksRoute(
                     val result = snackbars.showSnackbar(effect.message, actionLabel = "Undo", duration = SnackbarDuration.Long)
                     if (result == SnackbarResult.ActionPerformed) viewModel.onUndoDelete()
                 }
+                is LinksEffect.Moved -> launch {
+                    snackbars.currentSnackbarData?.dismiss()
+                    val result = snackbars.showSnackbar(effect.message, actionLabel = "Undo", duration = SnackbarDuration.Long)
+                    if (result == SnackbarResult.ActionPerformed) viewModel.onUndoMove()
+                }
+                is LinksEffect.Message -> launch { snackbars.showSnackbar(effect.text) }
             }
         }
     }
@@ -154,12 +162,24 @@ fun LinksRoute(
             onSelectAll = viewModel::onSelectAll,
             onClearSelection = viewModel::onClearSelection,
             onDeleteSelected = viewModel::onDeleteSelected,
+            onMoveSelected = viewModel::onMoveSelected,
             onLayoutChosen = viewModel::onLayoutChosen,
             onPinnedChosen = viewModel::onPinnedChosen,
         ),
         contentPadding = contentPadding,
         modifier = modifier,
     )
+    val moveSheet by viewModel.moveSheet.collectAsStateWithLifecycle()
+    moveSheet?.let { sheet ->
+        MoveLinksSheet(
+            sheet = sheet,
+            categories = state.categories,
+            onPick = viewModel::onMovePick,
+            onCreateCategory = viewModel::onMoveCreateCategory,
+            onMove = viewModel::onMoveConfirm,
+            onDismiss = viewModel::onMoveDismiss,
+        )
+    }
 }
 
 @Composable
@@ -331,6 +351,7 @@ fun LinksScreen(
                 onClose = actions.onClearSelection,
                 onSelectAll = actions.onSelectAll,
                 onDelete = actions.onDeleteSelected,
+                onMove = actions.onMoveSelected,
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .padding(horizontal = 16.dp, vertical = 12.dp),

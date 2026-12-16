@@ -1,5 +1,10 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
+import org.junit.Assert.assertFalse
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryUseCase
+import io.github.tanmayvaity.stash.feature.links.domain.usecase.UndoMoveLinksUseCase
+import io.github.tanmayvaity.stash.feature.links.domain.usecase.MoveLinksUseCase
+import io.github.tanmayvaity.stash.feature.links.presentation.move.LinkMoving
 import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.ObserveCategoriesUseCase
 import kotlinx.coroutines.test.runCurrent
@@ -69,6 +74,7 @@ class LinksViewModelTest {
         setLinkLayout = SetLinkLayoutUseCase(settings),
         setPinnedCategories = SetPinnedCategoriesUseCase(categories, settings),
         decideLinkOpening = DecideLinkOpeningUseCase(browserSupport),
+        moving = LinkMoving(MoveLinksUseCase(links), UndoMoveLinksUseCase(links), CreateCategoryUseCase(categories), ObserveCategoriesUseCase(categories, settings)),
         clock = TestData.clock,
     )
 
@@ -329,5 +335,72 @@ class LinksViewModelTest {
             assertEquals(listOf("All", "Dev", "AI", "Unsorted"), expectMostRecentItem().chips.map { it.label })
             assertEquals(true, settings.state.value.pinUnsorted)
         }
+    }
+
+    @Test
+    fun `moving selected links clears auto-sort and can be undone`() = runTest {
+        links.links.value = links.links.value.map { it.copy(autoSorted = true) }
+        val vm = viewModel()
+        vm.uiState.test {
+            val start = expectMostRecentItem()
+            vm.onLongPress(start.item(1))
+            vm.onToggleSelected(start.item(2))
+            expectMostRecentItem()
+            vm.onMoveSelected()
+            // Dev and AI: no shared category, so nothing is picked and Move waits for a pick.
+            val sheet = vm.moveSheet.value!!
+            assertEquals("Move 2 links to…", sheet.title)
+            assertNull(sheet.currentId)
+            assertFalse(sheet.canMove)
+
+            vm.effects.test {
+                vm.onMovePick(ai.id)
+                vm.onMoveConfirm()
+                assertEquals(LinksEffect.Moved("Moved 2 links to AI"), awaitItem())
+            }
+            assertNull(vm.moveSheet.value)
+            assertEquals(emptySet<Long>(), expectMostRecentItem().selectedIds)
+            assertEquals(listOf(ai, ai), links.links.value.map { it.category })
+            assertEquals(listOf(false, false), links.links.value.map { it.autoSorted })
+
+            vm.onUndoMove()
+            runCurrent()
+            assertEquals(listOf(dev, ai), links.links.value.map { it.category })
+            assertEquals(listOf(true, true), links.links.value.map { it.autoSorted })
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `one link starts on its category and can go to Unsorted`() = runTest {
+        val vm = viewModel()
+        val item = vm.uiState.first { !it.isLoading }.item(1)
+        vm.onLongPress(item)
+        vm.onMoveSelected()
+        assertEquals(dev.id, vm.moveSheet.value!!.pickedId)
+        assertFalse(vm.moveSheet.value!!.canMove) // already in Dev
+        vm.effects.test {
+            vm.onMovePick(Category.UNSORTED_ID)
+            vm.onMoveConfirm()
+            assertEquals(LinksEffect.Moved("Moved to Unsorted"), awaitItem())
+        }
+        assertNull(links.links.value.first { it.id == 1L }.category)
+    }
+
+    @Test
+    fun `a new category made in the move sheet is picked`() = runTest {
+        val vm = viewModel()
+        vm.onLongPress(vm.uiState.first { !it.isLoading }.item(1))
+        vm.onMoveSelected()
+        vm.onMoveCreateCategory("Rust", 2, null)
+        runCurrent()
+        val created = categories.categories.value.first { it.name == "Rust" }
+        assertEquals(created.id, vm.moveSheet.value!!.pickedId)
+        vm.effects.test {
+            vm.onMoveCreateCategory(" ", 2, null)
+            assertEquals(LinksEffect.Message("Give the category a name"), awaitItem())
+        }
+        vm.onMoveDismiss()
+        assertNull(vm.moveSheet.value)
     }
 }
