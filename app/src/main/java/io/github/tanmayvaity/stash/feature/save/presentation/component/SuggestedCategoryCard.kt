@@ -54,6 +54,8 @@ fun SuggestedCategoryCard(
         onClick = onClick,
         shape = RoundedCornerShape(radius),
         color = background,
+        // On the pastel fill use the category's own dark text, so it stays readable in dark theme.
+        contentColor = if (selected) palette.onContainer else MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(2.dp, if (selected) palette.accent else Color.Transparent),
         modifier = modifier.fillMaxWidth(),
     ) {
@@ -72,7 +74,7 @@ fun SuggestedCategoryCard(
                 Text(
                     suggestion.reason,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (selected) palette.onContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
