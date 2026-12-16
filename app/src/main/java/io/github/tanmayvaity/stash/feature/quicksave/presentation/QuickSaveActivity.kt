@@ -54,6 +54,7 @@ class QuickSaveActivity : ComponentActivity() {
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
                 val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
                 val scope = rememberCoroutineScope()
+                // Close (×), swipe down, tap outside and Back all discard: nothing is saved.
                 val close: () -> Unit = {
                     scope.launch { sheetState.hide() }.invokeOnCompletion { finishWithConfirmation() }
                 }
@@ -68,6 +69,7 @@ class QuickSaveActivity : ComponentActivity() {
                         state = state,
                         sourceLabel = source,
                         onClose = close,
+                        onConfirm = { viewModel.onConfirm(close) },
                         onOpenStash = {
                             viewModel.onOpenStash { url ->
                                 startActivity(MainActivity.intent(this@QuickSaveActivity, saveUrl = url))
@@ -86,7 +88,7 @@ class QuickSaveActivity : ComponentActivity() {
     private var confirmed = false
 
     /**
-     * Closes the sheet and, when the link is in Stash, confirms it with a toast. The toast uses
+     * Closes the sheet and, when Save was tapped, confirms it with a toast. The toast uses
      * the application context so it stays up over the other app after this activity finishes.
      */
     private fun finishWithConfirmation() {

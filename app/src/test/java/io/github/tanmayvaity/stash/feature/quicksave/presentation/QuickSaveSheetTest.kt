@@ -19,8 +19,8 @@ import org.robolectric.annotation.Config
 class QuickSaveSheetTest {
     @get:Rule val compose = createComposeRule()
 
-    private val saved = QuickSaveUiState(
-        stage = QuickSaveStage.Saved(ai, autoSorted = true, alreadySaved = false),
+    private val ready = QuickSaveUiState(
+        stage = QuickSaveStage.Ready(ai, autoSorted = true, alreadySaved = false),
         title = "A practical guide to KV-cache quantization",
         url = "https://blog.example.ai/kv-cache-quantization",
         domain = "blog.example.ai",
@@ -28,31 +28,64 @@ class QuickSaveSheetTest {
     )
 
     @Test
-    fun showsSavedStateAndPicksCategory() {
+    fun showsTheSuggestionAndSavesOnlyFromTheSaveButton() {
         var picked: Long? = null
+        var confirmed = false
+        var closed = false
         compose.setContent {
             StashTheme(darkTheme = false) {
-                QuickSaveSheetContent(saved.copy(changing = true), "Shared from Chrome", {}, {}, {}, { picked = it })
+                QuickSaveSheetContent(
+                    state = ready.copy(changing = true),
+                    sourceLabel = "Shared from Chrome",
+                    onClose = { closed = true },
+                    onConfirm = { confirmed = true },
+                    onOpenStash = {},
+                    onToggleChange = {},
+                    onCategoryPicked = { picked = it },
+                )
             }
         }
-        compose.onNodeWithText("Saved to Stash").assertIsDisplayed()
+        compose.onNodeWithText("Save to Stash").assertIsDisplayed()
         compose.onNodeWithText("Shared from Chrome").assertIsDisplayed()
         compose.onNodeWithText("blog.example.ai/kv-cache-quantization").assertIsDisplayed()
-        compose.onNodeWithText("Sorted into").assertIsDisplayed()
+        compose.onNodeWithText("Goes into").assertIsDisplayed()
         compose.onNodeWithText("Cancel").assertIsDisplayed()
         compose.onNodeWithText("Dev").performClick()
         assertEquals(dev.id, picked)
+        compose.onNodeWithText("Save").performClick()
+        assertEquals(true, confirmed)
+        assertEquals(false, closed)
+    }
+
+    @Test
+    fun alreadySavedLinkShowsDone() {
+        compose.setContent {
+            StashTheme(darkTheme = false) {
+                QuickSaveSheetContent(
+                    state = ready.copy(stage = QuickSaveStage.Ready(dev, autoSorted = false, alreadySaved = true)),
+                    sourceLabel = "Shared from Chrome",
+                    onClose = {},
+                    onConfirm = {},
+                    onOpenStash = {},
+                    onToggleChange = {},
+                    onCategoryPicked = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Already in Stash").assertIsDisplayed()
+        compose.onNodeWithText("Saved in").assertIsDisplayed()
+        compose.onNodeWithText("Done").assertIsDisplayed()
     }
 
     @Test
     fun showsSortingState() {
         compose.setContent {
             StashTheme(darkTheme = false) {
-                QuickSaveSheetContent(QuickSaveUiState(), "Shared from another app", {}, {}, {}, {})
+                QuickSaveSheetContent(QuickSaveUiState(), "Shared from another app", {}, {}, {}, {}, {})
             }
         }
         compose.mainClock.autoAdvance = false
-        compose.onNodeWithText("Saving to Stash…").assertIsDisplayed()
+        compose.onNodeWithText("Save to Stash").assertIsDisplayed()
         compose.onNodeWithText("Finding the right category…").assertIsDisplayed()
     }
 }

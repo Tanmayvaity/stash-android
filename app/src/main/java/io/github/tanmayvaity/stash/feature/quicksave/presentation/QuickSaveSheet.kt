@@ -62,6 +62,7 @@ fun QuickSaveSheetContent(
     state: QuickSaveUiState,
     sourceLabel: String,
     onClose: () -> Unit,
+    onConfirm: () -> Unit,
     onOpenStash: () -> Unit,
     onToggleChange: () -> Unit,
     onCategoryPicked: (Long) -> Unit,
@@ -95,7 +96,7 @@ fun QuickSaveSheetContent(
                     url = state.url.removePrefix("https://").removePrefix("http://"),
                     domain = state.domain,
                     time = "",
-                    category = (state.stage as? QuickSaveStage.Saved)?.category,
+                    category = (state.stage as? QuickSaveStage.Ready)?.category,
                     autoSorted = false,
                 ),
             )
@@ -108,7 +109,7 @@ fun QuickSaveSheetContent(
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
-            is QuickSaveStage.Saved -> {
+            is QuickSaveStage.Ready -> {
                 Row(
                     Modifier.heightIn(min = 48.dp).padding(start = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -122,7 +123,11 @@ fun QuickSaveSheetContent(
                         itemVerticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            if (stage.alreadySaved) "Saved in" else "Sorted into",
+                            when {
+                                stage.alreadySaved -> "Saved in"
+                                stage.category == null -> "Goes to"
+                                else -> "Goes into"
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -165,7 +170,7 @@ fun QuickSaveSheetContent(
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            PillButton(text = "Done", onClick = onClose, modifier = Modifier.weight(1f))
+            PillButton(text = state.confirmLabel, onClick = onConfirm, modifier = Modifier.weight(1f))
         }
     }
 

@@ -1,7 +1,5 @@
 package io.github.tanmayvaity.stash.feature.quicksave.presentation
 
-import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
-import io.github.tanmayvaity.stash.feature.links.domain.usecase.DeleteLinkUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.LinkClassifier
 import io.github.tanmayvaity.stash.feature.save.domain.LinkPreviewFetcher
 import io.github.tanmayvaity.stash.feature.save.domain.SaveRepository
@@ -45,7 +43,6 @@ class QuickSaveViewModelTest {
     private val classifier = mockk<LinkClassifier>()
     private val repo = mockk<SaveRepository>(relaxUnitFun = true)
     private val saved = slot<NewLink>()
-    private val links = mockk<LinkRepository>(relaxUnitFun = true)
 
     init {
         coEvery { repo.findByUrl(any()) } returns null
@@ -65,37 +62,79 @@ class QuickSaveViewModelTest {
         moveLink = MoveLinkUseCase(repo),
         getSaveOptions = GetSaveOptionsUseCase(settings),
         settingsRepository = settings,
-        deleteLink = DeleteLinkUseCase(links),
         createCategory = CreateCategoryUseCase(categories),
     )
 
-    @Test
-    fun `saves the shared link into the suggested category`() = runTest {
-        val vm = viewModel("Check this out https://blog.example.ai/kv-cache-quantization")
-        assertEquals("Saving to Stash…", vm.uiState.value.heading)
-        advanceUntilIdle()
-
-        val state = vm.uiState.value
-        assertEquals("Saved to Stash", state.heading)
-        assertEquals(QuickSaveStage.Saved(ai, autoSorted = true, alreadySaved = false), state.stage)
-        assertEquals("blog.example.ai", state.domain)
-        assertEquals(ai.id, saved.captured.categoryId)
-        assertTrue(saved.captured.autoSorted)
+    /** Taps Save (or Done) and reports whether the sheet was asked to close. */
+    private fun QuickSaveViewModel.confirm(): () -> Boolean {
+        var closed = false
+        onConfirm { closed = true }
+        return { closed }
     }
 
     @Test
-    fun `changing the category moves the saved link`() = runTest {
+    fun `suggests a category but saves nothing until save is tapped`() = runTest {
+        val vm = viewModel("Check this out https://blog.example.ai/kv-cache-quantization")
+        assertEquals("Save to Stash", vm.uiState.value.heading)
+        advanceUntilIdle()
+
+        val state = vm.uiState.value
+        assertEquals("Save to Stash", state.heading)
+        assertEquals("Save", state.confirmLabel)
+        assertEquals(QuickSaveStage.Ready(ai, autoSorted = true, alreadySaved = false), state.stage)
+        assertEquals("blog.example.ai", state.domain)
+        coVerify(exactly = 0) { repo.save(any()) }
+        assertEquals(null, vm.closingMessage())
+    }
+
+    @Test
+    fun `save stores the link in the suggested category and closes`() = runTest {
+        val vm = viewModel("https://blog.example.ai/x")
+        advanceUntilIdle()
+        val closed = vm.confirm()
+        advanceUntilIdle()
+
+        assertTrue(closed())
+        assertEquals(ai.id, saved.captured.categoryId)
+        assertTrue(saved.captured.autoSorted)
+        assertEquals("Saved to Stash · ${ai.name}", vm.closingMessage())
+    }
+
+    @Test
+    fun `save tapped while the page is still loading waits and then saves`() = runTest {
+        val vm = viewModel("https://blog.example.ai/x")
+        val closed = vm.confirm()
+        advanceUntilIdle()
+        assertTrue(closed())
+        coVerify(exactly = 1) { repo.save(any()) }
+    }
+
+    @Test
+    fun `dismissing the sheet saves nothing and says nothing`() = runTest {
+        val vm = viewModel("https://blog.example.ai/x")
+        advanceUntilIdle()
+        vm.onCategoryPicked(dev.id)
+        advanceUntilIdle()
+        coVerify(exactly = 0) { repo.save(any()) }
+        coVerify(exactly = 0) { repo.moveToCategory(any(), any()) }
+        assertEquals(null, vm.closingMessage())
+    }
+
+    @Test
+    fun `a picked category is used when saving`() = runTest {
         val vm = viewModel("https://blog.example.ai/x")
         advanceUntilIdle()
         vm.onToggleChange()
         assertTrue(vm.uiState.value.changing)
-
         vm.onCategoryPicked(dev.id)
-        advanceUntilIdle()
-
-        coVerify { repo.moveToCategory(5, dev.id) }
-        assertEquals(QuickSaveStage.Saved(dev, autoSorted = false, alreadySaved = false), vm.uiState.value.stage)
+        assertEquals(QuickSaveStage.Ready(dev, autoSorted = false, alreadySaved = false), vm.uiState.value.stage)
         assertEquals(false, vm.uiState.value.changing)
+
+        vm.confirm()
+        advanceUntilIdle()
+        assertEquals(dev.id, saved.captured.categoryId)
+        assertEquals(false, saved.captured.autoSorted)
+        assertEquals("Saved to Stash · ${dev.name}", vm.closingMessage())
     }
 
     @Test
@@ -104,29 +143,37 @@ class QuickSaveViewModelTest {
         val vm = viewModel("https://example.com/8")
         advanceUntilIdle()
         assertEquals("Already in Stash", vm.uiState.value.heading)
-        coVerify(exactly = 0) { repo.save(any()) }
-    }
-
-    @Test
-    fun `open stash hands the link over and takes back the quick save`() = runTest {
-        val vm = viewModel("Check this out https://blog.example.ai/kv-cache-quantization")
-        var opened: String? = "not called"
-        vm.onOpenStash { opened = it } // before the save finishes: waits for it
+        assertEquals("Done", vm.uiState.value.confirmLabel)
+        vm.confirm()
         advanceUntilIdle()
-        assertEquals("https://blog.example.ai/kv-cache-quantization", opened)
-        coVerify(exactly = 1) { links.deleteLink(5) }
+        coVerify(exactly = 0) { repo.save(any()) }
+        coVerify(exactly = 0) { repo.moveToCategory(any(), any()) }
+        assertEquals("Already in Stash · ${dev.name}", vm.closingMessage())
     }
 
     @Test
-    fun `open stash keeps a link that was already saved`() = runTest {
+    fun `an already saved link moves only when done is tapped`() = runTest {
         coEvery { repo.findByUrl(any()) } returns TestData.link(8, category = dev)
         val vm = viewModel("https://example.com/8")
         advanceUntilIdle()
-        var opened: String? = null
-        vm.onOpenStash { opened = it }
+        vm.onCategoryPicked(ai.id)
         advanceUntilIdle()
-        assertEquals("https://example.com/8", opened)
-        coVerify(exactly = 0) { links.deleteLink(any()) }
+        coVerify(exactly = 0) { repo.moveToCategory(any(), any()) }
+        vm.confirm()
+        advanceUntilIdle()
+        coVerify(exactly = 1) { repo.moveToCategory(8, ai.id) }
+        assertEquals("Moved in Stash · ${ai.name}", vm.closingMessage())
+    }
+
+    @Test
+    fun `open stash hands the link over without saving or deleting`() = runTest {
+        val vm = viewModel("Check this out https://blog.example.ai/kv-cache-quantization")
+        var opened: String? = "not called"
+        vm.onOpenStash { opened = it } // before the page has loaded: waits for it
+        advanceUntilIdle()
+        assertEquals("https://blog.example.ai/kv-cache-quantization", opened)
+        coVerify(exactly = 0) { repo.save(any()) }
+        assertEquals(null, vm.closingMessage())
     }
 
     @Test
@@ -143,6 +190,11 @@ class QuickSaveViewModelTest {
         val vm = viewModel("hello there")
         advanceUntilIdle()
         assertEquals(QuickSaveStage.NoLink, vm.uiState.value.stage)
+        assertEquals("Done", vm.uiState.value.confirmLabel)
+        val closed = vm.confirm()
+        advanceUntilIdle()
+        assertTrue(closed())
+        assertEquals(null, vm.closingMessage())
     }
 
     @Test
@@ -154,67 +206,36 @@ class QuickSaveViewModelTest {
     }
 
     @Test
-    fun `ask before sorting opens the category picker`() = runTest {
+    fun `ask before sorting picks no category and opens the picker`() = runTest {
         settings.setToggle(Toggle.AskBeforeSorting, true)
         val vm = viewModel("https://blog.example.ai/x")
         advanceUntilIdle()
         assertTrue(vm.uiState.value.changing)
+        assertEquals(QuickSaveStage.Ready(null, autoSorted = false, alreadySaved = false), vm.uiState.value.stage)
     }
 
     @Test
-    fun `closing confirms the save with its category`() = runTest {
-        val vm = viewModel("https://blog.example.ai/x")
-        assertEquals(null, vm.closingMessage()) // still saving
-        advanceUntilIdle()
-        assertEquals("Saved to Stash · ${ai.name}", vm.closingMessage())
-    }
-
-    @Test
-    fun `a category made in the sheet gets the link`() = runTest {
+    fun `a category made in the sheet is used when saving`() = runTest {
         val vm = viewModel("https://blog.example.ai/x")
         advanceUntilIdle()
         vm.onCreateCategory("Papers")
         advanceUntilIdle()
-        val stage = vm.uiState.value.stage as QuickSaveStage.Saved
+        val stage = vm.uiState.value.stage as QuickSaveStage.Ready
         assertEquals("Papers", stage.category?.name)
         assertTrue(vm.uiState.value.categories.any { it.name == "Papers" })
+        vm.confirm()
+        advanceUntilIdle()
         assertEquals("Saved to Stash · Papers", vm.closingMessage())
     }
 
     @Test
-    fun `closing confirms the category picked in the sheet`() = runTest {
-        val vm = viewModel("https://blog.example.ai/x")
-        advanceUntilIdle()
-        vm.onCategoryPicked(dev.id)
-        advanceUntilIdle()
-        assertEquals("Saved to Stash · ${dev.name}", vm.closingMessage())
-    }
-
-    @Test
-    fun `closing confirms an unsorted save without a category`() = runTest {
+    fun `an unsorted save says so without a category`() = runTest {
         coEvery { classifier.classify(any(), any()) } returns null
         val vm = viewModel("https://blog.example.ai/x")
         advanceUntilIdle()
+        vm.confirm()
+        advanceUntilIdle()
+        assertEquals(null, saved.captured.categoryId)
         assertEquals("Saved to Stash", vm.closingMessage())
-    }
-
-    @Test
-    fun `closing says a link was already in stash`() = runTest {
-        coEvery { repo.findByUrl(any()) } returns TestData.link(8, category = dev)
-        val vm = viewModel("https://example.com/8")
-        advanceUntilIdle()
-        assertEquals("Already in Stash · ${dev.name}", vm.closingMessage())
-    }
-
-    @Test
-    fun `closing confirms nothing without a link or after open stash`() = runTest {
-        val noLink = viewModel("hello there")
-        advanceUntilIdle()
-        assertEquals(null, noLink.closingMessage())
-
-        val handedOver = viewModel("https://blog.example.ai/x")
-        handedOver.onOpenStash { }
-        advanceUntilIdle()
-        assertEquals(null, handedOver.closingMessage())
     }
 }

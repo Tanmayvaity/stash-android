@@ -6,7 +6,7 @@ Everything stays on your phone. There is no account and no server.
 ## Features
 
 - **Save links** by pasting them, from a copied link Stash offers when you open it, or with
-  **Save to Stash** in any app's share sheet (a quick sheet that saves without leaving the app).
+  **Save to Stash** in any app's share sheet (a quick sheet that suggests a category and saves when you tap Save, without leaving the app).
 - **Auto-sort** puts each link in a category. Site rules come first (`youtube.com` goes to Videos),
   then the link's site, title and page text are matched against each category. You can turn it off,
   or ask to confirm the category every time.
