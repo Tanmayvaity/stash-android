@@ -1,5 +1,10 @@
 package io.github.tanmayvaity.stash.feature.settings.presentation.component
 
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
@@ -95,35 +100,7 @@ fun AppearancePicker(
             Text("Theme", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(selected.hint, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         }
-        Row(
-            Modifier.fillMaxWidth().selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        ) {
-            val options = ThemeMode.entries
-            options.forEachIndexed { index, mode ->
-                ToggleButton(
-                    checked = mode == selected,
-                    onCheckedChange = { onSelect(mode) },
-                    shapes = when (index) {
-                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    },
-                    colors = ToggleButtonDefaults.toggleButtonColors(
-                        containerColor = colors.surfaceContainerHighest,
-                        contentColor = colors.onSurface,
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .semantics { role = Role.RadioButton },
-                ) {
-                    Icon(mode.icon, contentDescription = null, modifier = Modifier.size(ToggleButtonDefaults.IconSize))
-                    Spacer(Modifier.width(ToggleButtonDefaults.IconSpacing))
-                    Text(mode.label, style = MaterialTheme.typography.labelLarge)
-                }
-            }
-        }
+        ThemeButtons(selected = selected, onSelect = onSelect)
         Text(
             "Colours",
             style = MaterialTheme.typography.bodyLarge,
@@ -143,6 +120,82 @@ fun AppearancePicker(
                     onClick = { onColorStyle(style) },
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
+            }
+        }
+    }
+}
+
+/**
+ * System, Light and Dark as a connected button group. On narrow screens or with large text the
+ * icons go first, and if even the words don't fit side by side the buttons stack, so a label is
+ * never broken across lines.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun ThemeButtons(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val options = ThemeMode.entries
+    val labelStyle = MaterialTheme.typography.labelLarge
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val widest = remember(labelStyle, density) {
+        with(density) { options.maxOf { measurer.measure(it.label, labelStyle).size.width }.toDp() }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = ButtonGroupDefaults.ConnectedSpaceBetween
+        val perButton = (maxWidth - gap * (options.size - 1)) / options.size
+        val padding = 12.dp
+        val withIcon = padding * 2 + ToggleButtonDefaults.IconSize + ToggleButtonDefaults.IconSpacing + widest
+        val textOnly = padding * 2 + widest
+        val showIcons = perButton >= withIcon
+        val stacked = perButton < textOnly
+        val buttonColors = ToggleButtonDefaults.toggleButtonColors(
+            containerColor = colors.surfaceContainerHighest,
+            contentColor = colors.onSurface,
+        )
+
+        @Composable
+        fun Content(mode: ThemeMode) {
+            if (showIcons || stacked) {
+                Icon(mode.icon, contentDescription = null, modifier = Modifier.size(ToggleButtonDefaults.IconSize))
+                Spacer(Modifier.width(ToggleButtonDefaults.IconSpacing))
+            }
+            Text(mode.label, style = labelStyle, maxLines = 1, softWrap = false)
+        }
+
+        if (stacked) {
+            Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(gap)) {
+                options.forEach { mode ->
+                    ToggleButton(
+                        checked = mode == selected,
+                        onCheckedChange = { onSelect(mode) },
+                        colors = buttonColors,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics { role = Role.RadioButton },
+                    ) { Content(mode) }
+                }
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(gap),
+            ) {
+                options.forEachIndexed { index, mode ->
+                    ToggleButton(
+                        checked = mode == selected,
+                        onCheckedChange = { onSelect(mode) },
+                        shapes = when (index) {
+                            0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                            options.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                            else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                        },
+                        colors = buttonColors,
+                        contentPadding = PaddingValues(horizontal = padding),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .semantics { role = Role.RadioButton },
+                    ) { Content(mode) }
+                }
             }
         }
     }

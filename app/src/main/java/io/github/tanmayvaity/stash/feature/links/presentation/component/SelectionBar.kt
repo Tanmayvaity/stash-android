@@ -1,9 +1,14 @@
 package io.github.tanmayvaity.stash.feature.links.presentation.component
 
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -34,7 +39,7 @@ fun SelectionBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp)
+            .heightIn(min = 56.dp)
             .background(colors.secondaryContainer, RoundedCornerShape(28.dp))
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -42,14 +47,31 @@ fun SelectionBar(
         IconButton(onClick = onClose) {
             Icon(StashIcons.Close, contentDescription = "Stop selecting", tint = colors.onSecondaryContainer)
         }
-        Text(
-            "$count selected",
-            style = MaterialTheme.typography.titleMedium,
-            color = colors.onSecondaryContainer,
-            modifier = Modifier.weight(1f).padding(start = 4.dp),
-        )
+        // On narrow screens or with large text, "3 selected" becomes just "3" rather than
+        // breaking across lines.
+        BoxWithConstraints(Modifier.weight(1f).padding(start = 4.dp)) {
+            val style = MaterialTheme.typography.titleMedium
+            val full = "$count selected"
+            val measurer = rememberTextMeasurer()
+            val fits = remember(full, style, constraints.maxWidth) {
+                measurer.measure(full, style, maxLines = 1, softWrap = false).size.width <= constraints.maxWidth
+            }
+            Text(
+                if (fits) full else "$count",
+                style = style,
+                color = colors.onSecondaryContainer,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.semantics { contentDescription = full },
+            )
+        }
         TextButton(onClick = onSelectAll) {
-            Text(if (allSelected) "Clear" else "Select all", color = colors.onSecondaryContainer)
+            Text(
+                if (allSelected) "Clear" else "Select all",
+                color = colors.onSecondaryContainer,
+                maxLines = 1,
+                softWrap = false,
+            )
         }
         IconButton(onClick = onDelete) {
             Icon(StashIcons.Trash, contentDescription = "Delete selected links", tint = colors.onSecondaryContainer)
