@@ -76,14 +76,12 @@ fun StashApp(
                     }
                     entry<CategoriesRoute> {
                         CategoriesScreenRoute(
-                            onBack = { backStack.pop() },
                             onShowLinks = { backStack.selectTopLevel(TopLevelDestination.Links) },
                             contentPadding = padding,
                         )
                     }
                     entry<SettingsRoute> {
                         SettingsScreenRoute(
-                            onBack = { backStack.pop() },
                             onOpenCategories = { backStack.selectTopLevel(TopLevelDestination.Categories) },
                             contentPadding = padding,
                         )

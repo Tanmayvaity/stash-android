@@ -50,7 +50,6 @@ import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 
 @Composable
 fun SettingsRoute(
-    onBack: () -> Unit,
     onOpenCategories: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
@@ -100,7 +99,6 @@ fun SettingsRoute(
     SettingsScreen(
         state = state,
         actions = SettingsActions(
-            onBack = onBack,
             onOpenCategories = onOpenCategories,
             onToggle = viewModel::onToggle,
             onCopyFormat = viewModel::onCopyFormat,
@@ -123,7 +121,6 @@ fun SettingsRoute(
 }
 
 data class SettingsActions(
-    val onBack: () -> Unit = {},
     val onOpenCategories: () -> Unit = {},
     val onToggle: (Toggle, Boolean) -> Unit = { _, _ -> },
     val onCopyFormat: (CopyFormat) -> Unit = {},
@@ -170,7 +167,7 @@ fun SettingsScreen(
             .padding(contentPadding)
             .verticalScroll(rememberScrollState()),
     ) {
-        LargeScreenHeader(title = "Settings", onBack = actions.onBack)
+        LargeScreenHeader(title = "Settings")
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
             SectionHeader("Appearance", Modifier.padding(top = 0.dp))
             AppearancePicker(

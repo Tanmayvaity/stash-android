@@ -44,7 +44,6 @@ import io.github.tanmayvaity.stash.feature.categories.presentation.component.Sit
 
 @Composable
 fun CategoriesRoute(
-    onBack: () -> Unit,
     onShowLinks: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
@@ -63,7 +62,6 @@ fun CategoriesRoute(
     CategoriesScreen(
         state = state,
         actions = CategoriesActions(
-            onBack = onBack,
             onShowLinks = viewModel::onShowLinks,
             onCreate = { name, color, argb -> viewModel.onCreate(name, color, argb) },
             onRename = { id, name, color, argb -> viewModel.onRename(id, name, color, argb) },
@@ -78,7 +76,6 @@ fun CategoriesRoute(
 }
 
 data class CategoriesActions(
-    val onBack: () -> Unit = {},
     val onShowLinks: (Long) -> Unit = {},
     val onCreate: (name: String, colorIndex: Int, colorArgb: Int?) -> Unit = { _, _, _ -> },
     val onRename: (id: Long, name: String, colorIndex: Int, colorArgb: Int?) -> Unit = { _, _, _, _ -> },
@@ -109,7 +106,7 @@ fun CategoriesScreen(
             .padding(contentPadding)
             .verticalScroll(rememberScrollState()),
     ) {
-        LargeScreenHeader(title = "Categories", subtitle = state.summary, onBack = actions.onBack)
+        LargeScreenHeader(title = "Categories", subtitle = state.summary)
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp)) {
             AutoSortCard(on = state.autoSort, onChange = actions.onAutoSortChange)
 
