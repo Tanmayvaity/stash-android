@@ -23,5 +23,6 @@ fun CategoryWithCount.countLabel(): String = if (linkCount == 1) "1 link" else "
 
 sealed interface CategoriesEffect {
     data class Message(val text: String) : CategoriesEffect
-    data object ShowLinks : CategoriesEffect
+    /** Open the category's own screen with its links. */
+    data class OpenCategory(val id: Long) : CategoriesEffect
 }

@@ -54,13 +54,13 @@ class CategoriesViewModelTest {
     }
 
     @Test
-    fun `show links filters the links screen and navigates`() = runTest {
+    fun `tapping a category opens its own screen and leaves the home filter alone`() = runTest {
         val vm = viewModel()
         vm.effects.test {
             vm.onShowLinks(ai.id)
-            assertEquals(CategoriesEffect.ShowLinks, awaitItem())
+            assertEquals(CategoriesEffect.OpenCategory(ai.id), awaitItem())
         }
-        assertEquals(LinkFilter.InCategory(ai.id), filter.filter.value)
+        assertEquals(LinkFilter.All, filter.filter.value)
     }
 
     @Test

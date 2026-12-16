@@ -104,7 +104,7 @@ fun CategoryActionsSheet(
                 ActionRow(
                     icon = StashIcons.ArrowForward,
                     title = "Show links",
-                    subtitle = "Open it on the Links tab",
+                    subtitle = "Its links and site rules",
                     shape = groupedShape(0, 4),
                     badgeColor = palette.container,
                     badgeContent = palette.onContainer,

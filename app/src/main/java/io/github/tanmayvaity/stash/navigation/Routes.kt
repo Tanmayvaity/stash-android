@@ -9,6 +9,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object SettingsRoute : NavKey
 
+/** One category's screen: its links, site rules and actions. */
+@Serializable data class CategoryLinksRoute(val categoryId: Long) : NavKey
+
 /** Save a link screen, optionally prefilled with [url]. */
 @Serializable data class SaveRoute(val url: String? = null) : NavKey
 

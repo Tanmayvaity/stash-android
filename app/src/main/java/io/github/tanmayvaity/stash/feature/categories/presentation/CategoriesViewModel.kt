@@ -56,8 +56,7 @@ class CategoriesViewModel @Inject constructor(
     val effects: Flow<CategoriesEffect> = _effects.receiveAsFlow()
 
     fun onShowLinks(categoryId: Long) {
-        filterSelection.select(LinkFilter.InCategory(categoryId))
-        _effects.trySend(CategoriesEffect.ShowLinks)
+        _effects.trySend(CategoriesEffect.OpenCategory(categoryId))
     }
 
     fun onCreate(name: String, colorIndex: Int? = null, colorArgb: Int? = null) = launch {

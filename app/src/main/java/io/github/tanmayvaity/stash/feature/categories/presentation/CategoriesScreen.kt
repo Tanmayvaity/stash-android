@@ -44,7 +44,7 @@ import io.github.tanmayvaity.stash.feature.categories.presentation.component.Sit
 
 @Composable
 fun CategoriesRoute(
-    onShowLinks: () -> Unit,
+    onOpenCategory: (Long) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: CategoriesViewModel = hiltViewModel(),
@@ -55,7 +55,7 @@ fun CategoriesRoute(
         viewModel.effects.collect { effect ->
             when (effect) {
                 is CategoriesEffect.Message -> snackbars.showSnackbar(effect.text)
-                CategoriesEffect.ShowLinks -> onShowLinks()
+                is CategoriesEffect.OpenCategory -> onOpenCategory(effect.id)
             }
         }
     }

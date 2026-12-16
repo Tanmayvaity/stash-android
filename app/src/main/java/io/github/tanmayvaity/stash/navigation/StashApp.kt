@@ -20,6 +20,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.tanmayvaity.stash.feature.categories.presentation.CategoriesRoute as CategoriesScreenRoute
 import io.github.tanmayvaity.stash.feature.links.presentation.LinksNavigation
+import io.github.tanmayvaity.stash.feature.categories.presentation.detail.CategoryLinksRoute as CategoryLinksScreenRoute
 import io.github.tanmayvaity.stash.feature.save.presentation.SaveRoute as SaveScreenRoute
 import io.github.tanmayvaity.stash.feature.settings.presentation.SettingsRoute as SettingsScreenRoute
 import io.github.tanmayvaity.stash.feature.links.presentation.LinksRoute as LinksScreenRoute
@@ -77,13 +78,20 @@ fun StashApp(
                     }
                     entry<CategoriesRoute> {
                         CategoriesScreenRoute(
-                            onShowLinks = { backStack.selectTopLevel(TopLevelDestination.Links) },
+                            onOpenCategory = { id -> backStack.push(CategoryLinksRoute(id)) },
                             contentPadding = padding,
                         )
                     }
                     entry<SettingsRoute> {
                         SettingsScreenRoute(
                             onOpenCategories = { backStack.selectTopLevel(TopLevelDestination.Categories) },
+                            contentPadding = padding,
+                        )
+                    }
+                    entry<CategoryLinksRoute> { route ->
+                        CategoryLinksScreenRoute(
+                            categoryId = route.categoryId,
+                            onBack = { backStack.pop() },
                             contentPadding = padding,
                         )
                     }
