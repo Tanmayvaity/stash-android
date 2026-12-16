@@ -13,4 +13,6 @@ interface SettingsRepository {
     suspend fun setThemeMode(mode: ThemeMode)
 
     suspend fun setColorStyle(style: ColorStyle)
+
+    suspend fun setLinkLayout(layout: LinkLayout)
 }

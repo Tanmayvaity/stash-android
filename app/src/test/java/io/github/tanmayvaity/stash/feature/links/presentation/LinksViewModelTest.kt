@@ -17,6 +17,8 @@ import io.github.tanmayvaity.stash.feature.save.domain.SaveRepository
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.FindNewClipboardLinkUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.ParseLinkUseCase
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
+import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.SetLinkLayoutUseCase
 import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -56,6 +58,7 @@ class LinksViewModelTest {
         formatLinkText = FormatLinkTextUseCase(),
         deleteLinks = DeleteLinksUseCase(links),
         restoreLinks = RestoreLinksUseCase(links),
+        setLinkLayout = SetLinkLayoutUseCase(settings),
         clock = TestData.clock,
     )
 
@@ -253,5 +256,18 @@ class LinksViewModelTest {
             assertEquals(LinksEffect.Deleted("Deleted 1 link"), awaitItem())
         }
         assertEquals(listOf(1L), links.links.value.map { it.id })
+    }
+
+    @Test
+    fun `layout toggles between cards and compact and is remembered`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            assertEquals(LinkLayout.Cards, expectMostRecentItem().layout)
+            vm.onToggleLayout()
+            assertEquals(LinkLayout.Compact, expectMostRecentItem().layout)
+            assertEquals(LinkLayout.Compact, settings.state.value.linkLayout)
+            vm.onToggleLayout()
+            assertEquals(LinkLayout.Cards, expectMostRecentItem().layout)
+        }
     }
 }

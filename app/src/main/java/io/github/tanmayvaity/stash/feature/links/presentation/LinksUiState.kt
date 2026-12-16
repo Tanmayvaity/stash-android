@@ -3,6 +3,7 @@ package io.github.tanmayvaity.stash.feature.links.presentation
 import androidx.compose.ui.graphics.Color
 import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
+import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
 
 data class LinksUiState(
     val query: String = "",
@@ -16,6 +17,7 @@ data class LinksUiState(
     val sharing: LinkItemUi? = null,
     /** Links ticked in selection mode (started by a long press). Empty when not selecting. */
     val selectedIds: Set<Long> = emptySet(),
+    val layout: LinkLayout = LinkLayout.Cards,
 ) {
     val selecting: Boolean get() = selectedIds.isNotEmpty()
 

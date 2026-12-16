@@ -112,4 +112,8 @@ class FakeSettingsRepository(initial: UserSettings = UserSettings()) : SettingsR
     override suspend fun setColorStyle(style: ColorStyle) {
         state.value = state.value.copy(colorStyle = style)
     }
+
+    override suspend fun setLinkLayout(layout: io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout) {
+        state.value = state.value.copy(linkLayout = layout)
+    }
 }

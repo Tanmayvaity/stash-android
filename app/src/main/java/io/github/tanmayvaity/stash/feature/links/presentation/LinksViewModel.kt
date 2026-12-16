@@ -25,6 +25,8 @@ import kotlinx.coroutines.launch
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.FindNewClipboardLinkUseCase
 import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
 import io.github.tanmayvaity.stash.feature.settings.domain.UserSettings
+import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.SetLinkLayoutUseCase
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -43,6 +45,7 @@ class LinksViewModel @Inject constructor(
     private val formatLinkText: FormatLinkTextUseCase,
     private val deleteLinks: DeleteLinksUseCase,
     private val restoreLinks: RestoreLinksUseCase,
+    private val setLinkLayout: SetLinkLayoutUseCase,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -98,6 +101,7 @@ class LinksViewModel @Inject constructor(
         state.copy(
             sharing = id?.let { sharedId -> state.groups.flatMap { it.links }.find { it.id == sharedId } },
             autoSortEnabled = s.autoSort,
+            layout = s.linkLayout,
             // Links that left the list (deleted, filtered out) drop out of the selection.
             selectedIds = selected intersect state.visibleIds,
         )
@@ -166,6 +170,12 @@ class LinksViewModel @Inject constructor(
         val links = lastDeleted
         lastDeleted = emptyList()
         viewModelScope.launch { restoreLinks(links) }
+    }
+
+    /** Flips between the card list and the compact list, and remembers the choice. */
+    fun onToggleLayout() {
+        val next = if (uiState.value.layout == LinkLayout.Cards) LinkLayout.Compact else LinkLayout.Cards
+        viewModelScope.launch { setLinkLayout(next) }
     }
 
     fun onOpen(item: LinkItemUi) {

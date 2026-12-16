@@ -2,6 +2,11 @@ package io.github.tanmayvaity.stash.feature.links.presentation
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import io.github.tanmayvaity.stash.feature.links.presentation.component.CompactLinkRow
+import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -60,6 +65,7 @@ data class LinksActions(
     val onSelectAll: () -> Unit = {},
     val onClearSelection: () -> Unit = {},
     val onDeleteSelected: () -> Unit = {},
+    val onToggleLayout: () -> Unit = {},
 )
 
 /** Navigation callbacks the app shell provides. */
@@ -141,6 +147,7 @@ fun LinksRoute(
             onSelectAll = viewModel::onSelectAll,
             onClearSelection = viewModel::onClearSelection,
             onDeleteSelected = viewModel::onDeleteSelected,
+            onToggleLayout = viewModel::onToggleLayout,
         ),
         contentPadding = contentPadding,
         modifier = modifier,
@@ -171,14 +178,26 @@ fun LinksScreen(
                         onOpenSettings = actions.onOpenSettings,
                         modifier = Modifier.alpha(if (state.selecting) 0f else 1f),
                     )
-                    Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 20.dp)) {
-                        Text("Your links", style = MaterialTheme.typography.displaySmall)
-                        Text(
-                            state.summary,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
+                    Row(
+                        Modifier.padding(start = 4.dp, top = 20.dp),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Your links", style = MaterialTheme.typography.displaySmall)
+                            Text(
+                                state.summary,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
+                        }
+                        val compact = state.layout == LinkLayout.Compact
+                        FilledTonalIconButton(onClick = actions.onToggleLayout) {
+                            Icon(
+                                if (compact) StashIcons.ViewCards else StashIcons.ViewList,
+                                contentDescription = if (compact) "Show links as cards" else "Show links as a compact list",
+                            )
+                        }
                     }
                 }
             }
@@ -216,6 +235,22 @@ fun LinksScreen(
                     )
                 }
                 itemsIndexed(group.links, key = { _, link -> link.id }) { index, link ->
+                    if (state.layout == LinkLayout.Compact) {
+                        CompactLinkRow(
+                            item = link,
+                            shape = groupedShape(index, group.links.size),
+                            onOpen = { actions.onOpenLink(link) },
+                            selecting = state.selecting,
+                            selected = link.id in state.selectedIds,
+                            onLongClick = { actions.onLongPress(link) },
+                            onToggleSelected = { actions.onToggleSelected(link) },
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp)
+                                .padding(bottom = 2.dp)
+                                .animateItem(),
+                        )
+                        return@itemsIndexed
+                    }
                     LinkCard(
                         item = link,
                         shape = groupedShape(index, group.links.size),

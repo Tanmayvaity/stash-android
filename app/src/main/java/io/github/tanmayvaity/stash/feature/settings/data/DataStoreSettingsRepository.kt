@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
+import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
 import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
 import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
@@ -40,6 +41,7 @@ class DataStoreSettingsRepository @Inject constructor(
                 includeCategory = Toggle.IncludeCategory.read(defaults.includeCategory),
                 themeMode = prefs[THEME_MODE]?.let { name -> ThemeMode.entries.find { it.name == name } } ?: defaults.themeMode,
                 colorStyle = prefs[COLOR_STYLE]?.let { name -> ColorStyle.entries.find { it.name == name } } ?: defaults.colorStyle,
+                linkLayout = prefs[LINK_LAYOUT]?.let { name -> LinkLayout.entries.find { it.name == name } } ?: defaults.linkLayout,
             )
         }
         .distinctUntilChanged()
@@ -60,6 +62,10 @@ class DataStoreSettingsRepository @Inject constructor(
         dataStore.edit { it[COLOR_STYLE] = style.name }
     }
 
+    override suspend fun setLinkLayout(layout: LinkLayout) {
+        dataStore.edit { it[LINK_LAYOUT] = layout.name }
+    }
+
     private val Toggle.key: Preferences.Key<Boolean>
         get() = booleanPreferencesKey(
             when (this) {
@@ -78,5 +84,6 @@ class DataStoreSettingsRepository @Inject constructor(
         val COPY_FORMAT = stringPreferencesKey("copy_format")
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val COLOR_STYLE = stringPreferencesKey("color_style")
+        val LINK_LAYOUT = stringPreferencesKey("link_layout")
     }
 }

@@ -15,7 +15,11 @@ data class UserSettings(
     val includeCategory: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.System,
     val colorStyle: ColorStyle = ColorStyle.Stash,
+    val linkLayout: LinkLayout = LinkLayout.Cards,
 )
+
+/** How the home screen lists links: roomy cards with actions, or one compact line each. */
+enum class LinkLayout { Cards, Compact }
 
 /** Whether the app follows the phone's dark theme setting or always uses light or dark. */
 enum class ThemeMode { System, Light, Dark }
