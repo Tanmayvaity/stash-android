@@ -26,7 +26,7 @@ import io.github.tanmayvaity.stash.feature.backup.domain.usecase.MAX_IMPORT_BYTE
 internal val ImportFormat.whatIsRead: String
     get() = when (this) {
         ImportFormat.Json -> "A Stash backup. Brings back categories, tags, notes and dates."
-        ImportFormat.Csv -> "Every web link in any column is saved. Title or name, description, category and tags columns are used if present."
+        ImportFormat.Csv -> "Every web link in any column is saved. Title, description, category (or folder, collection, group, list) and tags (or labels) columns are used if present."
         ImportFormat.Html -> "Bookmarks exported from Chrome, Firefox or Safari. Folders match categories you already have."
         ImportFormat.Markdown -> "[title](link) and bare links. A ## heading sets the category; images are skipped."
         ImportFormat.PlainText -> "One web link per line."

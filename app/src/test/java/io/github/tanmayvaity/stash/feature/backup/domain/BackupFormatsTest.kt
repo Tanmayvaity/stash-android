@@ -41,6 +41,24 @@ class BackupFormatsTest {
     }
 
     @Test
+    fun csvFolderOrCollectionColumnBecomesTheCategory() {
+        listOf("Folder", "collection", "group", "LIST", "Categories").forEach { header ->
+            val parsed = BackupFormats.fromCsv("title,url,$header\nAllocator,https://a.dev/x,Dev\nNo folder,https://b.dev/y,\n")
+            assertEquals(header, listOf("Dev", null), parsed.map { it.category })
+            assertEquals(header, listOf("https://a.dev/x", "https://b.dev/y"), parsed.map { it.url })
+        }
+    }
+
+    @Test
+    fun csvTagOrLabelColumnBecomesTags() {
+        listOf("tag", "Labels", "label").forEach { header ->
+            val parsed = BackupFormats.fromCsv("url,title,$header\nhttps://a.dev/x,Allocator,rust memory\n")
+            assertEquals(header, listOf("rust", "memory"), parsed.single().tags)
+            assertEquals(header, "Allocator", parsed.single().title)
+        }
+    }
+
+    @Test
     fun bookmarksRoundTripKeepsFolderTagsAndDate() {
         val parsed = BackupFormats.fromBookmarksHtml(BackupFormats.toBookmarksHtml(links))
         assertEquals(links.map { it.url }, parsed.map { it.url })
@@ -154,7 +172,7 @@ class BackupFormatsTest {
 
     @Test
     fun csvKeepsEveryLinkInARowIncludingImages() {
-        val csv = "picture,page,label\n" +
+        val csv = "picture,page,caption\n" +
             "https://cdn.dev/cat.jpg,https://a.dev,Cats\n" +
             "https://cdn.dev/dog.png?w=200,https://b.dev,Dogs\n"
         val links = BackupFormats.fromCsv(csv)

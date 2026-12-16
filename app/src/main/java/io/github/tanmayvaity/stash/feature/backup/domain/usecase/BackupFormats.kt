@@ -57,7 +57,8 @@ internal object BackupFormats {
      * Reads links from a CSV file. Every cell that is a web link becomes a link, so a row with a
      * page link and an image link saves both. The first row is a header unless it holds a link.
      * Title comes from a title or name column, else the row's first plain-text cell; description,
-     * category, tags and saved_at columns (by header name) apply to every link in the row.
+     * category (or folder, collection, group…), tags and saved_at columns, found by header name,
+     * apply to every link in the row.
      */
     fun fromCsv(text: String): List<PortableLink> {
         val rows = parseCsv(text).filter { row -> row.any { it.isNotBlank() } }
@@ -67,8 +68,8 @@ internal object BackupFormats {
         val index = { name: String -> header.indexOf(name) }
         val titleAt = TITLE_HEADERS.map(index).firstOrNull { it >= 0 } ?: -1
         val descriptionAt = index("description")
-        val categoryAt = index("category")
-        val tagsAt = index("tags")
+        val categoryAt = CATEGORY_HEADERS.map(index).firstOrNull { it >= 0 } ?: -1
+        val tagsAt = TAG_HEADERS.map(index).firstOrNull { it >= 0 } ?: -1
         val savedAt = index("saved_at")
         val metaColumns = setOf(titleAt, descriptionAt, categoryAt, tagsAt, savedAt) - (-1)
         // Named link columns (url, link, …) come first in each row, then the rest left to right.
@@ -103,6 +104,11 @@ internal object BackupFormats {
     /** Column names that hold the link, in order of preference. */
     private val URL_HEADERS = listOf("url", "link", "href", "address")
     private val TITLE_HEADERS = listOf("title", "name")
+
+    private val TAG_HEADERS = listOf("tags", "tag", "labels", "label")
+
+    /** Other apps call it a folder (Raindrop), collection or group; all of them pick the category. */
+    private val CATEGORY_HEADERS = listOf("category", "categories", "folder", "collection", "group", "list")
 
     private fun String.csvEscape(): String =
         if (any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"${replace("\"", "\"\"")}\"" else this
