@@ -75,15 +75,16 @@ fun StashApp(
                             contentPadding = padding,
                         )
                     }
-                    entry<CategoriesRoute> {
+                    entry<CategoriesRoute> { route ->
                         CategoriesScreenRoute(
+                            scrollToSiteRules = route.scrollToSiteRules,
                             onOpenCategory = { id -> backStack.push(CategoryLinksRoute(id)) },
                             contentPadding = padding,
                         )
                     }
                     entry<SettingsRoute> {
                         SettingsScreenRoute(
-                            onOpenCategories = { backStack.selectTopLevel(TopLevelDestination.Categories) },
+                            onOpenCategories = { backStack.openSiteRules() },
                             contentPadding = padding,
                         )
                     }

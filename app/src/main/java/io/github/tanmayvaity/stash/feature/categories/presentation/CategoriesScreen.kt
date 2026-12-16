@@ -1,5 +1,16 @@
 package io.github.tanmayvaity.stash.feature.categories.presentation
 
+import kotlinx.coroutines.flow.first
+import androidx.compose.runtime.snapshotFlow
+import kotlin.math.roundToInt
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.foundation.background
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,6 +57,7 @@ import io.github.tanmayvaity.stash.feature.categories.presentation.component.Sit
 fun CategoriesRoute(
     onOpenCategory: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    scrollToSiteRules: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(),
     viewModel: CategoriesViewModel = hiltViewModel(),
 ) {
@@ -73,6 +85,7 @@ fun CategoriesRoute(
         ),
         modifier = modifier,
         contentPadding = contentPadding,
+        scrollToSiteRules = scrollToSiteRules,
     )
 }
 
@@ -94,8 +107,28 @@ fun CategoriesScreen(
     actions: CategoriesActions,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    scrollToSiteRules: Boolean = false,
 ) {
     var creating by rememberSaveable { mutableStateOf(false) }
+    val scroll = rememberScrollState()
+    var viewportTop by remember { mutableFloatStateOf(0f) }
+    var rulesTop by remember { mutableFloatStateOf(Float.NaN) }
+    var scrolledToRules by rememberSaveable { mutableStateOf(false) }
+    val highlight = remember { Animatable(0f) }
+    // Opened from Settings: once the categories are laid out, glide down to the site rules and
+    // flash their header so it's clear where to look.
+    val loaded = state.categories.isNotEmpty()
+    LaunchedEffect(scrollToSiteRules, loaded) {
+        if (!scrollToSiteRules || scrolledToRules || !loaded) return@LaunchedEffect
+        // Wait for the categories to be laid out, so the scroll range and positions are real.
+        snapshotFlow { Triple(scroll.maxValue, rulesTop, viewportTop) }
+            .first { (max, top, _) -> !top.isNaN() && (max > 0 || top - viewportTop < scroll.viewportSize) }
+        scrolledToRules = true
+        val target = (scroll.value + rulesTop - viewportTop).roundToInt().coerceIn(0, scroll.maxValue)
+        scroll.animateScrollTo(target, tween(durationMillis = 600, easing = FastOutSlowInEasing))
+        highlight.snapTo(1f)
+        highlight.animateTo(0f, tween(durationMillis = 1_400, delayMillis = 300))
+    }
     var addingRule by rememberSaveable { mutableStateOf(false) }
     var ruleCategory by rememberSaveable { mutableStateOf<Long?>(null) }
     var actionsFor by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -106,7 +139,8 @@ fun CategoriesScreen(
         modifier
             .fillMaxSize()
             .padding(contentPadding)
-            .verticalScroll(rememberScrollState()),
+            .onGloballyPositioned { viewportTop = it.positionInRoot().y }
+            .verticalScroll(scroll),
     ) {
         LargeScreenHeader(title = "Categories", subtitle = state.summary)
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 32.dp)) {
@@ -143,7 +177,17 @@ fun CategoriesScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             )
 
-            Column(Modifier.padding(start = 16.dp, top = 28.dp, bottom = 10.dp)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp)
+                    .onGloballyPositioned { rulesTop = it.positionInRoot().y }
+                    .background(
+                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = highlight.value),
+                        RoundedCornerShape(16.dp),
+                    )
+                    .padding(start = 16.dp, top = 12.dp, bottom = 10.dp, end = 16.dp),
+            ) {
                 Text("Site rules", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 Text(
                     "Links from these sites always skip auto-sorting.",

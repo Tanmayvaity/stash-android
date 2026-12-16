@@ -12,6 +12,13 @@ fun MutableList<NavKey>.selectTopLevel(destination: TopLevelDestination) {
     if (destination != TopLevelDestination.Links) add(destination.route)
 }
 
+/** The Categories tab, scrolled to its site rules (as opened from Settings). */
+fun MutableList<NavKey>.openSiteRules() {
+    clear()
+    add(LinksRoute)
+    add(CategoriesRoute(scrollToSiteRules = true))
+}
+
 fun MutableList<NavKey>.push(route: NavKey) {
     if (lastOrNull() != route) add(route)
 }
@@ -25,4 +32,4 @@ fun MutableList<NavKey>.pop(): Boolean {
 
 /** The bottom bar tab to highlight, or null when the top screen hides the bar. */
 fun List<NavKey>.currentTopLevel(): TopLevelDestination? =
-    TopLevelDestination.entries.firstOrNull { it.route == lastOrNull() }
+    lastOrNull()?.let { top -> TopLevelDestination.entries.firstOrNull { it.route::class == top::class } }

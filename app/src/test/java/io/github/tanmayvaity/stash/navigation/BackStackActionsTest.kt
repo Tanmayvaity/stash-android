@@ -13,7 +13,7 @@ class BackStackActionsTest {
     @Test
     fun `tabs sit directly on top of links`() {
         stack.selectTopLevel(TopLevelDestination.Categories)
-        assertEquals(listOf(LinksRoute, CategoriesRoute), stack)
+        assertEquals(listOf(LinksRoute, CategoriesRoute()), stack)
 
         stack.selectTopLevel(TopLevelDestination.Settings)
         assertEquals(listOf(LinksRoute, SettingsRoute), stack)
@@ -49,5 +49,16 @@ class BackStackActionsTest {
         assertEquals(TopLevelDestination.Links, stack.currentTopLevel())
         stack.push(SaveRoute())
         assertNull(stack.currentTopLevel())
+    }
+
+    @Test
+    fun `settings opens categories scrolled to site rules, and the tab stays highlighted`() {
+        stack.push(SettingsRoute)
+        stack.openSiteRules()
+        assertEquals(listOf(LinksRoute, CategoriesRoute(scrollToSiteRules = true)), stack)
+        assertEquals(TopLevelDestination.Categories, stack.currentTopLevel())
+
+        stack.selectTopLevel(TopLevelDestination.Categories)
+        assertEquals(listOf(LinksRoute, CategoriesRoute(scrollToSiteRules = false)), stack)
     }
 }

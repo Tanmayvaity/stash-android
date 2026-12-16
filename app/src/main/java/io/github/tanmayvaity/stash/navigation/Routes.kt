@@ -5,7 +5,8 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object LinksRoute : NavKey
 
-@Serializable data object CategoriesRoute : NavKey
+/** The Categories tab; [scrollToSiteRules] opens it scrolled down to the site rules. */
+@Serializable data class CategoriesRoute(val scrollToSiteRules: Boolean = false) : NavKey
 
 @Serializable data object SettingsRoute : NavKey
 
@@ -18,6 +19,6 @@ import kotlinx.serialization.Serializable
 /** The three destinations in the bottom bar. Links is the start destination. */
 enum class TopLevelDestination(val route: NavKey) {
     Links(LinksRoute),
-    Categories(CategoriesRoute),
+    Categories(CategoriesRoute()),
     Settings(SettingsRoute),
 }
