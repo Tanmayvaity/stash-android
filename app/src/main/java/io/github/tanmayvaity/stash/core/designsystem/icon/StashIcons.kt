@@ -48,6 +48,13 @@ object StashIcons {
     val ArrowBack by lazy { icon("ArrowBack", "M19 12H5", "m12 19-7-7 7-7") }
     val ArrowForward by lazy { icon("ArrowForward", "M5 12h14", "m12 5 7 7-7 7") }
     val ChevronRight by lazy { icon("ChevronRight", "m9 18 6-6-6-6") }
+    val Clipboard by lazy {
+        icon(
+            "Clipboard",
+            rect(8f, 2f, 8f, 4f, 1f),
+            "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2",
+        )
+    }
     val Close by lazy { icon("Close", "M18 6 6 18", "m6 6 12 12") }
     val Bookmark by lazy { icon("Bookmark", "M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z") }
     val More by lazy { icon("More", circle(12f, 12f, 1f), circle(19f, 12f, 1f), circle(5f, 12f, 1f)) }
