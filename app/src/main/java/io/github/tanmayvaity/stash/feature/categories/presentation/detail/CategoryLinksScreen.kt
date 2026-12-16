@@ -1,5 +1,8 @@
 package io.github.tanmayvaity.stash.feature.categories.presentation.detail
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.lazy.items
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +55,7 @@ import io.github.tanmayvaity.stash.feature.categories.presentation.countLabel
 import io.github.tanmayvaity.stash.feature.links.presentation.LinkItemUi
 import io.github.tanmayvaity.stash.feature.links.presentation.LinksEffect
 import io.github.tanmayvaity.stash.feature.links.presentation.component.CompactLinkRow
+import io.github.tanmayvaity.stash.feature.links.presentation.component.PlainLinkRow
 import io.github.tanmayvaity.stash.feature.links.presentation.component.LinkCard
 import io.github.tanmayvaity.stash.feature.links.presentation.component.SelectionBar
 import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
@@ -230,7 +234,20 @@ fun CategoryLinksScreen(
                     }
                 }
             }
-            state.groups.forEach { group ->
+            if (state.layout == LinkLayout.Plain) {
+                item(key = "plain-top") { Spacer(Modifier.height(16.dp)) }
+                items(state.groups.flatMap { it.links }, key = { it.id }) { link ->
+                    PlainLinkRow(
+                        item = link,
+                        onOpen = { actions.onOpenLink(link) },
+                        selecting = state.selecting,
+                        selected = link.id in state.selectedIds,
+                        onLongClick = { actions.onToggleSelected(link) },
+                        onToggleSelected = { actions.onToggleSelected(link) },
+                        modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 4.dp).animateItem(),
+                    )
+                }
+            } else state.groups.forEach { group ->
                 item(key = "group-${group.group}") {
                     Text(
                         group.label,

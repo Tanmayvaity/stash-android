@@ -1,5 +1,7 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -11,6 +13,8 @@ import io.github.tanmayvaity.stash.feature.links.presentation.component.PinnedCa
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import io.github.tanmayvaity.stash.feature.links.presentation.component.CompactLinkRow
+import io.github.tanmayvaity.stash.feature.links.presentation.component.LinkLayoutMenu
+import io.github.tanmayvaity.stash.feature.links.presentation.component.PlainLinkRow
 import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,7 +74,7 @@ data class LinksActions(
     val onSelectAll: () -> Unit = {},
     val onClearSelection: () -> Unit = {},
     val onDeleteSelected: () -> Unit = {},
-    val onToggleLayout: () -> Unit = {},
+    val onLayoutChosen: (LinkLayout) -> Unit = {},
     val onPinnedChosen: (Set<Long>) -> Unit = {},
 )
 
@@ -153,7 +157,7 @@ fun LinksRoute(
             onSelectAll = viewModel::onSelectAll,
             onClearSelection = viewModel::onClearSelection,
             onDeleteSelected = viewModel::onDeleteSelected,
-            onToggleLayout = viewModel::onToggleLayout,
+            onLayoutChosen = viewModel::onLayoutChosen,
             onPinnedChosen = viewModel::onPinnedChosen,
         ),
         contentPadding = contentPadding,
@@ -209,13 +213,7 @@ fun LinksScreen(
                                 modifier = Modifier.padding(top = 2.dp),
                             )
                         }
-                        val compact = state.layout == LinkLayout.Compact
-                        FilledTonalIconButton(onClick = actions.onToggleLayout) {
-                            Icon(
-                                if (compact) StashIcons.ViewCards else StashIcons.ViewList,
-                                contentDescription = if (compact) "Show links as cards" else "Show links as a compact list",
-                            )
-                        }
+                        LinkLayoutMenu(current = state.layout, onChoose = actions.onLayoutChosen)
                     }
                 }
             }
@@ -248,7 +246,20 @@ fun LinksScreen(
                     )
                 }
             }
-            state.groups.forEach { group ->
+            if (state.layout == LinkLayout.Plain) {
+                item(key = "plain-top") { Spacer(Modifier.height(16.dp)) }
+                items(state.groups.flatMap { it.links }, key = { it.id }) { link ->
+                    PlainLinkRow(
+                        item = link,
+                        onOpen = { actions.onOpenLink(link) },
+                        selecting = state.selecting,
+                        selected = link.id in state.selectedIds,
+                        onLongClick = { actions.onLongPress(link) },
+                        onToggleSelected = { actions.onToggleSelected(link) },
+                        modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 4.dp).animateItem(),
+                    )
+                }
+            } else state.groups.forEach { group ->
                 item(key = "group-${group.group}") {
                     Text(
                         group.label,

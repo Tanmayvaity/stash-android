@@ -261,15 +261,15 @@ class LinksViewModelTest {
     }
 
     @Test
-    fun `layout toggles between cards and compact and is remembered`() = runTest {
+    fun `chosen layout is shown and remembered`() = runTest {
         val vm = viewModel()
         vm.uiState.test {
             assertEquals(LinkLayout.Cards, expectMostRecentItem().layout)
-            vm.onToggleLayout()
+            vm.onLayoutChosen(LinkLayout.Compact)
             assertEquals(LinkLayout.Compact, expectMostRecentItem().layout)
-            assertEquals(LinkLayout.Compact, settings.state.value.linkLayout)
-            vm.onToggleLayout()
-            assertEquals(LinkLayout.Cards, expectMostRecentItem().layout)
+            vm.onLayoutChosen(LinkLayout.Plain)
+            assertEquals(LinkLayout.Plain, expectMostRecentItem().layout)
+            assertEquals(LinkLayout.Plain, settings.state.value.linkLayout)
         }
     }
 

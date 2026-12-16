@@ -175,10 +175,9 @@ class LinksViewModel @Inject constructor(
         viewModelScope.launch { restoreLinks(links) }
     }
 
-    /** Flips between the card list and the compact list, and remembers the choice. */
-    fun onToggleLayout() {
-        val next = if (uiState.value.layout == LinkLayout.Cards) LinkLayout.Compact else LinkLayout.Cards
-        viewModelScope.launch { setLinkLayout(next) }
+    /** Switches how links are listed (cards, compact or plain) and remembers the choice. */
+    fun onLayoutChosen(layout: LinkLayout) {
+        viewModelScope.launch { setLinkLayout(layout) }
     }
 
     fun onOpen(item: LinkItemUi) {

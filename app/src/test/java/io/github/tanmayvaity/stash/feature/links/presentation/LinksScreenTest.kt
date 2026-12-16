@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.StashTheme
 import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
+import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
 import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareLinkSheetContent
 import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareTarget
 import io.github.tanmayvaity.stash.testing.TestData.dev
@@ -54,6 +55,27 @@ class LinksScreenTest {
         compose.onNodeWithText("github.com · 2h ago").assertIsDisplayed()
         compose.onNodeWithText("Save link").assertIsDisplayed()
         compose.onAllNodesWithContentDescription("Auto-sorted").fetchSemanticsNodes().size.let { assertEquals(1, it) }
+    }
+
+    @Test
+    fun plainLayoutListsAddressesWithoutDateHeadings() {
+        var opened: LinkItemUi? = null
+        compose.setContent {
+            StashTheme(darkTheme = false) {
+                LinksScreen(
+                    state.copy(layout = LinkLayout.Plain),
+                    {},
+                    {},
+                    LinksActions(onOpenLink = { opened = it }),
+                )
+            }
+        }
+
+        compose.onNodeWithText(item.url).assertIsDisplayed()
+        compose.onAllNodesWithText("Today").fetchSemanticsNodes().let { assertEquals(0, it.size) }
+        compose.onAllNodesWithText(item.title).fetchSemanticsNodes().let { assertEquals(0, it.size) }
+        compose.onNodeWithText(item.url).performClick()
+        assertEquals(item, opened)
     }
 
     @Test
