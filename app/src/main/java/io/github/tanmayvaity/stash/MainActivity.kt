@@ -9,21 +9,21 @@ import androidx.compose.runtime.setValue
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
-import io.github.tanmayvaity.stash.feature.settings.domain.usecase.ObserveThemeModeUseCase
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.ObserveAppearanceUseCase
 import io.github.tanmayvaity.stash.feature.settings.presentation.setThemedContent
 import io.github.tanmayvaity.stash.navigation.StashApp
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    @Inject lateinit var observeThemeMode: ObserveThemeModeUseCase
+    @Inject lateinit var observeAppearance: ObserveAppearanceUseCase
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Only a fresh start reads the intent; after recreation the back stack is restored.
         if (savedInstanceState == null) pendingSaveUrl = intent.saveUrl()
-        setThemedContent(observeThemeMode()) {
+        setThemedContent(observeAppearance()) {
             StashApp(
                 pendingSaveUrl = pendingSaveUrl,
                 onPendingSaveUrlHandled = { pendingSaveUrl = null },

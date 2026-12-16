@@ -13,7 +13,9 @@ import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.settings.domain.UserSettings
 import io.github.tanmayvaity.stash.feature.settings.domain.usecase.DeleteAllLinksUseCase
-import io.github.tanmayvaity.stash.feature.settings.domain.usecase.ObserveThemeModeUseCase
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.ObserveAppearanceUseCase
+import io.github.tanmayvaity.stash.feature.settings.domain.Appearance
+import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
 import io.github.tanmayvaity.stash.testing.FakeCategoryRepository
 import io.github.tanmayvaity.stash.testing.FakeLinkRepository
 import io.github.tanmayvaity.stash.testing.FakeSettingsRepository
@@ -51,6 +53,8 @@ class SettingsTest {
         vm.onToggle(Toggle.RemoveTracking, false)
         vm.onCopyFormat(CopyFormat.TitleAndUrl)
         vm.onThemeMode(ThemeMode.Dark)
+        vm.onColorStyle(ColorStyle.Wallpaper)
+        assertEquals(ColorStyle.Wallpaper, settings.state.value.colorStyle)
         assertEquals(ThemeMode.Dark, settings.state.value.themeMode)
         assertEquals(false, settings.state.value.removeTracking)
         assertEquals(CopyFormat.TitleAndUrl, settings.state.value.copyFormat)
@@ -66,13 +70,15 @@ class SettingsTest {
     }
 
     @Test
-    fun themeModeUseCaseEmitsOnlyChanges() = runTest {
+    fun appearanceUseCaseEmitsOnlyChanges() = runTest {
         val settings = FakeSettingsRepository()
-        ObserveThemeModeUseCase(settings)().test {
-            assertEquals(ThemeMode.System, awaitItem())
+        ObserveAppearanceUseCase(settings)().test {
+            assertEquals(Appearance(), awaitItem())
             settings.setToggle(Toggle.AutoSort, false)
             settings.setThemeMode(ThemeMode.Light)
-            assertEquals(ThemeMode.Light, awaitItem())
+            assertEquals(Appearance(ThemeMode.Light, ColorStyle.Stash), awaitItem())
+            settings.setColorStyle(ColorStyle.Wallpaper)
+            assertEquals(Appearance(ThemeMode.Light, ColorStyle.Wallpaper), awaitItem())
             expectNoEvents()
         }
     }
@@ -82,6 +88,7 @@ class SettingsTest {
         var toggled: Pair<Toggle, Boolean>? = null
         var format: CopyFormat? = null
         var theme: ThemeMode? = null
+        var style: ColorStyle? = null
         var exported = false
         var imported = false
         compose.setContent {
@@ -92,6 +99,7 @@ class SettingsTest {
                         onToggle = { t, on -> toggled = t to on },
                         onCopyFormat = { format = it },
                         onThemeMode = { theme = it },
+                        onColorStyle = { style = it },
                         onExport = { exported = true },
                         onImport = { imported = true },
                     ),
@@ -102,6 +110,8 @@ class SettingsTest {
         compose.onNodeWithText("Appearance").assertIsDisplayed()
         compose.onNodeWithText("Follows your phone's dark theme setting").assertIsDisplayed()
         compose.onNodeWithText("Dark").performClick()
+        compose.onNodeWithText("Black and white").assertIsDisplayed()
+        compose.onNodeWithText("Wallpaper").performClick()
         compose.onNodeWithText("Categories and site rules").assertIsDisplayed()
         compose.onNodeWithText("6 · 3 rules").assertIsDisplayed()
         compose.onNodeWithText("Use on-device AI").assertIsDisplayed()
@@ -113,6 +123,7 @@ class SettingsTest {
         assertEquals(Toggle.AskBeforeSorting to true, toggled)
         assertEquals(CopyFormat.Markdown, format)
         assertEquals(ThemeMode.Dark, theme)
+        assertEquals(ColorStyle.Wallpaper, style)
         assertEquals(true, exported)
         assertEquals(true, imported)
     }

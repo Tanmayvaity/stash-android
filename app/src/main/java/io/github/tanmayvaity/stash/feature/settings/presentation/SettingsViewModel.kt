@@ -7,6 +7,7 @@ import io.github.tanmayvaity.stash.core.model.CopyFormat
 import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
 import io.github.tanmayvaity.stash.feature.categories.domain.SiteRuleRepository
 import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
+import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
 import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
 import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
@@ -52,6 +53,10 @@ class SettingsViewModel @Inject constructor(
 
     fun onThemeMode(mode: ThemeMode) {
         viewModelScope.launch { settingsRepository.setThemeMode(mode) }
+    }
+
+    fun onColorStyle(style: ColorStyle) {
+        viewModelScope.launch { settingsRepository.setColorStyle(style) }
     }
 
     fun onDeleteAllLinks() {

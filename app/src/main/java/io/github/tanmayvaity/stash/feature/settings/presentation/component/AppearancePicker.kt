@@ -1,6 +1,24 @@
 package io.github.tanmayvaity.stash.feature.settings.presentation.component
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.luminance
+import io.github.tanmayvaity.stash.core.designsystem.theme.stashColorScheme
+import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,12 +69,17 @@ private val ThemeMode.hint: String
         ThemeMode.Dark -> "Always dark"
     }
 
-/** Theme choice as an M3 Expressive connected button group: System, Light and Dark. */
+/**
+ * Appearance settings: the theme as an M3 Expressive connected button group (System, Light,
+ * Dark), then the base colours as two preview tiles (Stash or Wallpaper).
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun AppearancePicker(
     selected: ThemeMode,
     onSelect: (ThemeMode) -> Unit,
+    colorStyle: ColorStyle,
+    onColorStyle: (ColorStyle) -> Unit,
     shape: Shape,
     modifier: Modifier = Modifier,
 ) {
@@ -100,6 +123,81 @@ fun AppearancePicker(
                     Text(mode.label, style = MaterialTheme.typography.labelLarge)
                 }
             }
+        }
+        Text(
+            "Colours",
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        val dark = colors.background.luminance() < 0.5f
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ColorStyle.entries.forEach { style ->
+                ColorStyleTile(
+                    style = style,
+                    scheme = stashColorScheme(dark, wallpaper = style == ColorStyle.Wallpaper),
+                    selected = style == colorStyle,
+                    onClick = { onColorStyle(style) },
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
+        }
+    }
+}
+
+private val ColorStyle.label: String
+    get() = when (this) {
+        ColorStyle.Stash -> "Stash"
+        ColorStyle.Wallpaper -> "Wallpaper"
+    }
+
+private val ColorStyle.hint: String
+    get() = when (this) {
+        ColorStyle.Stash -> "Black and white"
+        ColorStyle.Wallpaper -> "Material You, from your wallpaper"
+    }
+
+/** A colour style with a sample of its primary, secondary and tertiary colours. */
+@Composable
+private fun ColorStyleTile(
+    style: ColorStyle,
+    scheme: ColorScheme,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val corner by animateDpAsState(if (selected) 24.dp else 16.dp, label = "tile-corner")
+    val border by animateColorAsState(if (selected) colors.primary else colors.outlineVariant.copy(alpha = 0f), label = "tile-border")
+    Surface(
+        shape = RoundedCornerShape(corner),
+        color = colors.surfaceContainerHighest,
+        border = BorderStroke(2.dp, border),
+        modifier = modifier.selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                listOf(scheme.primary, scheme.secondary, scheme.tertiary).forEachIndexed { i, swatch ->
+                    Box(
+                        Modifier
+                            .padding(start = if (i == 0) 0.dp else 4.dp)
+                            .size(20.dp)
+                            .background(swatch, CircleShape)
+                            .border(1.dp, colors.outlineVariant, CircleShape),
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                if (selected) {
+                    Box(Modifier.size(24.dp).background(colors.primary, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(StashIcons.Check, contentDescription = null, tint = colors.onPrimary, modifier = Modifier.size(16.dp))
+                    }
+                }
+            }
+            Text(style.label, style = MaterialTheme.typography.titleSmall)
+            Text(style.hint, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
         }
     }
 }

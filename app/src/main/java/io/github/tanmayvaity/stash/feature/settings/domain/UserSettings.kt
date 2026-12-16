@@ -14,10 +14,17 @@ data class UserSettings(
     val copyFormat: CopyFormat = CopyFormat.Url,
     val includeCategory: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.System,
+    val colorStyle: ColorStyle = ColorStyle.Stash,
 )
 
 /** Whether the app follows the phone's dark theme setting or always uses light or dark. */
 enum class ThemeMode { System, Light, Dark }
+
+/** Where the app's base colours come from: Stash's monochrome look, or the wallpaper (Material You). */
+enum class ColorStyle { Stash, Wallpaper }
+
+/** How the app looks: light or dark, and which base colours. */
+data class Appearance(val themeMode: ThemeMode = ThemeMode.System, val colorStyle: ColorStyle = ColorStyle.Stash)
 
 /** The on/off settings, so screens and storage can treat them uniformly. */
 enum class Toggle {

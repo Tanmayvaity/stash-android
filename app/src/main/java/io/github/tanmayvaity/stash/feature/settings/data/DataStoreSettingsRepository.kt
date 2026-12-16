@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
 import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
 import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
@@ -38,6 +39,7 @@ class DataStoreSettingsRepository @Inject constructor(
                 copyFormat = prefs[COPY_FORMAT]?.let { name -> CopyFormat.entries.find { it.name == name } } ?: defaults.copyFormat,
                 includeCategory = Toggle.IncludeCategory.read(defaults.includeCategory),
                 themeMode = prefs[THEME_MODE]?.let { name -> ThemeMode.entries.find { it.name == name } } ?: defaults.themeMode,
+                colorStyle = prefs[COLOR_STYLE]?.let { name -> ColorStyle.entries.find { it.name == name } } ?: defaults.colorStyle,
             )
         }
         .distinctUntilChanged()
@@ -52,6 +54,10 @@ class DataStoreSettingsRepository @Inject constructor(
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[THEME_MODE] = mode.name }
+    }
+
+    override suspend fun setColorStyle(style: ColorStyle) {
+        dataStore.edit { it[COLOR_STYLE] = style.name }
     }
 
     private val Toggle.key: Preferences.Key<Boolean>
@@ -71,5 +77,6 @@ class DataStoreSettingsRepository @Inject constructor(
     private companion object {
         val COPY_FORMAT = stringPreferencesKey("copy_format")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val COLOR_STYLE = stringPreferencesKey("color_style")
     }
 }

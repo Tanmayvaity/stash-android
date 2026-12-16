@@ -2,6 +2,7 @@ package io.github.tanmayvaity.stash.feature.settings.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
 import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.settings.domain.UserSettings
@@ -31,6 +32,7 @@ class DataStoreSettingsRepositoryTest {
         repo.setToggle(Toggle.IncludeCategory, true)
         repo.setCopyFormat(CopyFormat.Markdown)
         repo.setThemeMode(ThemeMode.Dark)
+        repo.setColorStyle(ColorStyle.Wallpaper)
 
         val saved = repo.settings.first()
         assertEquals(false, saved.autoSort)
@@ -38,5 +40,6 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(CopyFormat.Markdown, saved.copyFormat)
         assertEquals(true, saved.fetchPreviews)
         assertEquals(ThemeMode.Dark, saved.themeMode)
+        assertEquals(ColorStyle.Wallpaper, saved.colorStyle)
     }
 }

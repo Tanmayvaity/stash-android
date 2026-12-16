@@ -13,6 +13,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.tanmayvaity.stash.core.designsystem.theme.StashTheme
+import io.github.tanmayvaity.stash.feature.settings.domain.Appearance
+import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
 import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
 
@@ -25,11 +27,12 @@ fun ThemeMode.isDark(): Boolean = when (this) {
 }
 
 /**
- * Sets the activity's content inside [StashTheme] using the stored theme choice. The first frame
- * waits until the choice is read, so a dark choice never flashes light (or the other way), and
- * the status and navigation bar icons follow the chosen theme rather than the phone's.
+ * Sets the activity's content inside [StashTheme] using the stored appearance. The first frame
+ * waits until it is read, so a dark choice never flashes light (or the other way) and wallpaper
+ * colours never flash monochrome, and the status and navigation bar icons follow the chosen
+ * theme rather than the phone's.
  */
-fun ComponentActivity.setThemedContent(themeMode: Flow<ThemeMode>, content: @Composable () -> Unit) {
+fun ComponentActivity.setThemedContent(appearance: Flow<Appearance>, content: @Composable () -> Unit) {
     var ready = false
     val root = findViewById<View>(android.R.id.content)
     root.viewTreeObserver.addOnPreDrawListener(
@@ -42,8 +45,9 @@ fun ComponentActivity.setThemedContent(themeMode: Flow<ThemeMode>, content: @Com
         },
     )
     setContent {
-        val mode by themeMode.collectAsStateWithLifecycle(initialValue = null)
-        val dark = mode?.isDark() ?: return@setContent
+        val current by appearance.collectAsStateWithLifecycle(initialValue = null)
+        val picked = current ?: return@setContent
+        val dark = picked.themeMode.isDark()
         DisposableEffect(dark) {
             enableEdgeToEdge(
                 statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
@@ -52,7 +56,7 @@ fun ComponentActivity.setThemedContent(themeMode: Flow<ThemeMode>, content: @Com
             ready = true
             onDispose {}
         }
-        StashTheme(darkTheme = dark, content = content)
+        StashTheme(darkTheme = dark, wallpaperColors = picked.colorStyle == ColorStyle.Wallpaper, content = content)
     }
 }
 
