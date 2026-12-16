@@ -22,6 +22,7 @@ class CreateCategoryUseCase @Inject constructor(private val repository: Category
         val clean = name.trim().replace(Regex("\\s+"), " ")
         if (clean.isEmpty()) return CreateCategoryResult.BlankName
         if (clean.length > MAX_LENGTH) return CreateCategoryResult.TooLong
+        if (Category.isUnsortedName(clean)) return CreateCategoryResult.AlreadyExists(Category.unsorted())
         repository.findByName(clean)?.let { return CreateCategoryResult.AlreadyExists(it) }
         val color = colorIndex ?: repository.observeCategories().first().size
         return CreateCategoryResult.Created(repository.createCategory(clean, color, iconKey, colorArgb))

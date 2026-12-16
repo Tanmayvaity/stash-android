@@ -1,5 +1,7 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
+import io.github.tanmayvaity.stash.core.domain.model.Category
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.ObserveCategoriesUseCase
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.flow.first
 import io.github.tanmayvaity.stash.feature.settings.domain.OpenLinksIn
@@ -57,7 +59,7 @@ class LinksViewModelTest {
     private fun viewModel() = LinksViewModel(
         observeLinkGroups = ObserveLinkGroupsUseCase(links, FilterLinksUseCase(), GroupLinksByDateUseCase(TestData.clock)),
         linkRepository = links,
-        categoryRepository = categories,
+        observeCategories = ObserveCategoriesUseCase(categories, settings),
         filterSelection = InMemoryLinkFilterSelection(),
         settingsRepository = settings,
         findNewClipboardLink = FindNewClipboardLinkUseCase(ParseLinkUseCase(), saveRepo),
@@ -65,7 +67,7 @@ class LinksViewModelTest {
         deleteLinks = DeleteLinksUseCase(links),
         restoreLinks = RestoreLinksUseCase(links),
         setLinkLayout = SetLinkLayoutUseCase(settings),
-        setPinnedCategories = SetPinnedCategoriesUseCase(categories),
+        setPinnedCategories = SetPinnedCategoriesUseCase(categories, settings),
         decideLinkOpening = DecideLinkOpeningUseCase(browserSupport),
         clock = TestData.clock,
     )
@@ -321,7 +323,11 @@ class LinksViewModelTest {
             val state = expectMostRecentItem()
             assertEquals(listOf("All", "Dev", "AI"), state.chips.map { it.label })
             assertEquals(listOf(false, false, true), state.chips.map { it.selected })
-            assertEquals(listOf(true, false), state.categories.map { it.pinned })
+            assertEquals(listOf(true, false, false), state.categories.map { it.pinned })
+            // Unsorted is pinned like any other category.
+            vm.onPinnedChosen(setOf(dev.id, Category.UNSORTED_ID))
+            assertEquals(listOf("All", "Dev", "AI", "Unsorted"), expectMostRecentItem().chips.map { it.label })
+            assertEquals(true, settings.state.value.pinUnsorted)
         }
     }
 }

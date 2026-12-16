@@ -63,6 +63,9 @@ fun CategoryActionsSheet(
     }
     val colors = MaterialTheme.colorScheme
     val palette = item.category.colors
+    // Unsorted can only be opened and pinned: no edit, site rules or delete.
+    val locked = item.category.isUnsorted
+    val rows = if (locked) 2 else 4
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -93,7 +96,7 @@ fun CategoryActionsSheet(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        "${item.countLabel()} · ${if (ruleCount == 1) "1 site rule" else "$ruleCount site rules"}",
+                        if (locked) "${item.countLabel()} · Links with no category" else "${item.countLabel()} · ${if (ruleCount == 1) "1 site rule" else "$ruleCount site rules"}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.onSurfaceVariant,
                     )
@@ -104,21 +107,21 @@ fun CategoryActionsSheet(
                 ActionRow(
                     icon = StashIcons.ArrowForward,
                     title = "Show links",
-                    subtitle = "Its links and site rules",
-                    shape = groupedShape(0, 4),
+                    subtitle = if (locked) "Its links" else "Its links and site rules",
+                    shape = groupedShape(0, rows),
                     badgeColor = palette.container,
                     badgeContent = palette.onContainer,
                     trailing = item.countLabel(),
                     onClick = { hideThen(onShowLinks) },
                 )
-                ActionRow(
+                if (!locked) ActionRow(
                     icon = StashIcons.Pen,
                     title = "Edit",
                     subtitle = "Change its name or colour",
                     shape = groupedShape(1, 4),
                     onClick = { hideThen(onRename) },
                 )
-                ActionRow(
+                if (!locked) ActionRow(
                     icon = StashIcons.Globe,
                     title = "Add a site rule",
                     subtitle = "Always save a site's links here",
@@ -130,13 +133,20 @@ fun CategoryActionsSheet(
                     icon = StashIcons.Pin,
                     title = if (pinned) "Remove from home" else "Show on home",
                     subtitle = if (pinned) "Its filter leaves the home screen" else "Add its filter above your links",
-                    shape = groupedShape(3, 4),
+                    shape = groupedShape(rows - 1, rows),
                     showChevron = false,
                     onClick = { hideThen(onTogglePinned) },
                 )
             }
 
-            ActionRow(
+            if (locked) {
+                Text(
+                    "Unsorted can't be edited or deleted. Links land here when they have no category.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 16.dp),
+                )
+            } else ActionRow(
                 icon = StashIcons.Trash,
                 title = "Delete category",
                 subtitle = if (item.linkCount == 0) "It has no links" else "Its links move to Unsorted",

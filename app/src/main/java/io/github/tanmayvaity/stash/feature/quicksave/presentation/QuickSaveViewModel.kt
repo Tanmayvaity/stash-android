@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.feature.quicksave.presentation
 
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -101,7 +102,8 @@ class QuickSaveViewModel @AssistedInject constructor(
 
     private suspend fun prepare(text: String, subject: String?) {
         val categories = categoryRepository.observeCategories().first()
-        _state.update { it.copy(categories = categories) }
+        // Unsorted is offered in the picker, but auto-sort only chooses among real categories.
+        _state.update { it.copy(categories = categories + Category.unsorted()) }
         // Duplicates are always detected here: saving twice from the share sheet is never wanted.
         val options = getSaveOptions().copy(warnDuplicates = true)
         val suggest = settingsRepository.settings.first().suggestCategory
@@ -175,7 +177,8 @@ class QuickSaveViewModel @AssistedInject constructor(
 
     /** Picks the category the link will be saved into; nothing is written until Save. */
     fun onCategoryPicked(categoryId: Long) {
-        val category = _state.value.categories.find { it.id == categoryId } ?: return
+        val picked = _state.value.categories.find { it.id == categoryId } ?: return
+        val category = picked.takeUnless { it.isUnsorted }
         _state.update { state ->
             val stage = state.stage as? QuickSaveStage.Ready ?: return@update state
             state.copy(stage = stage.copy(category = category, autoSorted = false), changing = false)

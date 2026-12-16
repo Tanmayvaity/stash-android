@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.feature.categories.presentation
 
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasText
@@ -102,5 +103,19 @@ class CategoriesScreenTest {
         compose.onNodeWithText("Dev").performClick()
         assertEquals(dev.id, shown)
         compose.onNodeWithText("Show links").assertDoesNotExist()
+    }
+
+    @Test
+    fun unsortedOffersOnlyOpenAndPin() {
+        val withUnsorted = state.copy(categories = state.categories + CategoryWithCount(Category.unsorted(), 5))
+        compose.setContent { StashTheme(darkTheme = false) { CategoriesScreen(withUnsorted, CategoriesActions()) } }
+        compose.onNodeWithText("Unsorted").performScrollTo().performTouchInput { longClick() }
+        compose.onNodeWithText("Show links").assertIsDisplayed()
+        compose.onNodeWithText("Show on home").assertIsDisplayed()
+        compose.onNodeWithText("Unsorted can't be edited or deleted", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Edit").assertDoesNotExist()
+        compose.onNodeWithText("Add a site rule").assertExists() // the list's own button, not the sheet's
+        compose.onNodeWithText("Always save a site's links here").assertDoesNotExist()
+        compose.onNodeWithText("Delete category").assertDoesNotExist()
     }
 }

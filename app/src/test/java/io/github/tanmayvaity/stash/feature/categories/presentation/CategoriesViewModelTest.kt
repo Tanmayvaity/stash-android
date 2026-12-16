@@ -1,5 +1,7 @@
 package io.github.tanmayvaity.stash.feature.categories.presentation
 
+import io.github.tanmayvaity.stash.core.domain.model.Category
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.ObserveCategoriesUseCase
 import app.cash.turbine.test
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.AddSiteRuleUseCase
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryUseCase
@@ -31,7 +33,7 @@ class CategoriesViewModelTest {
     private val settings = FakeSettingsRepository()
 
     private fun viewModel() = CategoriesViewModel(
-        categoryRepository = categories,
+        observeCategories = ObserveCategoriesUseCase(categories, settings),
         siteRuleRepository = rules,
         linkRepository = FakeLinkRepository(listOf(link(1), link(2), link(3, category = ai))),
         createCategory = CreateCategoryUseCase(categories),
@@ -41,7 +43,7 @@ class CategoriesViewModelTest {
         deleteSiteRule = DeleteSiteRuleUseCase(rules),
         filterSelection = filter,
         settingsRepository = settings,
-        setCategoryPinned = SetCategoryPinnedUseCase(categories),
+        setCategoryPinned = SetCategoryPinnedUseCase(categories, settings),
     )
 
     @Test
@@ -107,6 +109,21 @@ class CategoriesViewModelTest {
             assertEquals(false, expectMostRecentItem().categories.first { it.category.id == dev.id }.category.pinned)
             vm.onTogglePinned(dev.id)
             assertEquals(true, expectMostRecentItem().categories.first { it.category.id == dev.id }.category.pinned)
+        }
+    }
+
+    @Test
+    fun `Unsorted is listed last and can't be deleted`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            val state = expectMostRecentItem()
+            assertEquals(Category.unsorted(), state.categories.last().category)
+            assertEquals("2 categories · 3 links", state.summary)
+            assertEquals(listOf(dev, ai), state.ruleCategories)
+        }
+        vm.effects.test {
+            vm.onDelete(Category.UNSORTED_ID)
+            assertEquals(CategoriesEffect.Message("Unsorted can't be edited or deleted"), awaitItem())
         }
     }
 }

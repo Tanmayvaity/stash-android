@@ -18,6 +18,7 @@ data class UserSettings(
     val colorStyle: ColorStyle = ColorStyle.Stash,
     val linkLayout: LinkLayout = LinkLayout.Cards,
     val openLinksIn: OpenLinksIn = OpenLinksIn.DefaultApp,
+    val pinUnsorted: Boolean = false,
 )
 
 /** How the home screen lists links: roomy cards with actions, or one compact line each. */
@@ -39,6 +40,8 @@ data class Appearance(val themeMode: ThemeMode = ThemeMode.System, val colorStyl
 enum class Toggle {
     AutoSort,
     SuggestCategory,
+    /** Unsorted shows as a filter on the home screen (it has no row to keep this on). */
+    PinUnsorted,
     UseOnDeviceAi,
     OfferClipboardLinks,
     FetchPreviews,
@@ -50,6 +53,7 @@ enum class Toggle {
 fun UserSettings.isOn(toggle: Toggle): Boolean = when (toggle) {
     Toggle.AutoSort -> autoSort
     Toggle.SuggestCategory -> suggestCategory
+    Toggle.PinUnsorted -> pinUnsorted
     Toggle.UseOnDeviceAi -> useOnDeviceAi
     Toggle.OfferClipboardLinks -> offerClipboardLinks
     Toggle.FetchPreviews -> fetchPreviews

@@ -219,7 +219,7 @@ fun LinksScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
                 ) {
-                    items(state.chips, key = { it.categoryId ?: -1L }) { chip ->
+                    items(state.chips, key = { chip -> chip.categoryId?.let { "category-$it" } ?: "all" }) { chip ->
                         StashFilterChip(
                             label = chip.label,
                             selected = chip.selected,

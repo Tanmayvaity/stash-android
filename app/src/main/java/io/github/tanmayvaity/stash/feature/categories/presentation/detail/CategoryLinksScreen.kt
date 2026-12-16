@@ -183,6 +183,8 @@ fun CategoryLinksScreen(
     var deleting by rememberSaveable { mutableStateOf(false) }
     var addingRule by rememberSaveable { mutableStateOf(false) }
     val category = item.category
+    // Unsorted can be pinned and browsed, but not edited, deleted or given site rules.
+    val locked = category.isUnsorted
     val scheme = MaterialTheme.colorScheme
     BackHandler(enabled = state.selecting, onBack = actions.onClearSelection)
 
@@ -191,7 +193,7 @@ fun CategoryLinksScreen(
             item(key = "header") {
                 LargeScreenHeader(
                     title = category.name,
-                    subtitle = "${item.countLabel()} · ${if (rules.size == 1) "1 site rule" else "${rules.size} site rules"}",
+                    subtitle = if (locked) item.countLabel() else "${item.countLabel()} · ${if (rules.size == 1) "1 site rule" else "${rules.size} site rules"}",
                     onBack = actions.onBack,
                     actions = {
                         IconButton(onClick = actions.onTogglePinned) {
@@ -204,7 +206,7 @@ fun CategoryLinksScreen(
                         LinkLayoutMenu(current = state.layout, onChoose = actions.onLayoutChosen)
                         // Edit and delete are used less, so they sit in a menu and the bar stays
                         // roomy on small screens.
-                        Box {
+                        if (!locked) Box {
                             var more by remember { mutableStateOf(false) }
                             IconButton(onClick = { more = true }) {
                                 Icon(StashIcons.More, contentDescription = "More options")
@@ -227,7 +229,14 @@ fun CategoryLinksScreen(
                     },
                 )
             }
-            item(key = "rules") {
+            if (locked) item(key = "locked") {
+                Text(
+                    "Links with no category land here. Unsorted can't be edited or deleted.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = scheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 32.dp, vertical = 4.dp),
+                )
+            } else item(key = "rules") {
                 Column(Modifier.padding(horizontal = 16.dp)) {
                     SectionLabel(
                         "Site rules",
@@ -327,7 +336,8 @@ fun CategoryLinksScreen(
             if (state.isEmpty) {
                 item(key = "empty") {
                     Text(
-                        "No links in ${category.name} yet. Links you save here, or that auto-sort picks for it, show up on this screen.",
+                        if (locked) "Nothing in Unsorted. Links that auto-sort can't place land here."
+                        else "No links in ${category.name} yet. Links you save here, or that auto-sort picks for it, show up on this screen.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = scheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -348,7 +358,7 @@ fun CategoryLinksScreen(
         }
     }
 
-    if (editing) {
+    if (editing && !locked) {
         CategoryEditorSheet(
             title = "Edit category",
             confirmLabel = "Save",

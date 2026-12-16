@@ -12,11 +12,17 @@ data class CategoriesUiState(
 ) {
     val summary: String
         get() {
-            val c = categories.size
+            val c = ownCategoryCount
             return "${if (c == 1) "1 category" else "$c categories"} · ${if (totalLinks == 1) "1 link" else "$totalLinks links"}"
         }
 
     val plainCategories: List<Category> get() = categories.map { it.category }
+
+    /** Categories a site rule can send links to: every one but Unsorted. */
+    val ruleCategories: List<Category> get() = plainCategories.filterNot { it.isUnsorted }
+
+    /** The user's own categories, without Unsorted; the next new one takes the next colour. */
+    val ownCategoryCount: Int get() = categories.count { !it.category.isUnsorted }
 }
 
 fun CategoryWithCount.countLabel(): String = if (linkCount == 1) "1 link" else "$linkCount links"

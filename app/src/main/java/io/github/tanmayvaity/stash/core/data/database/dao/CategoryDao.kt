@@ -23,6 +23,9 @@ interface CategoryDao {
     )
     fun observeWithCounts(): Flow<List<CategoryWithCount>>
 
+    @Query("SELECT COUNT(*) FROM links WHERE category_id IS NULL")
+    fun observeUnsortedCount(): Flow<Int>
+
     @Query("SELECT * FROM categories ORDER BY position, id")
     suspend fun getAll(): List<CategoryEntity>
 

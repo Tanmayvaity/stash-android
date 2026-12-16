@@ -44,6 +44,7 @@ class DataStoreSettingsRepository @Inject constructor(
                 themeMode = prefs[THEME_MODE]?.let { name -> ThemeMode.entries.find { it.name == name } } ?: defaults.themeMode,
                 colorStyle = prefs[COLOR_STYLE]?.let { name -> ColorStyle.entries.find { it.name == name } } ?: defaults.colorStyle,
                 linkLayout = prefs[LINK_LAYOUT]?.let { name -> LinkLayout.entries.find { it.name == name } } ?: defaults.linkLayout,
+                pinUnsorted = Toggle.PinUnsorted.read(defaults.pinUnsorted),
                 openLinksIn = prefs[OPEN_LINKS_IN]?.let { name -> OpenLinksIn.entries.find { it.name == name } } ?: defaults.openLinksIn,
             )
         }
@@ -81,6 +82,7 @@ class DataStoreSettingsRepository @Inject constructor(
             when (this) {
                 Toggle.AutoSort -> "auto_sort"
                 Toggle.SuggestCategory -> "suggest_category"
+                Toggle.PinUnsorted -> "pin_unsorted"
                 Toggle.UseOnDeviceAi -> "use_on_device_ai"
                 Toggle.OfferClipboardLinks -> "offer_clipboard_links"
                 Toggle.FetchPreviews -> "fetch_previews"

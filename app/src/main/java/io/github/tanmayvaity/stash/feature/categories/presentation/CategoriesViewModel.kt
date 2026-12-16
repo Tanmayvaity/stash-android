@@ -1,9 +1,10 @@
 package io.github.tanmayvaity.stash.feature.categories.presentation
 
+import io.github.tanmayvaity.stash.core.domain.model.Category
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.ObserveCategoriesUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
 import io.github.tanmayvaity.stash.feature.categories.domain.SiteRuleRepository
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.AddSiteRuleResult
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.AddSiteRuleUseCase
@@ -31,7 +32,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CategoriesViewModel @Inject constructor(
-    categoryRepository: CategoryRepository,
+    observeCategories: ObserveCategoriesUseCase,
     siteRuleRepository: SiteRuleRepository,
     linkRepository: LinkRepository,
     private val createCategory: CreateCategoryUseCase,
@@ -45,7 +46,7 @@ class CategoriesViewModel @Inject constructor(
 ) : ViewModel() {
 
     val uiState: StateFlow<CategoriesUiState> = combine(
-        categoryRepository.observeCategoriesWithCounts(),
+        observeCategories.withCounts(),
         siteRuleRepository.observeRules(),
         linkRepository.observeLinkCount(),
         settingsRepository.settings,
@@ -73,11 +74,13 @@ class CategoriesViewModel @Inject constructor(
             RenameResult.Renamed -> Unit
             RenameResult.BlankName -> message("Give the category a name")
             RenameResult.TooLong -> message("Keep the name under ${CreateCategoryUseCase.MAX_LENGTH} characters")
+            RenameResult.Unchangeable -> message(UNSORTED_LOCKED)
             RenameResult.NameTaken -> message("Another category already has that name")
         }
     }
 
     fun onDelete(id: Long) = launch {
+        if (id == Category.UNSORTED_ID) return@launch message(UNSORTED_LOCKED)
         val name = uiState.value.categories.find { it.category.id == id }?.category?.name
         deleteCategory(id)
         if (filterSelection.filter.value == LinkFilter.InCategory(id)) filterSelection.select(LinkFilter.All)
@@ -101,6 +104,10 @@ class CategoriesViewModel @Inject constructor(
     }
 
     fun onAutoSortChange(on: Boolean) = launch { settingsRepository.setToggle(Toggle.AutoSort, on) }
+
+    private companion object {
+        const val UNSORTED_LOCKED = "Unsorted can't be edited or deleted"
+    }
 
     private suspend fun message(text: String) = _effects.send(CategoriesEffect.Message(text))
 

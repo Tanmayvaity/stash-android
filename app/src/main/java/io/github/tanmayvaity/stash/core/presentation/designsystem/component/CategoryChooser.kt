@@ -55,7 +55,8 @@ fun collapsedCategories(categories: List<Category>, selectedId: Long?, count: In
 /**
  * Category chips for picking where a link goes: a "New category" chip first so it's easy to
  * find, the first few categories, and "Show all" to expand. Expanded, a search field filters by
- * name. Used by the Save screen and the share sheet.
+ * name. Used by the Save screen and the share sheet. [categories] includes Unsorted, which is
+ * selected when [selectedId] is null.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -68,11 +69,12 @@ fun CategoryChooser(
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
+    val selected = selectedId ?: Category.UNSORTED_ID
     val collapsible = categories.size > COLLAPSED_CATEGORY_COUNT
     val shown = when {
         !collapsible -> categories
         expanded -> filterCategories(categories, query)
-        else -> collapsedCategories(categories, selectedId)
+        else -> collapsedCategories(categories, selected)
     }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -90,7 +92,7 @@ fun CategoryChooser(
                 val palette = category.colors
                 StashFilterChip(
                     label = category.name,
-                    selected = category.id == selectedId,
+                    selected = category.id == selected,
                     onClick = { onPick(category.id) },
                     selectedContainer = palette.container,
                     selectedContent = palette.onContainer,

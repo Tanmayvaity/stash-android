@@ -20,6 +20,8 @@ class CategoryRepositoryImpl @Inject constructor(
     override fun observeCategoriesWithCounts(): Flow<List<CategoryWithCount>> =
         dao.observeWithCounts().map { rows -> rows.map { CategoryWithCount(it.category.toModel(), it.linkCount) } }
 
+    override fun observeUnsortedCount(): Flow<Int> = dao.observeUnsortedCount()
+
     override suspend fun renameCategory(id: Long, name: String) {
         val current = dao.getAll().find { it.id == id } ?: return
         dao.update(current.copy(name = name.trim()))

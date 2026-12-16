@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -182,5 +183,14 @@ class LinksScreenTest {
         compose.onNodeWithText("More apps").assertIsDisplayed()
         compose.onNodeWithText("Copy as Markdown").performClick()
         assertEquals(ShareTarget.CopyMarkdown, chosen)
+    }
+
+    @Test
+    fun unsortedChipSitsBesideAll() {
+        val unsorted = Category.unsorted(pinned = true)
+        val withUnsorted = state.copy(chips = state.chips + FilterChipUi(unsorted.id, unsorted.name, false, unsorted))
+        compose.setContent { StashTheme(darkTheme = false) { LinksScreen(withUnsorted, {}, {}, LinksActions()) } }
+        compose.onNodeWithText("All").assertIsDisplayed()
+        compose.onNodeWithText("Unsorted").assertIsDisplayed()
     }
 }

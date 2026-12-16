@@ -56,6 +56,10 @@ class FakeCategoryRepository(initial: List<Category> = listOf(TestData.dev, Test
     override fun observeCategoriesWithCounts(): Flow<List<CategoryWithCount>> =
         combine(categories, counts) { list, c -> list.map { CategoryWithCount(it, c[it.id] ?: 0) } }
 
+    val unsortedCount = MutableStateFlow(0)
+
+    override fun observeUnsortedCount(): Flow<Int> = unsortedCount
+
     override suspend fun renameCategory(id: Long, name: String) {
         categories.value = categories.value.map { if (it.id == id) it.copy(name = name) else it }
     }
@@ -109,6 +113,7 @@ class FakeSettingsRepository(initial: UserSettings = UserSettings()) : SettingsR
         state.value = when (toggle) {
             Toggle.AutoSort -> state.value.copy(autoSort = on)
             Toggle.SuggestCategory -> state.value.copy(suggestCategory = on)
+            Toggle.PinUnsorted -> state.value.copy(pinUnsorted = on)
             Toggle.UseOnDeviceAi -> state.value.copy(useOnDeviceAi = on)
             Toggle.OfferClipboardLinks -> state.value.copy(offerClipboardLinks = on)
             Toggle.FetchPreviews -> state.value.copy(fetchPreviews = on)

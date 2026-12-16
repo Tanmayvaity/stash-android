@@ -1,5 +1,7 @@
 package io.github.tanmayvaity.stash.feature.save.presentation
 
+import io.github.tanmayvaity.stash.core.domain.model.Category
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.ObserveCategoriesUseCase
 import app.cash.turbine.test
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.LinkClassifier
@@ -62,6 +64,7 @@ class SaveViewModelTest {
         saveLink = SaveLinkUseCase(repo),
         createCategory = CreateCategoryUseCase(categories),
         getSaveOptions = GetSaveOptionsUseCase(settings),
+        observeCategories = ObserveCategoriesUseCase(categories, settings),
     )
 
     @Test
@@ -77,7 +80,7 @@ class SaveViewModelTest {
         assertEquals("Save to Dev", state.saveLabel)
         assertEquals("Suggested · strong match", state.suggestion?.label)
         assertEquals(listOf("store", "rust"), state.tags)
-        assertEquals(listOf(ai), state.otherCategories)
+        assertEquals(listOf(ai, Category.unsorted()), state.otherCategories)
     }
 
     @Test
@@ -134,6 +137,21 @@ class SaveViewModelTest {
         vm.onCategorySelected(dev.id)
         assertNull(vm.uiState.value.selectedCategoryId)
         assertEquals("Save to Unsorted", vm.uiState.value.saveLabel)
+    }
+
+    @Test
+    fun `picking the Unsorted chip saves the link with no category`() = runTest {
+        val vm = viewModel("https://a.dev/x")
+        advanceUntilIdle()
+        vm.onCategorySelected(Category.UNSORTED_ID)
+        assertNull(vm.uiState.value.selectedCategoryId)
+        vm.effects.test {
+            vm.onSave()
+            advanceUntilIdle()
+            assertEquals(SaveEffect.Saved("Saved to Unsorted"), awaitItem())
+        }
+        assertNull(saved.captured.categoryId)
+        assertFalse(saved.captured.autoSorted)
     }
 
     @Test

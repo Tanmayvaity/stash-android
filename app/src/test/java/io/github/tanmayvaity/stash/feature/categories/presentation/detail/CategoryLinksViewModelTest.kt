@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.feature.categories.presentation.detail
 
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import kotlinx.coroutines.flow.first
 import io.github.tanmayvaity.stash.feature.settings.domain.OpenLinksIn
 import io.github.tanmayvaity.stash.testing.FakeInAppBrowserSupport
@@ -99,5 +100,13 @@ class CategoryLinksViewModelTest {
         assertEquals(listOf(2L), links.links.value.map { it.id })
         vm.onUndoDelete()
         assertEquals(setOf(1L, 2L, 3L), links.links.value.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `Unsorted's screen shows the links without a category`() = runTest {
+        links.links.value = links.links.value + link(4, title = "Recipe", category = null)
+        viewModel(Category.UNSORTED_ID).uiState.test {
+            assertEquals(listOf(4L), expectMostRecentItem().groups.flatMap { g -> g.links.map { it.id } })
+        }
     }
 }

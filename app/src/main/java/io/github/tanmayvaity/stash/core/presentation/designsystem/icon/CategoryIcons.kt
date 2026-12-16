@@ -8,6 +8,7 @@ object CategoryIcons {
 
     fun forKey(key: String): ImageVector = when (key) {
         "code" -> StashIcons.Code
+        "inbox" -> StashIcons.Inbox
         "bot" -> StashIcons.Bot
         "pen" -> StashIcons.Pen
         "play" -> StashIcons.Play

@@ -11,6 +11,9 @@ interface CategoryRepository {
     /** All categories in display order with how many links each holds. */
     fun observeCategoriesWithCounts(): Flow<List<CategoryWithCount>>
 
+    /** How many links are in Unsorted (stored with no category). */
+    fun observeUnsortedCount(): Flow<Int>
+
     suspend fun findByName(name: String): Category?
 
     /** Adds a category at the end of the list and returns it. */

@@ -224,7 +224,7 @@ fun CategoriesScreen(
                 }
                 Surface(
                     onClick = { addingRule = true },
-                    enabled = state.categories.isNotEmpty(),
+                    enabled = state.ruleCategories.isNotEmpty(),
                     shape = groupedShape(count - 1, count),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     modifier = Modifier.fillMaxWidth(),
@@ -259,12 +259,12 @@ fun CategoriesScreen(
         CategoryEditorSheet(
             title = "New category",
             confirmLabel = "Create",
-            initialColorIndex = state.categories.size,
+            initialColorIndex = state.ownCategoryCount,
             onConfirm = { name, color, argb -> creating = false; actions.onCreate(name, color, argb) },
             onDismiss = { creating = false },
         )
     }
-    state.categories.find { it.category.id == renaming }?.let { item ->
+    state.categories.find { it.category.id == renaming && !it.category.isUnsorted }?.let { item ->
         CategoryEditorSheet(
             title = "Edit category",
             confirmLabel = "Save",
@@ -276,7 +276,7 @@ fun CategoriesScreen(
             onDismiss = { renaming = null },
         )
     }
-    state.categories.find { it.category.id == deleting }?.let { item ->
+    state.categories.find { it.category.id == deleting && !it.category.isUnsorted }?.let { item ->
         DeleteCategorySheet(
             name = item.category.name,
             linkCount = item.linkCount,
@@ -286,7 +286,7 @@ fun CategoriesScreen(
     }
     if (addingRule) {
         AddSiteRuleSheet(
-            categories = state.plainCategories,
+            categories = state.ruleCategories,
             initialCategoryId = ruleCategory,
             onAdd = { site, id -> addingRule = false; ruleCategory = null; actions.onAddRule(site, id) },
             onDismiss = { addingRule = false; ruleCategory = null },

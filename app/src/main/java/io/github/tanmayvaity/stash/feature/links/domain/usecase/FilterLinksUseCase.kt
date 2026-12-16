@@ -1,5 +1,7 @@
 package io.github.tanmayvaity.stash.feature.links.domain.usecase
 
+import io.github.tanmayvaity.stash.core.domain.model.orUnsortedId
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.core.domain.model.Link
 import io.github.tanmayvaity.stash.feature.links.domain.model.LinkFilter
 import javax.inject.Inject
@@ -14,12 +16,12 @@ class FilterLinksUseCase @Inject constructor() {
         return links.filter { link ->
             val inFilter = when (filter) {
                 LinkFilter.All -> true
-                is LinkFilter.InCategory -> link.category?.id == filter.categoryId
+                is LinkFilter.InCategory -> link.category?.id.orUnsortedId() == filter.categoryId
             }
             inFilter && (words.isEmpty() || link.searchText().let { text -> words.all { it in text } })
         }
     }
 
     private fun Link.searchText(): String =
-        listOfNotNull(title, domain, url, category?.name, tags.joinToString(" ")).joinToString(" ").lowercase()
+        listOfNotNull(title, domain, url, category?.name ?: Category.UNSORTED_NAME, tags.joinToString(" ")).joinToString(" ").lowercase()
 }

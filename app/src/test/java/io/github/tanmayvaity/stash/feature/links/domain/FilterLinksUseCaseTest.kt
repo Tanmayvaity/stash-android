@@ -1,5 +1,7 @@
 package io.github.tanmayvaity.stash.feature.links.domain
 
+import io.github.tanmayvaity.stash.testing.TestData
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.links.domain.model.LinkFilter
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.FilterLinksUseCase
 import io.github.tanmayvaity.stash.testing.TestData.ai
@@ -42,4 +44,13 @@ class FilterLinksUseCaseTest {
     @Test
     fun `query and category filter combine`() =
         assertEquals(emptyList<Long>(), ids(LinkFilter.InCategory(dev.id), "decoding"))
+
+    @Test
+    fun `Unsorted filters and searches links without a category`() {
+        val sorted = TestData.link(1, title = "Kotlin", category = TestData.dev)
+        val loose = TestData.link(2, title = "Recipe", category = null)
+        val filter = FilterLinksUseCase()
+        assertEquals(listOf(loose), filter(listOf(sorted, loose), LinkFilter.InCategory(Category.UNSORTED_ID), ""))
+        assertEquals(listOf(loose), filter(listOf(sorted, loose), LinkFilter.All, "unsorted"))
+    }
 }

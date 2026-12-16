@@ -11,7 +11,7 @@ val Category?.colors: CategoryColors
     @Composable @ReadOnlyComposable
     get() {
         val set = LocalCategoryColors.current
-        return this?.let { set.resolve(it.colorIndex, it.colorArgb) } ?: set.neutral
+        return this?.takeUnless { it.isUnsorted }?.let { set.resolve(it.colorIndex, it.colorArgb) } ?: set.neutral
     }
 
 const val UNSORTED_LABEL = "Unsorted"

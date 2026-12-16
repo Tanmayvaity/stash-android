@@ -8,7 +8,7 @@ import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.core.domain.model.Link
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.DeleteLinksUseCase
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.RestoreLinksUseCase
-import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.ObserveCategoriesUseCase
 import io.github.tanmayvaity.stash.feature.links.domain.LinkFilterSelection
 import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
 import io.github.tanmayvaity.stash.feature.links.domain.model.LinkFilter
@@ -39,7 +39,7 @@ import javax.inject.Inject
 class LinksViewModel @Inject constructor(
     observeLinkGroups: ObserveLinkGroupsUseCase,
     linkRepository: LinkRepository,
-    categoryRepository: CategoryRepository,
+    observeCategories: ObserveCategoriesUseCase,
     private val filterSelection: LinkFilterSelection,
     private val settingsRepository: SettingsRepository,
     private val findNewClipboardLink: FindNewClipboardLinkUseCase,
@@ -67,7 +67,7 @@ class LinksViewModel @Inject constructor(
 
     private val content = combine(
         observeLinkGroups(filter, query),
-        categoryRepository.observeCategories(),
+        observeCategories(),
         linkRepository.observeLinkCount(),
         filter,
         query,
@@ -94,7 +94,7 @@ class LinksViewModel @Inject constructor(
                 )
             },
             totalLinks = count,
-            categoryCount = categories.size,
+            categoryCount = categories.count { !it.isUnsorted },
             isLoading = false,
         )
     }
