@@ -17,8 +17,8 @@ Everything stays on your phone. There is no account and no server.
 - **Browse** links grouped by Today, Yesterday, This week and Earlier, filter by category and search.
 - **Copy and share** as a plain URL, Markdown, or title and URL, optionally with the category.
 - **Categories** with pastel colours and icons, plus editable site rules.
-- **Export and import** as JSON (full backup), CSV, or browser bookmarks HTML. Imports also accept
-  bookmarks exported from Chrome, Firefox or Safari.
+- **Export and import** as JSON (full backup), CSV, browser bookmarks HTML or Markdown. Imports
+  also accept bookmarks exported from Chrome, Firefox or Safari, and plain-text lists of links.
 
 ## On-device AI
 
