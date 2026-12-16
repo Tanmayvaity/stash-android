@@ -196,7 +196,7 @@ fun SaveScreen(
         CategoryEditorSheet(
             title = "New category",
             confirmLabel = "Create",
-            initialColorIndex = state.categories.size,
+            initialColorIndex = state.categories.count { !it.isUnsorted },
             onConfirm = { name, color, argb ->
                 creatingCategory = false
                 onCreateCategory(name, color, argb)
