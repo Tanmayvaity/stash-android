@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -26,12 +24,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
 
-/** Pill search field with the settings avatar on the right. */
+/** Pill search field, with a clear button once something is typed. */
 @Composable
 fun LinksSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
-    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -61,17 +58,9 @@ fun LinksSearchBar(
                     .semantics { contentDescription = "Search your links" },
             )
         }
-        IconButton(onClick = onOpenSettings) {
-            Box(
-                Modifier.size(32.dp).background(colors.primary, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    StashIcons.User,
-                    contentDescription = "Settings",
-                    tint = colors.onPrimary,
-                    modifier = Modifier.size(18.dp),
-                )
+        if (query.isNotEmpty()) {
+            IconButton(onClick = { onQueryChange("") }) {
+                Icon(StashIcons.Close, contentDescription = "Clear search", tint = colors.onSurfaceVariant)
             }
         }
     }

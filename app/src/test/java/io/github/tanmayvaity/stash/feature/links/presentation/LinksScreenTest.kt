@@ -15,6 +15,9 @@ import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareLin
 import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareTarget
 import io.github.tanmayvaity.stash.testing.TestData.dev
 import org.junit.Assert.assertEquals
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -100,6 +103,22 @@ class LinksScreenTest {
         assertEquals(item, copied)
         assertEquals(dev.id, filter)
         assertEquals(true, saved)
+    }
+
+    @Test
+    fun clearButtonShowsOnlyWhileSearching() {
+        var query by mutableStateOf("")
+        compose.setContent {
+            StashTheme(darkTheme = false) {
+                LinksScreen(state.copy(query = query), onQueryChange = { query = it }, onFilterSelected = {}, actions = LinksActions())
+            }
+        }
+        compose.onNodeWithContentDescription("Clear search").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Settings").assertDoesNotExist()
+        query = "malloc"
+        compose.onNodeWithContentDescription("Clear search").performClick()
+        assertEquals("", query)
+        compose.onNodeWithContentDescription("Clear search").assertDoesNotExist()
     }
 
     @Test

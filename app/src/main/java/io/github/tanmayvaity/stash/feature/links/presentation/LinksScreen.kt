@@ -61,7 +61,6 @@ import io.github.tanmayvaity.stash.feature.links.presentation.component.LinksSea
 /** Callbacks from the links screen: navigation plus per-link actions. */
 data class LinksActions(
     val onSaveLink: () -> Unit = {},
-    val onOpenSettings: () -> Unit = {},
     val onOpenLink: (LinkItemUi) -> Unit = {},
     val onCopyLink: (LinkItemUi) -> Unit = {},
     val onShareLink: (LinkItemUi) -> Unit = {},
@@ -80,7 +79,6 @@ data class LinksActions(
 data class LinksNavigation(
     val onSaveLink: () -> Unit = {},
     val onSaveUrl: (String) -> Unit = {},
-    val onOpenSettings: () -> Unit = {},
 )
 
 @Composable
@@ -142,7 +140,6 @@ fun LinksRoute(
         onFilterSelected = viewModel::onFilterSelected,
         actions = LinksActions(
             onSaveLink = navigation.onSaveLink,
-            onOpenSettings = navigation.onOpenSettings,
             onOpenLink = viewModel::onOpen,
             onCopyLink = viewModel::onCopy,
             onShareLink = viewModel::onShare,
@@ -193,7 +190,6 @@ fun LinksScreen(
                     LinksSearchBar(
                         query = state.query,
                         onQueryChange = onQueryChange,
-                        onOpenSettings = actions.onOpenSettings,
                         modifier = Modifier.alpha(if (state.selecting) 0f else 1f),
                     )
                     Row(
