@@ -65,8 +65,8 @@ fun CategoriesRoute(
         actions = CategoriesActions(
             onBack = onBack,
             onShowLinks = viewModel::onShowLinks,
-            onCreate = { name, color -> viewModel.onCreate(name, color) },
-            onRename = { id, name, color -> viewModel.onRename(id, name, color) },
+            onCreate = { name, color, argb -> viewModel.onCreate(name, color, argb) },
+            onRename = { id, name, color, argb -> viewModel.onRename(id, name, color, argb) },
             onDelete = viewModel::onDelete,
             onAddRule = viewModel::onAddRule,
             onDeleteRule = viewModel::onDeleteRule,
@@ -80,8 +80,8 @@ fun CategoriesRoute(
 data class CategoriesActions(
     val onBack: () -> Unit = {},
     val onShowLinks: (Long) -> Unit = {},
-    val onCreate: (name: String, colorIndex: Int) -> Unit = { _, _ -> },
-    val onRename: (id: Long, name: String, colorIndex: Int) -> Unit = { _, _, _ -> },
+    val onCreate: (name: String, colorIndex: Int, colorArgb: Int?) -> Unit = { _, _, _ -> },
+    val onRename: (id: Long, name: String, colorIndex: Int, colorArgb: Int?) -> Unit = { _, _, _, _ -> },
     val onDelete: (Long) -> Unit = {},
     val onAddRule: (String, Long) -> Unit = { _, _ -> },
     val onDeleteRule: (Long) -> Unit = {},
@@ -195,7 +195,7 @@ fun CategoriesScreen(
             title = "New category",
             confirmLabel = "Create",
             initialColorIndex = state.categories.size,
-            onConfirm = { name, color -> creating = false; actions.onCreate(name, color) },
+            onConfirm = { name, color, argb -> creating = false; actions.onCreate(name, color, argb) },
             onDismiss = { creating = false },
         )
     }
@@ -205,8 +205,9 @@ fun CategoriesScreen(
             confirmLabel = "Save",
             initialName = item.category.name,
             initialColorIndex = item.category.colorIndex,
+            initialColorArgb = item.category.colorArgb,
             iconKey = item.category.iconKey,
-            onConfirm = { name, color -> renaming = null; actions.onRename(item.category.id, name, color) },
+            onConfirm = { name, color, argb -> renaming = null; actions.onRename(item.category.id, name, color, argb) },
             onDismiss = { renaming = null },
         )
     }

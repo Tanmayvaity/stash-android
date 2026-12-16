@@ -58,8 +58,8 @@ class CategoriesViewModel @Inject constructor(
         _effects.trySend(CategoriesEffect.ShowLinks)
     }
 
-    fun onCreate(name: String, colorIndex: Int? = null) = launch {
-        when (val result = createCategory(name, colorIndex = colorIndex)) {
+    fun onCreate(name: String, colorIndex: Int? = null, colorArgb: Int? = null) = launch {
+        when (val result = createCategory(name, colorIndex = colorIndex, colorArgb = colorArgb)) {
             is CreateCategoryResult.Created -> Unit
             is CreateCategoryResult.AlreadyExists -> message("${result.category.name} already exists")
             CreateCategoryResult.BlankName -> message("Give the category a name")
@@ -67,8 +67,8 @@ class CategoriesViewModel @Inject constructor(
         }
     }
 
-    fun onRename(id: Long, name: String, colorIndex: Int? = null) = launch {
-        when (renameCategory(id, name, colorIndex)) {
+    fun onRename(id: Long, name: String, colorIndex: Int? = null, colorArgb: Int? = null) = launch {
+        when (renameCategory(id, name, colorIndex, colorArgb)) {
             RenameResult.Renamed -> Unit
             RenameResult.BlankName -> message("Give the category a name")
             RenameResult.TooLong -> message("Keep the name under ${CreateCategoryUseCase.MAX_LENGTH} characters")

@@ -25,19 +25,20 @@ class CategoryRepositoryImpl @Inject constructor(
         dao.update(current.copy(name = name.trim()))
     }
 
-    override suspend fun setCategoryColor(id: Long, colorIndex: Int) {
+    override suspend fun setCategoryColor(id: Long, colorIndex: Int, colorArgb: Int?) {
         val current = dao.getAll().find { it.id == id } ?: return
-        dao.update(current.copy(colorIndex = colorIndex))
+        dao.update(current.copy(colorIndex = colorIndex, colorArgb = colorArgb))
     }
 
     override suspend fun deleteCategory(id: Long) = dao.deleteById(id)
 
     override suspend fun findByName(name: String): Category? = dao.getByName(name.trim())?.toModel()
 
-    override suspend fun createCategory(name: String, colorIndex: Int, iconKey: String): Category {
+    override suspend fun createCategory(name: String, colorIndex: Int, iconKey: String, colorArgb: Int?): Category {
         val entity = CategoryEntity(
             name = name.trim(),
             colorIndex = colorIndex,
+            colorArgb = colorArgb,
             iconKey = iconKey,
             position = dao.nextPosition(),
             createdAt = clock.millis(),

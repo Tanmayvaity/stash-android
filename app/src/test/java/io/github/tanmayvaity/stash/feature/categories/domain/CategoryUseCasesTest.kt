@@ -45,6 +45,19 @@ class CategoryUseCasesTest {
         val create = CreateCategoryUseCase(categories)
         val result = create("Recipes", colorIndex = 3) as CreateCategoryResult.Created
         assertEquals(3, result.category.colorIndex)
+        val custom = create("Music", colorIndex = 1, colorArgb = 0xFFFF6600.toInt()) as CreateCategoryResult.Created
+        assertEquals(0xFFFF6600.toInt(), custom.category.colorArgb)
+    }
+
+    @Test
+    fun `edit sets or clears a picked colour`() = runTest {
+        val rename = RenameCategoryUseCase(categories)
+        rename(dev.id, "Dev", colorIndex = 0, colorArgb = 0xFF00AA88.toInt())
+        assertEquals(0xFF00AA88.toInt(), categories.categories.value.first { it.id == dev.id }.colorArgb)
+        rename(dev.id, "Dev", colorIndex = 2)
+        val updated = categories.categories.value.first { it.id == dev.id }
+        assertEquals(2, updated.colorIndex)
+        assertEquals(null, updated.colorArgb)
     }
 
     @Test

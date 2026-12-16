@@ -36,7 +36,7 @@ class SaveScreenTest {
     private fun show(state: SaveUiState, onCategory: (Long) -> Unit = {}, onRemoveTag: (String) -> Unit = {}) {
         compose.setContent {
             StashTheme(darkTheme = false) {
-                SaveScreen(state, {}, {}, {}, onCategory, { _, _ -> }, onRemoveTag, {})
+                SaveScreen(state, {}, {}, {}, onCategory, { _, _, _ -> }, onRemoveTag, {})
             }
         }
     }

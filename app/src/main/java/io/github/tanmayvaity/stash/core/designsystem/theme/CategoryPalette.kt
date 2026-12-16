@@ -2,6 +2,8 @@ package io.github.tanmayvaity.stash.core.designsystem.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.core.graphics.ColorUtils
 
 /**
  * A pastel colour set for one category, with the scalloped badge shape that goes with it.
@@ -37,4 +39,32 @@ object CategoryPalette {
 
     /** Returns the colours for [index], wrapping around so any stored index is valid. */
     fun forIndex(index: Int): CategoryColors = all[Math.floorMod(index, all.size)]
+
+    /** The colours for a category: its picked colour when there is one, else its palette colour. */
+    fun resolve(index: Int, argb: Int?): CategoryColors =
+        if (argb == null) forIndex(index) else fromSeed(Color(argb), forIndex(index).shape)
+
+    /**
+     * Builds a readable set from any colour, in the same style as the palette: a pale container,
+     * dark text on it, and an accent dark enough for white icons.
+     */
+    fun fromSeed(seed: Color, shape: ScallopSpec = ScallopSpec.Cookie): CategoryColors {
+        val hsl = FloatArray(3)
+        ColorUtils.colorToHSL(seed.toArgb(), hsl)
+        val (h, s, l) = hsl
+        fun tone(sat: Float, light: Float) = Color(ColorUtils.HSLToColor(floatArrayOf(h, sat.coerceIn(0f, 1f), light)))
+        // The accent follows the picked brightness, then darkens until white icons on it pass 3:1.
+        var light = l.coerceIn(0.2f, 0.45f)
+        var accent = tone(s.coerceAtMost(0.85f), light)
+        while (ColorUtils.calculateContrast(android.graphics.Color.WHITE, accent.toArgb()) < 3.0 && light > 0.2f) {
+            light -= 0.02f
+            accent = tone(s.coerceAtMost(0.85f), light)
+        }
+        return CategoryColors(
+            container = tone(s.coerceAtMost(0.75f), 0.89f),
+            onContainer = tone(s.coerceAtMost(0.8f), 0.22f),
+            accent = accent,
+            shape = shape,
+        )
+    }
 }

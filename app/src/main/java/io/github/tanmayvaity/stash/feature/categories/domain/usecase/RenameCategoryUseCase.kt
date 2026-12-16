@@ -10,16 +10,19 @@ sealed interface RenameResult {
     data object NameTaken : RenameResult
 }
 
-/** Renames a category and, when [colorIndex] is given, changes its palette colour too. */
+/**
+ * Renames a category and, when [colorIndex] is given, changes its colour too: the palette colour,
+ * or the colour-wheel colour [colorArgb] when set (null goes back to the palette colour).
+ */
 class RenameCategoryUseCase @Inject constructor(private val repository: CategoryRepository) {
-    suspend operator fun invoke(id: Long, name: String, colorIndex: Int? = null): RenameResult {
+    suspend operator fun invoke(id: Long, name: String, colorIndex: Int? = null, colorArgb: Int? = null): RenameResult {
         val clean = name.trim().replace(Regex("\\s+"), " ")
         if (clean.isEmpty()) return RenameResult.BlankName
         if (clean.length > CreateCategoryUseCase.MAX_LENGTH) return RenameResult.TooLong
         val existing = repository.findByName(clean)
         if (existing != null && existing.id != id) return RenameResult.NameTaken
         repository.renameCategory(id, clean)
-        if (colorIndex != null) repository.setCategoryColor(id, colorIndex)
+        if (colorIndex != null) repository.setCategoryColor(id, colorIndex, colorArgb)
         return RenameResult.Renamed
     }
 }

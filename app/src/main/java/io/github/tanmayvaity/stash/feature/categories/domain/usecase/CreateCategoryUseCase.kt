@@ -13,17 +13,18 @@ sealed interface CreateCategoryResult {
 }
 
 /**
- * Creates a category with the next palette colour. Names are trimmed and compared without
+ * Creates a category with the next palette colour, or the picked one ([colorIndex], and
+ * [colorArgb] for a colour from the colour wheel). Names are trimmed and compared without
  * case, so "dev" finds the existing "Dev".
  */
 class CreateCategoryUseCase @Inject constructor(private val repository: CategoryRepository) {
-    suspend operator fun invoke(name: String, iconKey: String = DEFAULT_ICON, colorIndex: Int? = null): CreateCategoryResult {
+    suspend operator fun invoke(name: String, iconKey: String = DEFAULT_ICON, colorIndex: Int? = null, colorArgb: Int? = null): CreateCategoryResult {
         val clean = name.trim().replace(Regex("\\s+"), " ")
         if (clean.isEmpty()) return CreateCategoryResult.BlankName
         if (clean.length > MAX_LENGTH) return CreateCategoryResult.TooLong
         repository.findByName(clean)?.let { return CreateCategoryResult.AlreadyExists(it) }
         val color = colorIndex ?: repository.observeCategories().first().size
-        return CreateCategoryResult.Created(repository.createCategory(clean, color, iconKey))
+        return CreateCategoryResult.Created(repository.createCategory(clean, color, iconKey, colorArgb))
     }
 
     companion object {

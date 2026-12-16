@@ -44,16 +44,16 @@ class FakeCategoryRepository(initial: List<Category> = listOf(TestData.dev, Test
         categories.value = categories.value.map { if (it.id == id) it.copy(name = name) else it }
     }
 
-    override suspend fun setCategoryColor(id: Long, colorIndex: Int) {
-        categories.value = categories.value.map { if (it.id == id) it.copy(colorIndex = colorIndex) else it }
+    override suspend fun setCategoryColor(id: Long, colorIndex: Int, colorArgb: Int?) {
+        categories.value = categories.value.map { if (it.id == id) it.copy(colorIndex = colorIndex, colorArgb = colorArgb) else it }
     }
 
     override suspend fun deleteCategory(id: Long) {
         categories.value = categories.value.filterNot { it.id == id }
     }
 
-    override suspend fun createCategory(name: String, colorIndex: Int, iconKey: String): Category {
-        val created = Category((categories.value.maxOfOrNull { it.id } ?: 0) + 1, name, colorIndex, iconKey)
+    override suspend fun createCategory(name: String, colorIndex: Int, iconKey: String, colorArgb: Int?): Category {
+        val created = Category((categories.value.maxOfOrNull { it.id } ?: 0) + 1, name, colorIndex, iconKey, colorArgb)
         categories.value = categories.value + created
         return created
     }

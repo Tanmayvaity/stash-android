@@ -87,7 +87,7 @@ fun SaveRoute(
             }
         },
         onCategorySelected = viewModel::onCategorySelected,
-        onCreateCategory = { name, color -> viewModel.onCreateCategory(name, color) },
+        onCreateCategory = { name, color, argb -> viewModel.onCreateCategory(name, color, argb) },
         onRemoveTag = viewModel::onRemoveTag,
         onSave = viewModel::onSave,
         modifier = modifier,
@@ -103,7 +103,7 @@ fun SaveScreen(
     onInputChange: (String) -> Unit,
     onPaste: () -> Unit,
     onCategorySelected: (Long) -> Unit,
-    onCreateCategory: (name: String, colorIndex: Int) -> Unit,
+    onCreateCategory: (name: String, colorIndex: Int, colorArgb: Int?) -> Unit,
     onRemoveTag: (String) -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
@@ -209,9 +209,9 @@ fun SaveScreen(
             title = "New category",
             confirmLabel = "Create",
             initialColorIndex = state.categories.size,
-            onConfirm = { name, color ->
+            onConfirm = { name, color, argb ->
                 creatingCategory = false
-                onCreateCategory(name, color)
+                onCreateCategory(name, color, argb)
             },
             onDismiss = { creatingCategory = false },
         )
