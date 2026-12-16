@@ -4,7 +4,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,7 +18,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.withCreationCallback
 import io.github.tanmayvaity.stash.MainActivity
-import io.github.tanmayvaity.stash.core.designsystem.theme.StashTheme
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.ObserveThemeModeUseCase
+import io.github.tanmayvaity.stash.feature.settings.presentation.setThemedContent
+import javax.inject.Inject
 import io.github.tanmayvaity.stash.core.designsystem.component.SheetHandle
 import kotlinx.coroutines.launch
 
@@ -29,6 +30,7 @@ import kotlinx.coroutines.launch
  */
 @AndroidEntryPoint
 class QuickSaveActivity : ComponentActivity() {
+    @Inject lateinit var observeThemeMode: ObserveThemeModeUseCase
 
     private val viewModel: QuickSaveViewModel by viewModels(
         extrasProducer = {
@@ -46,8 +48,8 @@ class QuickSaveActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val source = sourceLabel()
-        setContent {
-            StashTheme {
+        setThemedContent(observeThemeMode()) {
+            run {
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
                 val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
                 val scope = rememberCoroutineScope()

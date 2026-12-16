@@ -2,6 +2,7 @@ package io.github.tanmayvaity.stash.feature.settings.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.settings.domain.UserSettings
 import kotlinx.coroutines.flow.first
@@ -29,11 +30,13 @@ class DataStoreSettingsRepositoryTest {
         repo.setToggle(Toggle.AutoSort, false)
         repo.setToggle(Toggle.IncludeCategory, true)
         repo.setCopyFormat(CopyFormat.Markdown)
+        repo.setThemeMode(ThemeMode.Dark)
 
         val saved = repo.settings.first()
         assertEquals(false, saved.autoSort)
         assertEquals(true, saved.includeCategory)
         assertEquals(CopyFormat.Markdown, saved.copyFormat)
         assertEquals(true, saved.fetchPreviews)
+        assertEquals(ThemeMode.Dark, saved.themeMode)
     }
 }

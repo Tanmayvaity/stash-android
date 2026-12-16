@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.tanmayvaity.stash.core.model.CopyFormat
 import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
+import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.settings.domain.UserSettings
 import kotlinx.coroutines.flow.Flow
@@ -36,6 +37,7 @@ class DataStoreSettingsRepository @Inject constructor(
                 warnDuplicates = Toggle.WarnDuplicates.read(defaults.warnDuplicates),
                 copyFormat = prefs[COPY_FORMAT]?.let { name -> CopyFormat.entries.find { it.name == name } } ?: defaults.copyFormat,
                 includeCategory = Toggle.IncludeCategory.read(defaults.includeCategory),
+                themeMode = prefs[THEME_MODE]?.let { name -> ThemeMode.entries.find { it.name == name } } ?: defaults.themeMode,
             )
         }
         .distinctUntilChanged()
@@ -46,6 +48,10 @@ class DataStoreSettingsRepository @Inject constructor(
 
     override suspend fun setCopyFormat(format: CopyFormat) {
         dataStore.edit { it[COPY_FORMAT] = format.name }
+    }
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        dataStore.edit { it[THEME_MODE] = mode.name }
     }
 
     private val Toggle.key: Preferences.Key<Boolean>
@@ -64,5 +70,6 @@ class DataStoreSettingsRepository @Inject constructor(
 
     private companion object {
         val COPY_FORMAT = stringPreferencesKey("copy_format")
+        val THEME_MODE = stringPreferencesKey("theme_mode")
     }
 }

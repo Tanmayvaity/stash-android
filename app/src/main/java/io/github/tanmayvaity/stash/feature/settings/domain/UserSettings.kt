@@ -13,7 +13,11 @@ data class UserSettings(
     val warnDuplicates: Boolean = true,
     val copyFormat: CopyFormat = CopyFormat.Url,
     val includeCategory: Boolean = false,
+    val themeMode: ThemeMode = ThemeMode.System,
 )
+
+/** Whether the app follows the phone's dark theme setting or always uses light or dark. */
+enum class ThemeMode { System, Light, Dark }
 
 /** The on/off settings, so screens and storage can treat them uniformly. */
 enum class Toggle {

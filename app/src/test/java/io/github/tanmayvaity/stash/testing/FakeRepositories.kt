@@ -8,6 +8,7 @@ import io.github.tanmayvaity.stash.feature.categories.domain.model.CategoryWithC
 import io.github.tanmayvaity.stash.core.model.SiteRule
 import io.github.tanmayvaity.stash.core.model.CopyFormat
 import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
+import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.settings.domain.UserSettings
 import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
@@ -95,5 +96,9 @@ class FakeSettingsRepository(initial: UserSettings = UserSettings()) : SettingsR
 
     override suspend fun setCopyFormat(format: CopyFormat) {
         state.value = state.value.copy(copyFormat = format)
+    }
+
+    override suspend fun setThemeMode(mode: ThemeMode) {
+        state.value = state.value.copy(themeMode = mode)
     }
 }

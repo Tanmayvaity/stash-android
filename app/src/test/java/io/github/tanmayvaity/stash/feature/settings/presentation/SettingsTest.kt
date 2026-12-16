@@ -9,9 +9,11 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
 import io.github.tanmayvaity.stash.core.designsystem.theme.StashTheme
 import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.settings.domain.UserSettings
 import io.github.tanmayvaity.stash.feature.settings.domain.usecase.DeleteAllLinksUseCase
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.ObserveThemeModeUseCase
 import io.github.tanmayvaity.stash.testing.FakeCategoryRepository
 import io.github.tanmayvaity.stash.testing.FakeLinkRepository
 import io.github.tanmayvaity.stash.testing.FakeSettingsRepository
@@ -48,6 +50,8 @@ class SettingsTest {
 
         vm.onToggle(Toggle.RemoveTracking, false)
         vm.onCopyFormat(CopyFormat.TitleAndUrl)
+        vm.onThemeMode(ThemeMode.Dark)
+        assertEquals(ThemeMode.Dark, settings.state.value.themeMode)
         assertEquals(false, settings.state.value.removeTracking)
         assertEquals(CopyFormat.TitleAndUrl, settings.state.value.copyFormat)
 
@@ -62,9 +66,22 @@ class SettingsTest {
     }
 
     @Test
+    fun themeModeUseCaseEmitsOnlyChanges() = runTest {
+        val settings = FakeSettingsRepository()
+        ObserveThemeModeUseCase(settings)().test {
+            assertEquals(ThemeMode.System, awaitItem())
+            settings.setToggle(Toggle.AutoSort, false)
+            settings.setThemeMode(ThemeMode.Light)
+            assertEquals(ThemeMode.Light, awaitItem())
+            expectNoEvents()
+        }
+    }
+
+    @Test
     fun screenShowsSectionsAndForwardsActions() {
         var toggled: Pair<Toggle, Boolean>? = null
         var format: CopyFormat? = null
+        var theme: ThemeMode? = null
         var exported = false
         var imported = false
         compose.setContent {
@@ -74,6 +91,7 @@ class SettingsTest {
                     actions = SettingsActions(
                         onToggle = { t, on -> toggled = t to on },
                         onCopyFormat = { format = it },
+                        onThemeMode = { theme = it },
                         onExport = { exported = true },
                         onImport = { imported = true },
                     ),
@@ -81,6 +99,9 @@ class SettingsTest {
                 )
             }
         }
+        compose.onNodeWithText("Appearance").assertIsDisplayed()
+        compose.onNodeWithText("Follows your phone's dark theme setting").assertIsDisplayed()
+        compose.onNodeWithText("Dark").performClick()
         compose.onNodeWithText("Categories and site rules").assertIsDisplayed()
         compose.onNodeWithText("6 · 3 rules").assertIsDisplayed()
         compose.onNodeWithText("Use on-device AI").assertIsDisplayed()
@@ -91,6 +112,7 @@ class SettingsTest {
         compose.onNodeWithText("Stash 1.0").performScrollTo().assertIsDisplayed()
         assertEquals(Toggle.AskBeforeSorting to true, toggled)
         assertEquals(CopyFormat.Markdown, format)
+        assertEquals(ThemeMode.Dark, theme)
         assertEquals(true, exported)
         assertEquals(true, imported)
     }

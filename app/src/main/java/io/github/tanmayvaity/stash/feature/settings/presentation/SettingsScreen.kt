@@ -43,7 +43,9 @@ import io.github.tanmayvaity.stash.core.designsystem.component.StashActionSheet
 import io.github.tanmayvaity.stash.feature.backup.presentation.component.ExportFormatSheet
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.settings.domain.isOn
+import io.github.tanmayvaity.stash.feature.settings.presentation.component.AppearancePicker
 import io.github.tanmayvaity.stash.feature.settings.presentation.component.CopyFormatPicker
+import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 
 @Composable
 fun SettingsRoute(
@@ -101,6 +103,7 @@ fun SettingsRoute(
             onOpenCategories = onOpenCategories,
             onToggle = viewModel::onToggle,
             onCopyFormat = viewModel::onCopyFormat,
+            onThemeMode = viewModel::onThemeMode,
             onDeleteAllLinks = viewModel::onDeleteAllLinks,
             onUseOnDeviceAi = { on ->
                 viewModel.onToggle(Toggle.UseOnDeviceAi, on)
@@ -122,6 +125,7 @@ data class SettingsActions(
     val onOpenCategories: () -> Unit = {},
     val onToggle: (Toggle, Boolean) -> Unit = { _, _ -> },
     val onCopyFormat: (CopyFormat) -> Unit = {},
+    val onThemeMode: (ThemeMode) -> Unit = {},
     val onDeleteAllLinks: () -> Unit = {},
     val onUseOnDeviceAi: (Boolean) -> Unit = {},
     val onExport: () -> Unit = {},
@@ -165,7 +169,14 @@ fun SettingsScreen(
     ) {
         LargeScreenHeader(title = "Settings", onBack = actions.onBack)
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 32.dp)) {
-            SectionHeader("Auto-sort", Modifier.padding(top = 0.dp))
+            SectionHeader("Appearance", Modifier.padding(top = 0.dp))
+            AppearancePicker(
+                selected = settings.themeMode,
+                onSelect = actions.onThemeMode,
+                shape = groupedShape(0, 1),
+            )
+
+            SectionHeader("Auto-sort")
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 val count = autoSortRows.size + 2
                 autoSortRows.forEachIndexed { i, row ->

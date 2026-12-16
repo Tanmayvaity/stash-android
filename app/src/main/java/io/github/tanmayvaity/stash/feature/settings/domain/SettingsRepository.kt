@@ -9,4 +9,6 @@ interface SettingsRepository {
     suspend fun setToggle(toggle: Toggle, on: Boolean)
 
     suspend fun setCopyFormat(format: CopyFormat)
+
+    suspend fun setThemeMode(mode: ThemeMode)
 }

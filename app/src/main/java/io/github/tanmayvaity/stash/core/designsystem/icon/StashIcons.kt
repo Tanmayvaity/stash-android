@@ -45,6 +45,16 @@ object StashIcons {
         icon("Settings", "M20 7h-9", "M14 17H5", circle(17f, 17f, 3f), circle(7f, 7f, 3f))
     }
     val Check by lazy { icon("Check", "M20 6 9 17l-5-5") }
+    val Sun by lazy {
+        icon(
+            "Sun",
+            circle(12f, 12f, 4f),
+            "M12 2v2", "M12 20v2", "m4.93 4.93 1.41 1.41", "m17.66 17.66 1.41 1.41",
+            "M2 12h2", "M20 12h2", "m6.34 17.66-1.41 1.41", "m19.07 4.93-1.41 1.41",
+        )
+    }
+    val Moon by lazy { icon("Moon", "M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z") }
+    val Smartphone by lazy { icon("Smartphone", rect(5f, 2f, 14f, 20f, 2f), "M12 18h.01") }
     val ArrowBack by lazy { icon("ArrowBack", "M19 12H5", "m12 19-7-7 7-7") }
     val ArrowForward by lazy { icon("ArrowForward", "M5 12h14", "m12 5 7 7-7 7") }
     val ChevronRight by lazy { icon("ChevronRight", "m9 18 6-6-6-6") }
