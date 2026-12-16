@@ -3,6 +3,13 @@
 A link saver: save links from anywhere, keep them sorted into categories, and copy or share them fast.
 Everything stays on your phone. There is no account and no server.
 
+<p align="center">
+  <img src="docs/screenshots/home-light.png" alt="Stash home screen: saved links sorted into categories" width="300" />
+</p>
+
+More screens (dark theme, saving a link, categories, moving links, settings) are in
+[docs/screenshots](docs/screenshots).
+
 ## Features
 
 - **Save links** by pasting them, from a copied link Stash offers when you open it, or with
