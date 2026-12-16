@@ -9,6 +9,8 @@ import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,8 +61,10 @@ fun QuickSaveSheetContent(
     onToggleChange: () -> Unit,
     onCategoryPicked: (Long) -> Unit,
 ) {
+    Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+    // Everything above the buttons scrolls, so a long category list never squeezes them.
     Column(
-        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -103,24 +107,35 @@ fun QuickSaveSheetContent(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(
-                        if (stage.alreadySaved) "Saved in" else "Sorted into",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    CategoryTag(
-                        name = stage.category?.name ?: UNSORTED_LABEL,
-                        colors = stage.category.colors,
-                        autoSorted = stage.autoSorted && stage.category != null,
-                        height = 32.dp,
-                    )
-                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
-                        TextButton(
-                            onClick = onToggleChange,
-                            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-                        ) {
-                            Text(if (state.changing) "Cancel" else "Change", style = MaterialTheme.typography.labelLarge)
-                        }
+                    // Label and tag wrap onto two lines when needed; the button keeps its word whole.
+                    FlowRow(
+                        Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            if (stage.alreadySaved) "Saved in" else "Sorted into",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        CategoryTag(
+                            name = stage.category?.name ?: UNSORTED_LABEL,
+                            colors = stage.category.colors,
+                            autoSorted = stage.autoSorted && stage.category != null,
+                            height = 32.dp,
+                        )
+                    }
+                    TextButton(
+                        onClick = onToggleChange,
+                        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+                    ) {
+                        Text(
+                            if (state.changing) "Cancel" else "Change",
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
                     }
                 }
                 if (state.changing) {
@@ -129,6 +144,7 @@ fun QuickSaveSheetContent(
             }
         }
 
+    }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PillButton(
                 text = "Open Stash",

@@ -24,6 +24,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
 
 /**
  * Pill button whose corners morph to 12dp while pressed, the expressive press effect from
@@ -46,7 +49,7 @@ fun PillButton(
     val radius by animateDpAsState(if (pressed) 12.dp else height / 2, tween(300), label = "pill-radius")
     Surface(
         onClick = onClick,
-        modifier = modifier.height(height),
+        modifier = modifier.heightIn(min = height),
         enabled = enabled,
         shape = RoundedCornerShape(radius),
         color = containerColor,
@@ -60,9 +63,14 @@ fun PillButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(22.dp))
+            // One line always: with large text the label shrinks to fit instead of breaking.
+            val style = if (height >= 56.dp) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelLarge
             Text(
                 text,
-                style = if (height >= 56.dp) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelLarge,
+                style = style,
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(minFontSize = 10.sp, maxFontSize = style.fontSize),
             )
         }
     }
