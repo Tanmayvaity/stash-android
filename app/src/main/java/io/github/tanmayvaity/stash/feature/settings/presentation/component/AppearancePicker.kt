@@ -108,18 +108,40 @@ fun AppearancePicker(
             modifier = Modifier.padding(top = 8.dp),
         )
         val dark = colors.background.luminance() < 0.5f
-        Row(
-            Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            ColorStyle.entries.forEach { style ->
-                ColorStyleTile(
-                    style = style,
-                    scheme = stashColorScheme(dark, wallpaper = style == ColorStyle.Wallpaper),
-                    selected = style == colorStyle,
-                    onClick = { onColorStyle(style) },
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
+        val schemes = ColorStyle.entries.associateWith { style ->
+            stashColorScheme(dark, wallpaper = style == ColorStyle.Wallpaper, gruvbox = style == ColorStyle.Gruvbox)
+        }
+        // Side by side when each tile gets enough room, otherwise one per row.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val gap = 8.dp
+            val perTile = (maxWidth - gap * (ColorStyle.entries.size - 1)) / ColorStyle.entries.size
+            if (perTile >= 132.dp) {
+                Row(
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Min).selectableGroup(),
+                    horizontalArrangement = Arrangement.spacedBy(gap),
+                ) {
+                    ColorStyle.entries.forEach { style ->
+                        ColorStyleTile(
+                            style = style,
+                            scheme = schemes.getValue(style),
+                            selected = style == colorStyle,
+                            onClick = { onColorStyle(style) },
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    }
+                }
+            } else {
+                Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(gap)) {
+                    ColorStyle.entries.forEach { style ->
+                        ColorStyleTile(
+                            style = style,
+                            scheme = schemes.getValue(style),
+                            selected = style == colorStyle,
+                            onClick = { onColorStyle(style) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
             }
         }
     }
@@ -205,12 +227,14 @@ private val ColorStyle.label: String
     get() = when (this) {
         ColorStyle.Stash -> "Stash"
         ColorStyle.Wallpaper -> "Wallpaper"
+        ColorStyle.Gruvbox -> "Gruvbox"
     }
 
 private val ColorStyle.hint: String
     get() = when (this) {
         ColorStyle.Stash -> "Black and white"
         ColorStyle.Wallpaper -> "Material You, from your wallpaper"
+        ColorStyle.Gruvbox -> "Warm retro colours"
     }
 
 /** A colour style with a sample of its primary, secondary and tertiary colours. */

@@ -23,25 +23,31 @@ private val StashShapes = Shapes(
 /**
  * Stash's Material 3 theme: a monochrome black and white base with pastel category colours
  * (see [CategoryPalette]) and Roboto Flex type. With [wallpaperColors] the base colours come
- * from the wallpaper (Material You) instead; category colours stay the same either way.
+ * from the wallpaper (Material You) instead, and with [gruvbox] from the Gruvbox palette;
+ * category colours stay the same either way.
  */
 @Composable
 fun StashTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     wallpaperColors: Boolean = false,
+    gruvbox: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = stashColorScheme(darkTheme, wallpaperColors),
+        colorScheme = stashColorScheme(darkTheme, wallpaperColors, gruvbox),
         typography = StashTypography,
         shapes = StashShapes,
         content = content,
     )
 }
 
-/** Stash's own monochrome colours, or the wallpaper's (Material You) when [wallpaper] is true. */
+/**
+ * Stash's own monochrome colours, the wallpaper's (Material You) when [wallpaper] is true, or
+ * Gruvbox's when [gruvbox] is true.
+ */
 @Composable
-fun stashColorScheme(dark: Boolean, wallpaper: Boolean): ColorScheme {
+fun stashColorScheme(dark: Boolean, wallpaper: Boolean, gruvbox: Boolean = false): ColorScheme {
+    if (gruvbox) return if (dark) GruvboxDarkColors else GruvboxLightColors
     if (!wallpaper) return if (dark) DarkColors else LightColors
     val context = LocalContext.current
     return remember(context, dark) { if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context) }

@@ -56,7 +56,12 @@ fun ComponentActivity.setThemedContent(appearance: Flow<Appearance>, content: @C
             ready = true
             onDispose {}
         }
-        StashTheme(darkTheme = dark, wallpaperColors = picked.colorStyle == ColorStyle.Wallpaper, content = content)
+        StashTheme(
+            darkTheme = dark,
+            wallpaperColors = picked.colorStyle == ColorStyle.Wallpaper,
+            gruvbox = picked.colorStyle == ColorStyle.Gruvbox,
+            content = content,
+        )
     }
 }
 

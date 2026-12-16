@@ -41,5 +41,8 @@ class DataStoreSettingsRepositoryTest {
         assertEquals(true, saved.fetchPreviews)
         assertEquals(ThemeMode.Dark, saved.themeMode)
         assertEquals(ColorStyle.Wallpaper, saved.colorStyle)
+
+        repo.setColorStyle(ColorStyle.Gruvbox)
+        assertEquals(ColorStyle.Gruvbox, repo.settings.first().colorStyle)
     }
 }

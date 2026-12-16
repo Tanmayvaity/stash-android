@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -76,6 +77,23 @@ class SmallScreenLayoutTest {
         }
         assertEquals(1, compose.onNodeWithText("Import links", useUnmergedTree = true).lineCount())
         compose.onNodeWithText("Sorting imported links · 12 of 80", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun allThreeColourStylesShowOnASmallScreen() {
+        var picked: ColorStyle? = null
+        narrow {
+            AppearancePicker(
+                selected = ThemeMode.System,
+                onSelect = {},
+                colorStyle = ColorStyle.Stash,
+                onColorStyle = { picked = it },
+                shape = RoundedCornerShape(24.dp),
+            )
+        }
+        listOf("Stash", "Wallpaper", "Gruvbox").forEach { compose.onNodeWithText(it, useUnmergedTree = true).assertExists() }
+        compose.onNodeWithText("Gruvbox", useUnmergedTree = true).performClick()
+        assertEquals(ColorStyle.Gruvbox, picked)
     }
 
     @Test

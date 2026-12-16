@@ -25,7 +25,7 @@ enum class LinkLayout { Cards, Compact, Plain }
 enum class ThemeMode { System, Light, Dark }
 
 /** Where the app's base colours come from: Stash's monochrome look, or the wallpaper (Material You). */
-enum class ColorStyle { Stash, Wallpaper }
+enum class ColorStyle { Stash, Wallpaper, Gruvbox }
 
 /** How the app looks: light or dark, and which base colours. */
 data class Appearance(val themeMode: ThemeMode = ThemeMode.System, val colorStyle: ColorStyle = ColorStyle.Stash)

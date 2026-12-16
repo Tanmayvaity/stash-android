@@ -89,3 +89,111 @@ internal val DarkColors = darkColorScheme(
     onErrorContainer = StashColors.ErrorContainer,
     scrim = StashColors.Black,
 )
+
+/** The Gruvbox palette (MIT licensed, github.com/morhetz/gruvbox), light and dark. */
+object GruvboxColors {
+    // Dark
+    val DarkBg0Hard = Color(0xFF1D2021)
+    val DarkBg0 = Color(0xFF282828)
+    val DarkBg0Soft = Color(0xFF32302F)
+    val DarkBg1 = Color(0xFF3C3836)
+    val DarkBg2 = Color(0xFF504945)
+    val DarkBg3 = Color(0xFF665C54)
+    val DarkFg = Color(0xFFEBDBB2)
+    val DarkFg2 = Color(0xFFD5C4A1)
+    val DarkGray = Color(0xFFA89984)
+    val DarkRed = Color(0xFFFB4934)
+    val DarkYellow = Color(0xFFFABD2F)
+    val DarkAqua = Color(0xFF8EC07C)
+    val DarkPurple = Color(0xFFD3869B)
+
+    // Light
+    val LightBg0Hard = Color(0xFFF9F5D7)
+    val LightBg0 = Color(0xFFFBF1C7)
+    val LightBg0Soft = Color(0xFFF2E5BC)
+    val LightBg1 = Color(0xFFEBDBB2)
+    val LightBg2 = Color(0xFFD5C4A1)
+    val LightBg3 = Color(0xFFBDAE93)
+    val LightFg = Color(0xFF3C3836)
+    val LightFg2 = Color(0xFF504945)
+    val LightGray = Color(0xFF7C6F64)
+    val LightFg3 = Color(0xFF665C54)
+    val LightRed = Color(0xFF9D0006)
+    val LightOrange = Color(0xFFAF3A03)
+    val LightYellow = Color(0xFFB57614)
+    val LightAqua = Color(0xFF427B58)
+    val LightPurple = Color(0xFF8F3F71)
+}
+
+internal val GruvboxLightColors = lightColorScheme(
+    primary = GruvboxColors.LightOrange,
+    onPrimary = GruvboxColors.LightBg0,
+    primaryContainer = GruvboxColors.LightOrange,
+    onPrimaryContainer = GruvboxColors.LightBg0,
+    secondary = GruvboxColors.LightAqua,
+    onSecondary = GruvboxColors.LightBg0,
+    secondaryContainer = GruvboxColors.LightBg2,
+    onSecondaryContainer = GruvboxColors.LightFg,
+    tertiary = GruvboxColors.LightPurple,
+    onTertiary = GruvboxColors.LightBg0,
+    background = GruvboxColors.LightBg0,
+    onBackground = GruvboxColors.LightFg,
+    surface = GruvboxColors.LightBg0,
+    onSurface = GruvboxColors.LightFg,
+    surfaceVariant = GruvboxColors.LightBg2,
+    // fg3 rather than gray: gray is just under AA contrast on bg0.
+    onSurfaceVariant = GruvboxColors.LightFg3,
+    surfaceDim = GruvboxColors.LightBg2,
+    surfaceBright = GruvboxColors.LightBg0Hard,
+    surfaceContainerLowest = GruvboxColors.LightBg0Hard,
+    surfaceContainerLow = GruvboxColors.LightBg0Soft,
+    surfaceContainer = GruvboxColors.LightBg1,
+    surfaceContainerHigh = Color(0xFFE0CFA6),
+    surfaceContainerHighest = GruvboxColors.LightBg2,
+    outline = GruvboxColors.LightGray,
+    outlineVariant = GruvboxColors.LightBg3,
+    inverseSurface = GruvboxColors.LightFg,
+    inverseOnSurface = GruvboxColors.LightBg0,
+    inversePrimary = GruvboxColors.DarkYellow,
+    error = GruvboxColors.LightRed,
+    onError = GruvboxColors.LightBg0,
+    errorContainer = Color(0xFFF6D3C4),
+    onErrorContainer = GruvboxColors.LightRed,
+    scrim = StashColors.Black,
+)
+
+internal val GruvboxDarkColors = darkColorScheme(
+    primary = GruvboxColors.DarkYellow,
+    onPrimary = GruvboxColors.DarkBg0,
+    primaryContainer = GruvboxColors.DarkYellow,
+    onPrimaryContainer = GruvboxColors.DarkBg0,
+    secondary = GruvboxColors.DarkAqua,
+    onSecondary = GruvboxColors.DarkBg0,
+    secondaryContainer = GruvboxColors.DarkBg2,
+    onSecondaryContainer = GruvboxColors.DarkFg,
+    tertiary = GruvboxColors.DarkPurple,
+    onTertiary = GruvboxColors.DarkBg0,
+    background = GruvboxColors.DarkBg0,
+    onBackground = GruvboxColors.DarkFg,
+    surface = GruvboxColors.DarkBg0,
+    onSurface = GruvboxColors.DarkFg,
+    surfaceVariant = GruvboxColors.DarkBg2,
+    onSurfaceVariant = GruvboxColors.DarkGray,
+    surfaceDim = GruvboxColors.DarkBg0Hard,
+    surfaceBright = GruvboxColors.DarkBg2,
+    surfaceContainerLowest = GruvboxColors.DarkBg0Hard,
+    surfaceContainerLow = GruvboxColors.DarkBg0Soft,
+    surfaceContainer = GruvboxColors.DarkBg1,
+    surfaceContainerHigh = Color(0xFF45403D),
+    surfaceContainerHighest = GruvboxColors.DarkBg2,
+    outline = GruvboxColors.DarkGray,
+    outlineVariant = GruvboxColors.DarkBg3,
+    inverseSurface = GruvboxColors.DarkFg,
+    inverseOnSurface = GruvboxColors.DarkBg1,
+    inversePrimary = GruvboxColors.LightOrange,
+    error = GruvboxColors.DarkRed,
+    onError = GruvboxColors.DarkBg0,
+    errorContainer = Color(0xFF9D0006),
+    onErrorContainer = GruvboxColors.DarkFg,
+    scrim = StashColors.Black,
+)
