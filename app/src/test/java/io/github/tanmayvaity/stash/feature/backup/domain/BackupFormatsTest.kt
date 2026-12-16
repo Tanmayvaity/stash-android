@@ -142,4 +142,36 @@ class BackupFormatsTest {
             assertEquals("A", BackupFormats.fromCsv(csv).single().title)
         }
     }
+
+    @Test
+    fun csvFindsTheLinkColumnInAHeaderlessFile() {
+        val csv = "Article A,https://a.dev/post\nArticle B,https://b.dev/post\n"
+        val links = BackupFormats.fromCsv(csv)
+        assertEquals(listOf("https://a.dev/post", "https://b.dev/post"), links.map { it.url })
+        assertEquals(listOf("Article A", "Article B"), links.map { it.title })
+    }
+
+    @Test
+    fun csvPrefersPageLinksOverImagesWhenTheHeaderIsUnknown() {
+        val csv = "picture,page,label\n" +
+            "https://cdn.dev/cat.jpg,https://a.dev,Cats\n" +
+            "https://cdn.dev/dog.png?w=200,https://b.dev,Dogs\n"
+        val links = BackupFormats.fromCsv(csv)
+        assertEquals(listOf("https://a.dev", "https://b.dev"), links.map { it.url })
+        assertEquals(listOf("Cats", "Dogs"), links.map { it.title })
+    }
+
+    @Test
+    fun csvReadsAWebsiteColumn() {
+        val csv = "name,website,notes\nStash,https://stash.dev,a link saver\n"
+        val link = BackupFormats.fromCsv(csv).single()
+        assertEquals("https://stash.dev", link.url)
+        assertEquals("Stash", link.title)
+    }
+
+    @Test
+    fun csvOfOnlyImagesStillImportsThem() {
+        val csv = "https://cdn.dev/a.png,https://cdn.dev/a-large.png\nhttps://cdn.dev/b.png,https://cdn.dev/b-large.png\n"
+        assertEquals(listOf("https://cdn.dev/a.png", "https://cdn.dev/b.png"), BackupFormats.fromCsv(csv).map { it.url })
+    }
 }
