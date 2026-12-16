@@ -74,6 +74,7 @@ fun SettingsRoute(
     }
     if (pickFormat) {
         ExportFormatSheet(
+            linkCount = state.linkCount,
             onPick = { format ->
                 pickFormat = false
                 exportFormat = format

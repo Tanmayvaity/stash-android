@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -24,6 +26,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
@@ -44,7 +47,7 @@ fun SheetHandle() {
  * text and [content], then a full-width primary action over a full-width Cancel button. The
  * sheet animates away before [onConfirm] or [onDismiss] runs. [content] gets `hideThen`, which
  * does the same for actions inside it, such as picking a row. With [destructive] the primary
- * action uses the error colours. Leave [confirmLabel] null for a sheet with only Cancel.
+ * action uses the error colours, and [confirmIcon] puts an icon before its label. Leave [confirmLabel] null for a sheet with only Cancel.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -54,6 +57,7 @@ fun StashActionSheet(
     modifier: Modifier = Modifier,
     supportingText: String? = null,
     confirmLabel: String? = null,
+    confirmIcon: ImageVector? = null,
     onConfirm: () -> Unit = {},
     confirmEnabled: Boolean = true,
     destructive: Boolean = false,
@@ -110,7 +114,12 @@ fun StashActionSheet(
                             ButtonDefaults.buttonColors()
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    ) { Text(confirmLabel, style = MaterialTheme.typography.titleSmall) }
+                    ) {
+                        if (confirmIcon != null) {
+                            Icon(confirmIcon, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(20.dp))
+                        }
+                        Text(confirmLabel, style = MaterialTheme.typography.titleSmall)
+                    }
                 }
                 TextButton(
                     onClick = { hideThen(onDismiss) },
