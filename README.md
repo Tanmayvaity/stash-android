@@ -1,7 +1,6 @@
 # Stash for Android
 
-A link saver: save links from anywhere, keep them sorted into categories, and copy or share them fast.
-Everything stays on your phone. There is no account and no server.
+Stash is an Android app for saving links and organising them into categories.
 
 <p align="center">
   <img src="docs/screenshots/home-light.png" alt="Stash home screen: saved links sorted into categories" width="300" />
