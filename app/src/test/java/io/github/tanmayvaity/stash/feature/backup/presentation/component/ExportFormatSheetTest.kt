@@ -7,6 +7,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.StashTheme
 import io.github.tanmayvaity.stash.feature.backup.domain.model.ExportFormat
+import io.github.tanmayvaity.stash.feature.backup.domain.usecase.FileExamples
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -45,5 +46,14 @@ class ExportFormatSheetTest {
         compose.onNodeWithText("Export as CSV").performClick()
         compose.waitForIdle()
         assertEquals(ExportFormat.Csv, picked)
+    }
+
+    @Test
+    fun showsAnExampleOfTheSelectedFormat() {
+        show()
+        compose.onNodeWithText(FileExamples.of(ExportFormat.Json), useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Markdown", useUnmergedTree = true).performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText(FileExamples.of(ExportFormat.Markdown), useUnmergedTree = true).assertExists()
     }
 }

@@ -41,6 +41,7 @@ import io.github.tanmayvaity.stash.feature.backup.presentation.BackupViewModel
 import io.github.tanmayvaity.stash.feature.backup.presentation.CreateTypedDocument
 import io.github.tanmayvaity.stash.core.presentation.designsystem.component.StashActionSheet
 import io.github.tanmayvaity.stash.feature.backup.presentation.component.ExportFormatSheet
+import io.github.tanmayvaity.stash.feature.backup.presentation.component.ImportFormatSheet
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.settings.domain.isOn
 import io.github.tanmayvaity.stash.feature.settings.presentation.component.AppearancePicker
@@ -73,6 +74,16 @@ fun SettingsRoute(
     }
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) backupViewModel.onImport(uri.toString())
+    }
+    var showImportSheet by rememberSaveable { mutableStateOf(false) }
+    if (showImportSheet) {
+        ImportFormatSheet(
+            onChooseFile = {
+                showImportSheet = false
+                importLauncher.launch(importMimeTypes)
+            },
+            onDismiss = { showImportSheet = false },
+        )
     }
     if (pickFormat) {
         ExportFormatSheet(
@@ -110,7 +121,7 @@ fun SettingsRoute(
                 if (on && ai.availability == AiAvailability.Downloadable) aiViewModel.onDownload()
             },
             onExport = { pickFormat = true },
-            onImport = { importLauncher.launch(importMimeTypes) },
+            onImport = { showImportSheet = true },
         ),
         backupBusy = backupBusy,
         ai = ai,
