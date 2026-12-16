@@ -75,7 +75,7 @@ See [CLAUDE.md](CLAUDE.md) for the rules and the commit convention.
 
 ## Build
 
-Requires JDK 21 and the Android SDK (compileSdk 37.2). minSdk is 31 (Android 12).
+Requires JDK 17 or newer and the Android SDK (compileSdk 36). minSdk is 31 (Android 12). The build tools match memories-android: AGP 9.0.0, Gradle 9.3.0 and Kotlin 2.3.0.
 
 ```
 ./gradlew assembleDebug testDebugUnitTest

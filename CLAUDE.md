@@ -5,7 +5,9 @@ Stash is a link saver app. This repo is the Android client.
 ## Stack
 - Kotlin, Jetpack Compose (Material 3 Expressive), Dagger Hilt, Room, DataStore, Navigation 3
 - Clean Architecture + MVVM
-- Versions live in `gradle/libs.versions.toml`. Keep them on the latest stable releases.
+- Versions live in `gradle/libs.versions.toml`. AGP 9.0.0, Gradle 9.3.0 and Kotlin 2.3.0 match the
+  memories-android project so both build on the same machine; do not upgrade them, or move to
+  compileSdk 37, without asking. Libraries stay on the newest versions that support compileSdk 36.
 
 ## Package structure (by feature)
 Code is grouped by feature first, then by layer:

@@ -1,6 +1,7 @@
 package io.github.tanmayvaity.stash.core.designsystem.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -10,6 +11,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.tanmayvaity.stash.R
 
+@OptIn(ExperimentalTextApi::class)
 private fun robotoFlex(weight: FontWeight) = Font(
     resId = R.font.roboto_flex,
     weight = weight,
