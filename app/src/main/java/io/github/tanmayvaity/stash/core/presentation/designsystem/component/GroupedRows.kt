@@ -76,13 +76,17 @@ fun NavigationRow(
         modifier = modifier.heightIn(min = 64.dp),
     ) {
         Row(
-            modifier = Modifier.padding(start = 16.dp, end = 12.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-            if (value != null) {
-                Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // The value sits under the title, like a switch row's subtitle, so a long value
+            // ("Sorting imported links · 12 of 80") never squeezes the title on small screens.
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                if (value != null) {
+                    Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
             Icon(
                 StashIcons.ChevronRight,

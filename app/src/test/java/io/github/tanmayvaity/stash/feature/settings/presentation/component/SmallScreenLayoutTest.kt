@@ -16,6 +16,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.NavigationRow
 import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.StashTheme
 import io.github.tanmayvaity.stash.feature.links.presentation.component.SelectionBar
 import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
@@ -61,6 +62,20 @@ class SmallScreenLayoutTest {
         listOf("System", "Light", "Dark").forEach { label ->
             assertEquals(label, 1, compose.onNodeWithText(label, useUnmergedTree = true).lineCount())
         }
+    }
+
+    @Test
+    fun navigationRowTitleStaysOnOneLineWithALongValue() {
+        narrow {
+            NavigationRow(
+                title = "Import links",
+                value = "Sorting imported links · 12 of 80",
+                onClick = {},
+                shape = RoundedCornerShape(24.dp),
+            )
+        }
+        assertEquals(1, compose.onNodeWithText("Import links", useUnmergedTree = true).lineCount())
+        compose.onNodeWithText("Sorting imported links · 12 of 80", useUnmergedTree = true).assertExists()
     }
 
     @Test

@@ -264,13 +264,13 @@ fun SettingsScreen(
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 NavigationRow(
                     title = "Export links",
-                    value = if (backupBusy) "Working…" else "JSON, CSV or HTML",
+                    value = if (backupBusy) "Working…" else "JSON, CSV, HTML or Markdown",
                     onClick = { if (!backupBusy) actions.onExport() },
                     shape = groupedShape(0, 2),
                 )
                 NavigationRow(
                     title = "Import links",
-                    value = importSorting.label() ?: "Stash backup or browser bookmarks",
+                    value = importSorting.label() ?: "JSON, CSV, HTML, Markdown or text",
                     onClick = { if (!backupBusy) actions.onImport() },
                     shape = groupedShape(1, 2),
                 )
