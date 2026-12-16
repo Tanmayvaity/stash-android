@@ -39,6 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.COLLAPSED_CATEGORY_COUNT
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.CategorySearchField
 import io.github.tanmayvaity.stash.core.presentation.designsystem.component.CategoryEditorSheet
 import io.github.tanmayvaity.stash.core.presentation.designsystem.component.LargeScreenHeader
 import io.github.tanmayvaity.stash.core.presentation.designsystem.component.OutlinedPillButton
@@ -147,8 +149,27 @@ fun CategoriesScreen(
             AutoSortCard(on = state.autoSort, onChange = actions.onAutoSortChange)
 
             SectionHeader("Your categories", Modifier.padding(bottom = 2.dp))
+            // Search appears once the grid is long enough to need it.
+            var query by rememberSaveable { mutableStateOf("") }
+            val searchable = state.categories.size > COLLAPSED_CATEGORY_COUNT
+            val shown = if (searchable) {
+                state.categories.filter { it.category.name.contains(query.trim(), ignoreCase = true) }
+            } else {
+                state.categories
+            }
+            if (searchable) {
+                CategorySearchField(query = query, onQueryChange = { query = it }, modifier = Modifier.padding(bottom = 10.dp))
+            }
+            if (searchable && shown.isEmpty()) {
+                Text(
+                    "No category called \u201c${query.trim()}\u201d",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, bottom = 8.dp),
+                )
+            }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                state.categories.chunked(2).forEach { row ->
+                shown.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { item ->
                             CategoryCard(

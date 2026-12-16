@@ -19,6 +19,8 @@ import io.github.tanmayvaity.stash.testing.TestData.ai
 import io.github.tanmayvaity.stash.testing.TestData.dev
 import io.github.tanmayvaity.stash.testing.TestData.videos
 import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.performTextInput
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,6 +36,22 @@ class CategoriesScreenTest {
         rules = listOf(SiteRule(1, "youtube.com", videos)),
         totalLinks = 3,
     )
+
+    @Test
+    fun searchFiltersALongGridByName() {
+        val many = listOf("Dev", "AI", "Design", "Videos", "Reading", "Shopping", "Recipes")
+            .mapIndexed { i, name -> CategoryWithCount(Category(i + 10L, name, i, "folder"), 0) }
+        compose.setContent { StashTheme(darkTheme = false) { CategoriesScreen(state.copy(categories = many), CategoriesActions()) } }
+        compose.onNodeWithContentDescription("Search categories").performTextInput("rec")
+        compose.onNodeWithText("Recipes").assertExists()
+        compose.onNodeWithText("Shopping").assertDoesNotExist()
+    }
+
+    @Test
+    fun shortGridHasNoSearch() {
+        compose.setContent { StashTheme(darkTheme = false) { CategoriesScreen(state, CategoriesActions()) } }
+        compose.onNodeWithContentDescription("Search categories").assertDoesNotExist()
+    }
 
     @Test
     fun rendersGridAndRules() {
