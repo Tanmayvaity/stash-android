@@ -18,6 +18,8 @@ data class LinksUiState(
     /** Links ticked in selection mode (started by a long press). Empty when not selecting. */
     val selectedIds: Set<Long> = emptySet(),
     val layout: LinkLayout = LinkLayout.Cards,
+    /** Every category, pinned or not, for the "Categories on home" chooser. */
+    val categories: List<Category> = emptyList(),
 ) {
     val selecting: Boolean get() = selectedIds.isNotEmpty()
 

@@ -21,6 +21,11 @@ interface CategoryRepository {
     /** Sets the category's palette colour and, when [colorArgb] is set, its picked colour. */
     suspend fun setCategoryColor(id: Long, colorIndex: Int, colorArgb: Int? = null)
 
+    /** Pins exactly the categories in [ids] to the home screen and unpins the others. */
+    suspend fun setPinnedCategories(ids: Set<Long>)
+
+    suspend fun setPinned(id: Long, pinned: Boolean)
+
     /** Deletes the category; its links become Unsorted and its site rules are removed. */
     suspend fun deleteCategory(id: Long)
 }

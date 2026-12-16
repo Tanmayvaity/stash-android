@@ -4,6 +4,7 @@ import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
 import io.github.tanmayvaity.stash.core.data.database.dao.CategoryDao
 import io.github.tanmayvaity.stash.core.data.database.dao.LinkDao
@@ -14,9 +15,12 @@ import io.github.tanmayvaity.stash.core.data.database.entity.SiteRuleEntity
 
 @Database(
     entities = [LinkEntity::class, CategoryEntity::class, SiteRuleEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3, spec = PinFirstCategories::class),
+    ],
 )
 @TypeConverters(Converters::class)
 abstract class StashDatabase : RoomDatabase() {
@@ -28,6 +32,19 @@ abstract class StashDatabase : RoomDatabase() {
         const val NAME = "stash.db"
     }
 }
+
+/** Version 3 adds pinning; existing users get their first four categories on the home screen. */
+class PinFirstCategories : AutoMigrationSpec {
+    override fun onPostMigrate(db: SupportSQLiteDatabase) {
+        db.execSQL(PIN_FIRST_CATEGORIES)
+    }
+}
+
+/** How many categories start out pinned to the home screen. */
+internal const val STARTER_PINNED = 4
+
+private const val PIN_FIRST_CATEGORIES =
+    "UPDATE categories SET pinned = 1 WHERE id IN (SELECT id FROM categories ORDER BY position, id LIMIT $STARTER_PINNED)"
 
 /** Starter categories and site rules from the mockup, inserted when the database is created. */
 internal object SeedData {
@@ -51,8 +68,8 @@ internal object SeedData {
     fun insert(db: SupportSQLiteDatabase, now: Long = System.currentTimeMillis()) {
         categories.forEachIndexed { position, c ->
             db.execSQL(
-                "INSERT INTO categories (name, color_index, icon_key, position, created_at) VALUES (?, ?, ?, ?, ?)",
-                arrayOf<Any>(c.name, c.colorIndex, c.iconKey, position, now),
+                "INSERT INTO categories (name, color_index, icon_key, position, created_at, pinned) VALUES (?, ?, ?, ?, ?, ?)",
+                arrayOf<Any>(c.name, c.colorIndex, c.iconKey, position, now, if (position < STARTER_PINNED) 1 else 0),
             )
         }
         siteRules.forEach { (domain, category) ->

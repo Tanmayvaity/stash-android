@@ -13,6 +13,7 @@ import io.github.tanmayvaity.stash.feature.categories.domain.usecase.DeleteCateg
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.DeleteSiteRuleUseCase
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.RenameCategoryUseCase
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.RenameResult
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.SetCategoryPinnedUseCase
 import io.github.tanmayvaity.stash.feature.links.domain.LinkFilterSelection
 import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
@@ -40,6 +41,7 @@ class CategoriesViewModel @Inject constructor(
     private val deleteSiteRule: DeleteSiteRuleUseCase,
     private val filterSelection: LinkFilterSelection,
     private val settingsRepository: SettingsRepository,
+    private val setCategoryPinned: SetCategoryPinnedUseCase,
 ) : ViewModel() {
 
     val uiState: StateFlow<CategoriesUiState> = combine(
@@ -91,6 +93,13 @@ class CategoriesViewModel @Inject constructor(
     }
 
     fun onDeleteRule(id: Long) = launch { deleteSiteRule(id) }
+
+    /** Shows the category's filter on the home screen, or takes it off. */
+    fun onTogglePinned(id: Long) = launch {
+        val category = uiState.value.categories.find { it.category.id == id }?.category ?: return@launch
+        setCategoryPinned(id, !category.pinned)
+        message(if (category.pinned) "${category.name} removed from home" else "${category.name} shows on home")
+    }
 
     fun onAutoSortChange(on: Boolean) = launch { settingsRepository.setToggle(Toggle.AutoSort, on) }
 

@@ -27,6 +27,7 @@ import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
 import io.github.tanmayvaity.stash.feature.settings.domain.UserSettings
 import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
 import io.github.tanmayvaity.stash.feature.settings.domain.usecase.SetLinkLayoutUseCase
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.SetPinnedCategoriesUseCase
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -46,6 +47,7 @@ class LinksViewModel @Inject constructor(
     private val deleteLinks: DeleteLinksUseCase,
     private val restoreLinks: RestoreLinksUseCase,
     private val setLinkLayout: SetLinkLayoutUseCase,
+    private val setPinnedCategories: SetPinnedCategoriesUseCase,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -72,6 +74,7 @@ class LinksViewModel @Inject constructor(
         LinksUiState(
             query = q,
             chips = chips(categories, f),
+            categories = categories,
             groups = groups.map { g ->
                 LinkGroupUi(
                     group = g.group,
@@ -199,10 +202,18 @@ class LinksViewModel @Inject constructor(
         }
     }
 
+    /** Pins exactly [ids] to the home screen, from the chooser sheet. */
+    fun onPinnedChosen(ids: Set<Long>) {
+        viewModelScope.launch { setPinnedCategories(ids) }
+    }
+
     private fun chips(categories: List<Category>, selected: LinkFilter): List<FilterChipUi> {
         // A filter for a category that no longer exists falls back to All.
         val selectedId = (selected as? LinkFilter.InCategory)?.categoryId?.takeIf { id -> categories.any { it.id == id } }
+        // Pinned categories, plus the one being filtered by even when it isn't pinned
+        // (opened from the Categories tab), so the selection is always visible.
+        val shown = categories.filter { it.pinned || it.id == selectedId }
         return listOf(FilterChipUi(null, "All", selectedId == null)) +
-            categories.map { FilterChipUi(it.id, it.name, it.id == selectedId, it.colors.accent) }
+            shown.map { FilterChipUi(it.id, it.name, it.id == selectedId, it.colors.accent) }
     }
 }

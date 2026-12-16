@@ -28,6 +28,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.tanmayvaity.stash.core.presentation.designsystem.component.ScallopBadge
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
 import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.CategoryIcons
 import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.colors
 import io.github.tanmayvaity.stash.feature.categories.domain.model.CategoryWithCount
@@ -70,8 +74,14 @@ fun CategoryCard(
             ),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ScallopBadge(spec = palette.shape, color = palette.accent) {
-                Icon(CategoryIcons.forKey(item.category.iconKey), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+            Row(verticalAlignment = Alignment.Top) {
+                ScallopBadge(spec = palette.shape, color = palette.accent) {
+                    Icon(CategoryIcons.forKey(item.category.iconKey), contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                }
+                Spacer(Modifier.weight(1f))
+                if (item.category.pinned) {
+                    Icon(StashIcons.Pin, contentDescription = "Shown on home", modifier = Modifier.size(18.dp))
+                }
             }
             Column {
                 Text(

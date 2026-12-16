@@ -38,6 +38,13 @@ interface CategoryDao {
     @Update
     suspend fun update(category: CategoryEntity)
 
+    /** Pins exactly the categories in [ids] and unpins the rest. */
+    @Query("UPDATE categories SET pinned = (id IN (:ids))")
+    suspend fun pinOnly(ids: Collection<Long>)
+
+    @Query("UPDATE categories SET pinned = :pinned WHERE id = :id")
+    suspend fun setPinned(id: Long, pinned: Boolean)
+
     @Query("DELETE FROM categories WHERE id = :id")
     suspend fun deleteById(id: Long)
 }

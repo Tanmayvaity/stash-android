@@ -14,8 +14,8 @@ object TestData {
     val now: ZonedDateTime = ZonedDateTime.of(2026, 12, 16, 10, 0, 0, 0, zone)
     val clock: Clock = Clock.fixed(now.toInstant(), zone)
 
-    val dev = Category(1, "Dev", 0, "code")
-    val ai = Category(2, "AI", 1, "bot")
+    val dev = Category(1, "Dev", 0, "code", pinned = true)
+    val ai = Category(2, "AI", 1, "bot", pinned = true)
     val videos = Category(4, "Videos", 3, "play")
     val categories = listOf(dev, ai, videos)
 

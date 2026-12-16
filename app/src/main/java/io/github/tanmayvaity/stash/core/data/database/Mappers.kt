@@ -6,7 +6,7 @@ import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.core.domain.model.Link
 import java.time.Instant
 
-fun CategoryEntity.toModel() = Category(id = id, name = name, colorIndex = colorIndex, iconKey = iconKey, colorArgb = colorArgb)
+fun CategoryEntity.toModel() = Category(id = id, name = name, colorIndex = colorIndex, iconKey = iconKey, colorArgb = colorArgb, pinned = pinned)
 
 fun LinkWithCategory.toModel() = Link(
     id = link.id,

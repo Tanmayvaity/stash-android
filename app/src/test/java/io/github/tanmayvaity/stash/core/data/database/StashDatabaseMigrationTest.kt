@@ -15,8 +15,8 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * Builds a version 1 database straight from the exported schema (app/schemas), then lets Room
- * open it at the current version: Room runs the auto-migration and checks the result against
+ * Builds an older database straight from the exported schema (app/schemas), then lets Room
+ * open it at the current version: Room runs the auto-migrations and checks the result against
  * the current schema, failing the test on any mismatch.
  */
 @RunWith(AndroidJUnit4::class)
@@ -42,7 +42,33 @@ class StashDatabaseMigrationTest {
             assertEquals("Dev", dev.name)
             assertEquals(0, dev.colorIndex)
             assertNull(dev.colorArgb)
-            assertEquals(2, room.openHelper.readableDatabase.version)
+            assertEquals(3, room.openHelper.readableDatabase.version)
+        } finally {
+            room.close()
+        }
+    }
+
+    @Test
+    fun version2PinsTheFirstFourCategoriesToHome() = runTest {
+        val file = context.getDatabasePath(DB).apply { parentFile?.mkdirs(); delete() }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            createFromSchema(db, version = 2)
+            listOf("Dev", "AI", "Design", "Videos", "Reading").forEachIndexed { i, name ->
+                // Positions out of id order, to check pinning follows the user's order.
+                db.execSQL(
+                    "INSERT INTO categories (name, color_index, icon_key, position, created_at) VALUES (?, 0, 'folder', ?, 0)",
+                    arrayOf<Any>(name, 4 - i),
+                )
+            }
+        }
+
+        val room = Room.databaseBuilder(context, StashDatabase::class.java, DB)
+            .openHelperFactory(FrameworkSQLiteOpenHelperFactory())
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val pinned = room.categoryDao().getAll().filter { it.pinned }.map { it.name }
+            assertEquals(listOf("Reading", "Videos", "Design", "AI"), pinned)
         } finally {
             room.close()
         }

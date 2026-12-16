@@ -19,6 +19,7 @@ import io.github.tanmayvaity.stash.feature.save.domain.usecase.ParseLinkUseCase
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
 import io.github.tanmayvaity.stash.feature.settings.domain.usecase.SetLinkLayoutUseCase
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.SetPinnedCategoriesUseCase
 import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 import io.mockk.coEvery
 import io.mockk.mockk
@@ -59,6 +60,7 @@ class LinksViewModelTest {
         deleteLinks = DeleteLinksUseCase(links),
         restoreLinks = RestoreLinksUseCase(links),
         setLinkLayout = SetLinkLayoutUseCase(settings),
+        setPinnedCategories = SetPinnedCategoriesUseCase(categories),
         clock = TestData.clock,
     )
 
@@ -268,6 +270,22 @@ class LinksViewModelTest {
             assertEquals(LinkLayout.Compact, settings.state.value.linkLayout)
             vm.onToggleLayout()
             assertEquals(LinkLayout.Cards, expectMostRecentItem().layout)
+        }
+    }
+
+    @Test
+    fun `home chips show only pinned categories, plus the one being filtered by`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            assertEquals(listOf("All", "Dev", "AI"), expectMostRecentItem().chips.map { it.label })
+            vm.onPinnedChosen(setOf(dev.id))
+            assertEquals(listOf("All", "Dev"), expectMostRecentItem().chips.map { it.label })
+            // Filtering by AI from the Categories tab keeps its chip visible though it isn't pinned.
+            vm.onFilterSelected(ai.id)
+            val state = expectMostRecentItem()
+            assertEquals(listOf("All", "Dev", "AI"), state.chips.map { it.label })
+            assertEquals(listOf(false, false, true), state.chips.map { it.selected })
+            assertEquals(listOf(true, false), state.categories.map { it.pinned })
         }
     }
 }

@@ -6,6 +6,7 @@ import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCateg
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.DeleteCategoryUseCase
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.DeleteSiteRuleUseCase
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.RenameCategoryUseCase
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.SetCategoryPinnedUseCase
 import io.github.tanmayvaity.stash.feature.links.data.InMemoryLinkFilterSelection
 import io.github.tanmayvaity.stash.feature.links.domain.model.LinkFilter
 import io.github.tanmayvaity.stash.testing.FakeCategoryRepository
@@ -40,6 +41,7 @@ class CategoriesViewModelTest {
         deleteSiteRule = DeleteSiteRuleUseCase(rules),
         filterSelection = filter,
         settingsRepository = settings,
+        setCategoryPinned = SetCategoryPinnedUseCase(categories),
     )
 
     @Test
@@ -94,5 +96,17 @@ class CategoriesViewModelTest {
             assertEquals(false, expectMostRecentItem().autoSort)
         }
         assertEquals(false, settings.state.value.autoSort)
+    }
+
+    @Test
+    fun `toggling pinned takes a category off home and puts it back`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            skipItems(1)
+            vm.onTogglePinned(dev.id)
+            assertEquals(false, expectMostRecentItem().categories.first { it.category.id == dev.id }.category.pinned)
+            vm.onTogglePinned(dev.id)
+            assertEquals(true, expectMostRecentItem().categories.first { it.category.id == dev.id }.category.pinned)
+        }
     }
 }

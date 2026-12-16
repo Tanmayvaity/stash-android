@@ -55,6 +55,14 @@ class FakeCategoryRepository(initial: List<Category> = listOf(TestData.dev, Test
         categories.value = categories.value.map { if (it.id == id) it.copy(colorIndex = colorIndex, colorArgb = colorArgb) else it }
     }
 
+    override suspend fun setPinnedCategories(ids: Set<Long>) {
+        categories.value = categories.value.map { it.copy(pinned = it.id in ids) }
+    }
+
+    override suspend fun setPinned(id: Long, pinned: Boolean) {
+        categories.value = categories.value.map { if (it.id == id) it.copy(pinned = pinned) else it }
+    }
+
     override suspend fun deleteCategory(id: Long) {
         categories.value = categories.value.filterNot { it.id == id }
     }

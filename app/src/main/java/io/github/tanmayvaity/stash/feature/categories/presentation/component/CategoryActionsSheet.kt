@@ -52,6 +52,7 @@ fun CategoryActionsSheet(
     onShowLinks: () -> Unit,
     onRename: () -> Unit,
     onAddRule: () -> Unit,
+    onTogglePinned: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -104,7 +105,7 @@ fun CategoryActionsSheet(
                     icon = StashIcons.ArrowForward,
                     title = "Show links",
                     subtitle = "Open it on the Links tab",
-                    shape = groupedShape(0, 3),
+                    shape = groupedShape(0, 4),
                     badgeColor = palette.container,
                     badgeContent = palette.onContainer,
                     trailing = item.countLabel(),
@@ -114,15 +115,24 @@ fun CategoryActionsSheet(
                     icon = StashIcons.Pen,
                     title = "Edit",
                     subtitle = "Change its name or colour",
-                    shape = groupedShape(1, 3),
+                    shape = groupedShape(1, 4),
                     onClick = { hideThen(onRename) },
                 )
                 ActionRow(
                     icon = StashIcons.Globe,
                     title = "Add a site rule",
                     subtitle = "Always save a site's links here",
-                    shape = groupedShape(2, 3),
+                    shape = groupedShape(2, 4),
                     onClick = { hideThen(onAddRule) },
+                )
+                val pinned = item.category.pinned
+                ActionRow(
+                    icon = StashIcons.Pin,
+                    title = if (pinned) "Remove from home" else "Show on home",
+                    subtitle = if (pinned) "Its filter leaves the home screen" else "Add its filter above your links",
+                    shape = groupedShape(3, 4),
+                    showChevron = false,
+                    onClick = { hideThen(onTogglePinned) },
                 )
             }
 

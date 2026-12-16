@@ -69,6 +69,7 @@ fun CategoriesRoute(
             onAddRule = viewModel::onAddRule,
             onDeleteRule = viewModel::onDeleteRule,
             onAutoSortChange = viewModel::onAutoSortChange,
+            onTogglePinned = viewModel::onTogglePinned,
         ),
         modifier = modifier,
         contentPadding = contentPadding,
@@ -83,6 +84,7 @@ data class CategoriesActions(
     val onAddRule: (String, Long) -> Unit = { _, _ -> },
     val onDeleteRule: (Long) -> Unit = {},
     val onAutoSortChange: (Boolean) -> Unit = {},
+    val onTogglePinned: (Long) -> Unit = {},
 )
 
 
@@ -183,6 +185,7 @@ fun CategoriesScreen(
             onShowLinks = { actionsFor = null; actions.onShowLinks(selected.category.id) },
             onRename = { actionsFor = null; renaming = selected.category.id },
             onAddRule = { actionsFor = null; ruleCategory = selected.category.id; addingRule = true },
+            onTogglePinned = { actionsFor = null; actions.onTogglePinned(selected.category.id) },
             onDelete = { actionsFor = null; deleting = selected.category.id },
             onDismiss = { actionsFor = null },
         )

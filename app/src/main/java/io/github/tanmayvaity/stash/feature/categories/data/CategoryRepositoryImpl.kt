@@ -30,6 +30,10 @@ class CategoryRepositoryImpl @Inject constructor(
         dao.update(current.copy(colorIndex = colorIndex, colorArgb = colorArgb))
     }
 
+    override suspend fun setPinnedCategories(ids: Set<Long>) = dao.pinOnly(ids)
+
+    override suspend fun setPinned(id: Long, pinned: Boolean) = dao.setPinned(id, pinned)
+
     override suspend fun deleteCategory(id: Long) = dao.deleteById(id)
 
     override suspend fun findByName(name: String): Category? = dao.getByName(name.trim())?.toModel()

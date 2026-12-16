@@ -21,4 +21,6 @@ data class CategoryEntity(
     /** Sort order on the Categories screen and in filter chips. */
     val position: Int,
     @ColumnInfo(name = "created_at") val createdAt: Long,
+    /** Shown as a filter chip on the home screen. */
+    @ColumnInfo(defaultValue = "0") val pinned: Boolean = false,
 )

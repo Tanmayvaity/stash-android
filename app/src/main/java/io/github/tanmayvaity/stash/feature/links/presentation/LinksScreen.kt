@@ -3,6 +3,11 @@ package io.github.tanmayvaity.stash.feature.links.presentation
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import io.github.tanmayvaity.stash.feature.links.presentation.component.PinnedCategoriesSheet
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import io.github.tanmayvaity.stash.feature.links.presentation.component.CompactLinkRow
@@ -66,6 +71,7 @@ data class LinksActions(
     val onClearSelection: () -> Unit = {},
     val onDeleteSelected: () -> Unit = {},
     val onToggleLayout: () -> Unit = {},
+    val onPinnedChosen: (Set<Long>) -> Unit = {},
 )
 
 /** Navigation callbacks the app shell provides. */
@@ -148,6 +154,7 @@ fun LinksRoute(
             onClearSelection = viewModel::onClearSelection,
             onDeleteSelected = viewModel::onDeleteSelected,
             onToggleLayout = viewModel::onToggleLayout,
+            onPinnedChosen = viewModel::onPinnedChosen,
         ),
         contentPadding = contentPadding,
         modifier = modifier,
@@ -164,6 +171,17 @@ fun LinksScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     BackHandler(enabled = state.selecting, onBack = actions.onClearSelection)
+    var choosingPinned by rememberSaveable { mutableStateOf(false) }
+    if (choosingPinned) {
+        PinnedCategoriesSheet(
+            categories = state.categories,
+            onDone = { ids ->
+                choosingPinned = false
+                actions.onPinnedChosen(ids)
+            },
+            onDismiss = { choosingPinned = false },
+        )
+    }
     Box(modifier.fillMaxSize().padding(contentPadding)) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -214,6 +232,11 @@ fun LinksScreen(
                             onClick = { onFilterSelected(chip.categoryId) },
                             dot = chip.dot,
                         )
+                    }
+                    item(key = "choose") {
+                        FilledTonalIconButton(onClick = { choosingPinned = true }) {
+                            Icon(StashIcons.Pen, contentDescription = "Choose categories on home", modifier = Modifier.size(18.dp))
+                        }
                     }
                 }
             }
