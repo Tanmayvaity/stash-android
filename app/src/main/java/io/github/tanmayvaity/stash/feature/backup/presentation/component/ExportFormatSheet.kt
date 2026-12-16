@@ -33,12 +33,12 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import io.github.tanmayvaity.stash.core.designsystem.component.ScallopBadge
-import io.github.tanmayvaity.stash.core.designsystem.component.StashActionSheet
-import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
-import io.github.tanmayvaity.stash.core.designsystem.theme.CategoryColors
-import io.github.tanmayvaity.stash.core.designsystem.theme.CategoryPalette
-import io.github.tanmayvaity.stash.core.designsystem.theme.groupedShape
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.ScallopBadge
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.StashActionSheet
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.CategoryColors
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.CategoryPalette
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.groupedShape
 import io.github.tanmayvaity.stash.feature.backup.domain.model.ExportFormat
 
 private val ExportFormat.hint: String

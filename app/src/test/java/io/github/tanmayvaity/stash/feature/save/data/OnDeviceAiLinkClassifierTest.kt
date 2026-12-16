@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.save.data
 
-import io.github.tanmayvaity.stash.core.model.SiteRule
+import io.github.tanmayvaity.stash.core.domain.model.SiteRule
 import io.github.tanmayvaity.stash.feature.ai.domain.AiAvailability
 import io.github.tanmayvaity.stash.feature.save.domain.model.LinkToClassify
 import io.github.tanmayvaity.stash.feature.save.domain.model.MatchStrength

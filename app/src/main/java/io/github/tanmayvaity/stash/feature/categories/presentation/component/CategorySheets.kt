@@ -21,10 +21,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import io.github.tanmayvaity.stash.core.designsystem.component.StashActionSheet
-import io.github.tanmayvaity.stash.core.designsystem.component.StashFilterChip
-import io.github.tanmayvaity.stash.core.designsystem.theme.colors
-import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.StashActionSheet
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.StashFilterChip
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.colors
+import io.github.tanmayvaity.stash.core.domain.model.Category
 
 /** Bottom sheet that asks for a site and the category its links should always go to. */
 @OptIn(ExperimentalLayoutApi::class)

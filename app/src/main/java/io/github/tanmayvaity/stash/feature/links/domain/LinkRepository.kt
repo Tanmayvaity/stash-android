@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.links.domain
 
-import io.github.tanmayvaity.stash.core.model.Link
+import io.github.tanmayvaity.stash.core.domain.model.Link
 import kotlinx.coroutines.flow.Flow
 
 interface LinkRepository {

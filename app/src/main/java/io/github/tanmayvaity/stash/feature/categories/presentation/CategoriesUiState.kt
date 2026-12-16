@@ -1,7 +1,7 @@
 package io.github.tanmayvaity.stash.feature.categories.presentation
 
-import io.github.tanmayvaity.stash.core.model.Category
-import io.github.tanmayvaity.stash.core.model.SiteRule
+import io.github.tanmayvaity.stash.core.domain.model.Category
+import io.github.tanmayvaity.stash.core.domain.model.SiteRule
 import io.github.tanmayvaity.stash.feature.categories.domain.model.CategoryWithCount
 
 data class CategoriesUiState(

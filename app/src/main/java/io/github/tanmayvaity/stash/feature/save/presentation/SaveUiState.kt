@@ -1,7 +1,7 @@
 package io.github.tanmayvaity.stash.feature.save.presentation
 
-import io.github.tanmayvaity.stash.core.designsystem.theme.UNSORTED_LABEL
-import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.UNSORTED_LABEL
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.save.domain.model.MatchStrength
 
 enum class LookupStatus { Empty, Loading, Ready, Invalid }

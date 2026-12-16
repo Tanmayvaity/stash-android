@@ -14,7 +14,10 @@ Code is grouped by feature first, then by layer:
 
 ```
 io.github.tanmayvaity.stash
-├── core/            shared code: designsystem, database, model (shared domain models), common, DI
+├── core/            shared code, split by layer like a feature
+│   ├── domain/      shared models (model/) and coroutine qualifiers (coroutines/); pure Kotlin
+│   ├── data/        Room database (database/: DAOs, entities, DI) and app-wide DI modules (di/)
+│   └── presentation/ design system (designsystem/) and platform helpers (platform/)
 └── feature/<name>/
     ├── domain/      models, repository interfaces, use cases (pure Kotlin, no Android imports)
     ├── data/        repository implementations, DAOs/DataStore mapping, DI modules
@@ -26,11 +29,11 @@ Rules:
 - ViewModels talk to use cases, not to repositories or DAOs directly.
 - Screens get state from the ViewModel as an immutable `UiState` and send events back as lambdas.
 - Dependency injection is split: no single app-wide Hilt module. Each feature binds its own
-  dependencies in `feature/<name>/data/di`, and shared infrastructure lives in `core/*/di`.
+  dependencies in `feature/<name>/data/di`, and shared infrastructure lives in `core/data/di` and `core/data/database/di`.
 
 ## UI
 The UI must match the Android row of the design mockup (Material 3 Expressive, monochrome base,
-pastel category colours, Roboto Flex). Reuse the components in `core/designsystem`.
+pastel category colours, Roboto Flex). Reuse the components in `core/presentation/designsystem`.
 
 ## Testing
 There is no physical device. Every change must keep these green:

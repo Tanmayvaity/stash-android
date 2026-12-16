@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.save.data
 
-import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.ai.domain.AiAvailability
 import io.github.tanmayvaity.stash.feature.ai.domain.OnDeviceModel
 import io.github.tanmayvaity.stash.feature.save.domain.CategoryPrompt

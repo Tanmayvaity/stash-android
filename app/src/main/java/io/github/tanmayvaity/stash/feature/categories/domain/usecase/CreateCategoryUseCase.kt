@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.categories.domain.usecase
 
-import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject

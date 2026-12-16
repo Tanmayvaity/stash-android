@@ -7,7 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.tanmayvaity.stash.core.designsystem.theme.StashTheme
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.StashTheme
 import io.github.tanmayvaity.stash.feature.save.domain.model.MatchStrength
 import io.github.tanmayvaity.stash.testing.TestData.ai
 import io.github.tanmayvaity.stash.testing.TestData.dev

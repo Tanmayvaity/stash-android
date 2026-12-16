@@ -12,8 +12,8 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.tanmayvaity.stash.core.designsystem.theme.StashTheme
-import io.github.tanmayvaity.stash.core.model.SiteRule
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.StashTheme
+import io.github.tanmayvaity.stash.core.domain.model.SiteRule
 import io.github.tanmayvaity.stash.feature.categories.domain.model.CategoryWithCount
 import io.github.tanmayvaity.stash.testing.TestData.ai
 import io.github.tanmayvaity.stash.testing.TestData.dev

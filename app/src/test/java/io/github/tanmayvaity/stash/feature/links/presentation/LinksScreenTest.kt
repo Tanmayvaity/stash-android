@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.tanmayvaity.stash.core.designsystem.theme.StashTheme
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.StashTheme
 import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
 import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareLinkSheetContent
 import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareTarget

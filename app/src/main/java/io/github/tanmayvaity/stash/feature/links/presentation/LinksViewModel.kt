@@ -3,9 +3,9 @@ package io.github.tanmayvaity.stash.feature.links.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.tanmayvaity.stash.core.designsystem.theme.colors
-import io.github.tanmayvaity.stash.core.model.Category
-import io.github.tanmayvaity.stash.core.model.Link
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.colors
+import io.github.tanmayvaity.stash.core.domain.model.Category
+import io.github.tanmayvaity.stash.core.domain.model.Link
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.DeleteLinksUseCase
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.RestoreLinksUseCase
 import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
@@ -13,7 +13,7 @@ import io.github.tanmayvaity.stash.feature.links.domain.LinkFilterSelection
 import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
 import io.github.tanmayvaity.stash.feature.links.domain.model.LinkFilter
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.ObserveLinkGroupsUseCase
-import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.FormatLinkTextUseCase
 import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareTarget
 import kotlinx.coroutines.channels.Channel

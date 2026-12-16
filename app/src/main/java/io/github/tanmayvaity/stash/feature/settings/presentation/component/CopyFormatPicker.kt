@@ -22,7 +22,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 
 private val CopyFormat.label: String
     get() = when (this) {

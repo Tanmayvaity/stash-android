@@ -1,10 +1,10 @@
 package io.github.tanmayvaity.stash.feature.links.data
 
 import android.database.sqlite.SQLiteConstraintException
-import io.github.tanmayvaity.stash.core.database.dao.LinkDao
-import io.github.tanmayvaity.stash.core.database.entity.LinkEntity
-import io.github.tanmayvaity.stash.core.database.toModel
-import io.github.tanmayvaity.stash.core.model.Link
+import io.github.tanmayvaity.stash.core.data.database.dao.LinkDao
+import io.github.tanmayvaity.stash.core.data.database.entity.LinkEntity
+import io.github.tanmayvaity.stash.core.data.database.toModel
+import io.github.tanmayvaity.stash.core.domain.model.Link
 import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

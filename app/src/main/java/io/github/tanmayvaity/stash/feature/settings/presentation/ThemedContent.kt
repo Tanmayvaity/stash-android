@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.tanmayvaity.stash.core.designsystem.theme.StashTheme
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.StashTheme
 import io.github.tanmayvaity.stash.feature.settings.domain.Appearance
 import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
 import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode

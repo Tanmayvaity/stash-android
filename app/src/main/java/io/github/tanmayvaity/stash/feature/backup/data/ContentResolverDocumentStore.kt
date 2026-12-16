@@ -3,7 +3,7 @@ package io.github.tanmayvaity.stash.feature.backup.data
 import android.content.Context
 import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
-import io.github.tanmayvaity.stash.core.common.di.IoDispatcher
+import io.github.tanmayvaity.stash.core.domain.coroutines.IoDispatcher
 import io.github.tanmayvaity.stash.feature.backup.domain.DocumentStore
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext

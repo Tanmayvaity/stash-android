@@ -1,9 +1,9 @@
 package io.github.tanmayvaity.stash.feature.backup.data
 
 import androidx.room.withTransaction
-import io.github.tanmayvaity.stash.core.database.StashDatabase
-import io.github.tanmayvaity.stash.core.database.entity.CategoryEntity
-import io.github.tanmayvaity.stash.core.database.entity.LinkEntity
+import io.github.tanmayvaity.stash.core.data.database.StashDatabase
+import io.github.tanmayvaity.stash.core.data.database.entity.CategoryEntity
+import io.github.tanmayvaity.stash.core.data.database.entity.LinkEntity
 import io.github.tanmayvaity.stash.feature.backup.domain.BackupRepository
 import io.github.tanmayvaity.stash.feature.backup.domain.model.PortableLink
 import kotlinx.coroutines.flow.first

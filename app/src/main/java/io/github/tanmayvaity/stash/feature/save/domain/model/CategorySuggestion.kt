@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.save.domain.model
 
-import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.domain.model.Category
 
 enum class MatchStrength { Strong, Weak }
 

@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.save.data
 
-import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.categories.domain.SiteRuleRepository
 import io.github.tanmayvaity.stash.feature.save.domain.LinkClassifier
 import io.github.tanmayvaity.stash.feature.save.domain.model.CategorySuggestion

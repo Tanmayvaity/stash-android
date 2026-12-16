@@ -27,9 +27,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.tanmayvaity.stash.core.designsystem.component.ScallopBadge
-import io.github.tanmayvaity.stash.core.designsystem.icon.CategoryIcons
-import io.github.tanmayvaity.stash.core.designsystem.theme.colors
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.ScallopBadge
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.CategoryIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.colors
 import io.github.tanmayvaity.stash.feature.categories.domain.model.CategoryWithCount
 import io.github.tanmayvaity.stash.feature.categories.presentation.countLabel
 

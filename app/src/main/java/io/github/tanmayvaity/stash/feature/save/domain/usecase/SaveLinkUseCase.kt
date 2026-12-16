@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.save.domain.usecase
 
-import io.github.tanmayvaity.stash.core.model.Link
+import io.github.tanmayvaity.stash.core.domain.model.Link
 import io.github.tanmayvaity.stash.feature.save.domain.SaveRepository
 import io.github.tanmayvaity.stash.feature.save.domain.model.NewLink
 import javax.inject.Inject

@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.categories.domain
 
-import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.categories.domain.model.CategoryWithCount
 import kotlinx.coroutines.flow.Flow
 

@@ -17,9 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.github.tanmayvaity.stash.core.designsystem.component.ScallopBadge
-import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
-import io.github.tanmayvaity.stash.core.designsystem.theme.ScallopSpec
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.ScallopBadge
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.ScallopSpec
 
 /** Black banner telling the user auto-sort is on, with a shortcut to manage categories. */
 @Composable

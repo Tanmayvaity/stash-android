@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.links.domain.usecase
 
-import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 import javax.inject.Inject
 
 /**

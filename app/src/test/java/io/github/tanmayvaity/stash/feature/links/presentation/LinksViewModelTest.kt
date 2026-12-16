@@ -17,7 +17,7 @@ import io.github.tanmayvaity.stash.feature.save.domain.SaveRepository
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.FindNewClipboardLinkUseCase
 import io.github.tanmayvaity.stash.feature.save.domain.usecase.ParseLinkUseCase
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
-import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 import io.mockk.coEvery
 import io.mockk.mockk
 import io.github.tanmayvaity.stash.testing.FakeLinkRepository

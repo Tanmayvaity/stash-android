@@ -22,7 +22,7 @@ import io.github.tanmayvaity.stash.MainActivity
 import io.github.tanmayvaity.stash.feature.settings.domain.usecase.ObserveAppearanceUseCase
 import io.github.tanmayvaity.stash.feature.settings.presentation.setThemedContent
 import javax.inject.Inject
-import io.github.tanmayvaity.stash.core.designsystem.component.SheetHandle
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.SheetHandle
 import kotlinx.coroutines.launch
 
 /**

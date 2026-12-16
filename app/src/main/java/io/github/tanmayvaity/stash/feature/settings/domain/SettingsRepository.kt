@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.settings.domain
 
-import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 import kotlinx.coroutines.flow.Flow
 
 interface SettingsRepository {

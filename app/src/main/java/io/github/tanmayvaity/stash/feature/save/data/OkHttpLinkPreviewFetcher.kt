@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.save.data
 
-import io.github.tanmayvaity.stash.core.common.di.IoDispatcher
+import io.github.tanmayvaity.stash.core.domain.coroutines.IoDispatcher
 import io.github.tanmayvaity.stash.feature.save.domain.LinkPreviewFetcher
 import io.github.tanmayvaity.stash.feature.save.domain.model.LinkPreview
 import kotlinx.coroutines.CoroutineDispatcher

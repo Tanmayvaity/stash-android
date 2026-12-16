@@ -26,10 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.tanmayvaity.stash.core.designsystem.component.ScallopBadge
-import io.github.tanmayvaity.stash.core.designsystem.icon.CategoryIcons
-import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
-import io.github.tanmayvaity.stash.core.designsystem.theme.colors
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.ScallopBadge
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.CategoryIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.colors
 import io.github.tanmayvaity.stash.feature.save.presentation.SuggestionUi
 
 /**

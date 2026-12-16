@@ -19,8 +19,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.tanmayvaity.stash.core.designsystem.component.StashSwitch
-import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.StashSwitch
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
 
 /** "Auto-sort new links" switch card at the top of Categories. */
 @Composable

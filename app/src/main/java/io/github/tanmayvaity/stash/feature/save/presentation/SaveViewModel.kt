@@ -6,7 +6,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.tanmayvaity.stash.core.designsystem.theme.UNSORTED_LABEL
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.UNSORTED_LABEL
 import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryResult
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryUseCase

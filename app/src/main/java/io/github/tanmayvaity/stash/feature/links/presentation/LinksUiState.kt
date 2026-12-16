@@ -1,7 +1,7 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
 import androidx.compose.ui.graphics.Color
-import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
 
 data class LinksUiState(

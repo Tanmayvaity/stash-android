@@ -15,7 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
 
 /**
  * Takes the search bar's place while links are being selected: close, how many are ticked,

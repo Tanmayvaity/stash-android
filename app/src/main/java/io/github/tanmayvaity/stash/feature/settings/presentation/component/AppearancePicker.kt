@@ -17,7 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.luminance
-import io.github.tanmayvaity.stash.core.designsystem.theme.stashColorScheme
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.stashColorScheme
 import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -45,7 +45,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
 import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 
 private val ThemeMode.label: String

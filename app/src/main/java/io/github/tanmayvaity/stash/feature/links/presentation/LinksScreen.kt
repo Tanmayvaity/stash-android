@@ -23,9 +23,9 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
-import io.github.tanmayvaity.stash.core.common.platform.ExternalActions
-import io.github.tanmayvaity.stash.core.designsystem.util.LocalSnackbarHostState
-import io.github.tanmayvaity.stash.core.designsystem.util.copyText
+import io.github.tanmayvaity.stash.core.presentation.platform.ExternalActions
+import io.github.tanmayvaity.stash.core.presentation.designsystem.util.LocalSnackbarHostState
+import io.github.tanmayvaity.stash.core.presentation.designsystem.util.copyText
 import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareLinkSheet
 import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareTarget
 import kotlinx.coroutines.launch
@@ -37,10 +37,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.tanmayvaity.stash.core.designsystem.component.StashExtendedFab
-import io.github.tanmayvaity.stash.core.designsystem.component.StashFilterChip
-import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
-import io.github.tanmayvaity.stash.core.designsystem.theme.groupedShape
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.StashExtendedFab
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.StashFilterChip
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.groupedShape
 import io.github.tanmayvaity.stash.feature.links.presentation.component.AutoSortBanner
 import io.github.tanmayvaity.stash.feature.links.presentation.component.LinkCard
 import io.github.tanmayvaity.stash.feature.links.presentation.component.LinksSearchBar

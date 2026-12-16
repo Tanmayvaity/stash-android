@@ -1,10 +1,10 @@
 package io.github.tanmayvaity.stash.feature.categories.data
 
-import io.github.tanmayvaity.stash.core.database.dao.SiteRuleDao
-import io.github.tanmayvaity.stash.core.database.entity.SiteRuleEntity
-import io.github.tanmayvaity.stash.core.database.entity.SiteRuleWithCategory
-import io.github.tanmayvaity.stash.core.database.toModel
-import io.github.tanmayvaity.stash.core.model.SiteRule
+import io.github.tanmayvaity.stash.core.data.database.dao.SiteRuleDao
+import io.github.tanmayvaity.stash.core.data.database.entity.SiteRuleEntity
+import io.github.tanmayvaity.stash.core.data.database.entity.SiteRuleWithCategory
+import io.github.tanmayvaity.stash.core.data.database.toModel
+import io.github.tanmayvaity.stash.core.domain.model.SiteRule
 import io.github.tanmayvaity.stash.feature.categories.domain.SiteRuleRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first

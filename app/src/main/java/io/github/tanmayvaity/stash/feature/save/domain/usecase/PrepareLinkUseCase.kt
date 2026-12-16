@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.save.domain.usecase
 
-import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.save.domain.LinkClassifier
 import io.github.tanmayvaity.stash.feature.save.domain.LinkPreviewFetcher
 import io.github.tanmayvaity.stash.feature.save.domain.SaveRepository
@@ -8,7 +8,7 @@ import io.github.tanmayvaity.stash.feature.save.domain.model.CategorySuggestion
 import io.github.tanmayvaity.stash.feature.save.domain.model.LinkPreview
 import io.github.tanmayvaity.stash.feature.save.domain.model.LinkToClassify
 import io.github.tanmayvaity.stash.feature.save.domain.model.ParsedLink
-import io.github.tanmayvaity.stash.core.model.Link
+import io.github.tanmayvaity.stash.core.domain.model.Link
 import javax.inject.Inject
 
 /** Options that come from Settings. */

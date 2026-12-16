@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.settings.domain
 
-import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 
 /** Everything the user can switch in Settings, with the mockup's defaults. */
 data class UserSettings(

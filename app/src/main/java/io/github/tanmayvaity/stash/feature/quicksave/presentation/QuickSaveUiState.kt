@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.quicksave.presentation
 
-import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.domain.model.Category
 
 sealed interface QuickSaveStage {
     data object Sorting : QuickSaveStage

@@ -24,12 +24,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.tanmayvaity.stash.core.designsystem.component.OutlinedPillButton
-import io.github.tanmayvaity.stash.core.designsystem.component.ScallopBadge
-import io.github.tanmayvaity.stash.core.designsystem.component.SheetHandle
-import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
-import io.github.tanmayvaity.stash.core.designsystem.theme.ScallopSpec
-import io.github.tanmayvaity.stash.core.designsystem.theme.colors
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.OutlinedPillButton
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.ScallopBadge
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.SheetHandle
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.ScallopSpec
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.colors
 import io.github.tanmayvaity.stash.feature.links.presentation.LinkItemUi
 
 /** Where a link can be sent from the share sheet. */

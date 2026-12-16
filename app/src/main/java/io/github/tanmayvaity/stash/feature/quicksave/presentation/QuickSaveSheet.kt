@@ -36,15 +36,15 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.github.tanmayvaity.stash.core.designsystem.component.CategoryTag
-import io.github.tanmayvaity.stash.core.designsystem.component.PillButton
-import io.github.tanmayvaity.stash.core.designsystem.component.ScallopBadge
-import io.github.tanmayvaity.stash.core.designsystem.component.StashFilterChip
-import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
-import io.github.tanmayvaity.stash.core.designsystem.theme.ScallopSpec
-import io.github.tanmayvaity.stash.core.designsystem.theme.UNSORTED_LABEL
-import io.github.tanmayvaity.stash.core.designsystem.theme.colors
-import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.CategoryTag
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.PillButton
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.ScallopBadge
+import io.github.tanmayvaity.stash.core.presentation.designsystem.component.StashFilterChip
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.ScallopSpec
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.UNSORTED_LABEL
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.colors
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.links.presentation.LinkItemUi
 import io.github.tanmayvaity.stash.feature.links.presentation.component.LinkPreviewRow
 

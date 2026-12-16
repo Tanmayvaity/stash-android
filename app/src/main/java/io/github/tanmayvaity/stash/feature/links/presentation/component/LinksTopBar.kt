@@ -24,7 +24,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
 
 /** Pill search field with the settings avatar on the right. */
 @Composable

@@ -1,7 +1,7 @@
 package io.github.tanmayvaity.stash.feature.settings.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import io.github.tanmayvaity.stash.core.model.CopyFormat
+import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
 import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle

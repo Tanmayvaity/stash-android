@@ -1,7 +1,7 @@
 package io.github.tanmayvaity.stash.testing
 
-import io.github.tanmayvaity.stash.core.model.Category
-import io.github.tanmayvaity.stash.core.model.Link
+import io.github.tanmayvaity.stash.core.domain.model.Category
+import io.github.tanmayvaity.stash.core.domain.model.Link
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId

@@ -3,8 +3,8 @@ package io.github.tanmayvaity.stash.feature.backup.data
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.tanmayvaity.stash.core.database.SeedCallback
-import io.github.tanmayvaity.stash.core.database.StashDatabase
+import io.github.tanmayvaity.stash.core.data.database.SeedCallback
+import io.github.tanmayvaity.stash.core.data.database.StashDatabase
 import io.github.tanmayvaity.stash.feature.backup.domain.model.PortableLink
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

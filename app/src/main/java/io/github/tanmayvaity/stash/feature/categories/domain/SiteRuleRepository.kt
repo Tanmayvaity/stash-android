@@ -1,6 +1,6 @@
 package io.github.tanmayvaity.stash.feature.categories.domain
 
-import io.github.tanmayvaity.stash.core.model.SiteRule
+import io.github.tanmayvaity.stash.core.domain.model.SiteRule
 import kotlinx.coroutines.flow.Flow
 
 interface SiteRuleRepository {

@@ -1,9 +1,9 @@
 package io.github.tanmayvaity.stash.feature.categories.data
 
-import io.github.tanmayvaity.stash.core.database.dao.CategoryDao
-import io.github.tanmayvaity.stash.core.database.entity.CategoryEntity
-import io.github.tanmayvaity.stash.core.database.toModel
-import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.data.database.dao.CategoryDao
+import io.github.tanmayvaity.stash.core.data.database.entity.CategoryEntity
+import io.github.tanmayvaity.stash.core.data.database.toModel
+import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
 import io.github.tanmayvaity.stash.feature.categories.domain.model.CategoryWithCount
 import kotlinx.coroutines.flow.Flow

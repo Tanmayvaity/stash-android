@@ -1,9 +1,9 @@
 package io.github.tanmayvaity.stash.feature.save.data
 
-import io.github.tanmayvaity.stash.core.database.dao.LinkDao
-import io.github.tanmayvaity.stash.core.database.entity.LinkEntity
-import io.github.tanmayvaity.stash.core.database.toModel
-import io.github.tanmayvaity.stash.core.model.Link
+import io.github.tanmayvaity.stash.core.data.database.dao.LinkDao
+import io.github.tanmayvaity.stash.core.data.database.entity.LinkEntity
+import io.github.tanmayvaity.stash.core.data.database.toModel
+import io.github.tanmayvaity.stash.core.domain.model.Link
 import io.github.tanmayvaity.stash.feature.save.domain.SaveRepository
 import io.github.tanmayvaity.stash.feature.save.domain.model.NewLink
 import java.time.Clock
