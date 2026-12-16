@@ -5,6 +5,7 @@ import io.github.tanmayvaity.stash.feature.backup.domain.model.PortableLink
 import io.github.tanmayvaity.stash.feature.backup.domain.usecase.BackupFormats
 import io.github.tanmayvaity.stash.feature.backup.domain.usecase.ImportLinksUseCase
 import io.github.tanmayvaity.stash.feature.backup.domain.usecase.ImportResult
+import io.github.tanmayvaity.stash.feature.backup.domain.usecase.MAX_IMPORT_BYTES
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -24,8 +25,14 @@ class ImportLinksUseCaseTest {
     }
 
     private class FakeDocuments(private val text: String?) : DocumentStore {
+        var maxBytes: Long? = null
         override suspend fun write(uri: String, text: String) = Unit
-        override suspend fun read(uri: String): String = text ?: throw IOException("gone")
+        override suspend fun read(uri: String, maxBytes: Long): String {
+            this.maxBytes = maxBytes
+            val t = text ?: throw IOException("gone")
+            if (t.length > maxBytes) throw DocumentTooLargeException(maxBytes)
+            return t
+        }
     }
 
     private fun useCase(text: String?, repo: FakeBackup = FakeBackup()) = ImportLinksUseCase(repo, FakeDocuments(text))
@@ -74,5 +81,27 @@ class ImportLinksUseCaseTest {
         assertEquals(ImportResult.Done(ImportSummary(1, 0, 0)), result)
         assertEquals(listOf(PortableLink("https://tool.dev", "Tool", category = "Dev")), repo.received)
         assertEquals(true, repo.createCategories)
+    }
+
+    @Test
+    fun hugeFilesAreRefusedBeforeReading() = runTest {
+        val docs = FakeDocuments("x".repeat((MAX_IMPORT_BYTES + 1).toInt()))
+        assertEquals(ImportResult.TooLarge, ImportLinksUseCase(FakeBackup(), docs)("content://x"))
+        assertEquals(10L * 1024 * 1024, docs.maxBytes)
+    }
+
+    @Test
+    fun binaryFilesAreNotLinksFiles() = runTest {
+        val png = "\u0089PNG\r\n\u001A\n\u0000\u0000\u0000\rIHDR" + "\uFFFD".repeat(200)
+        assertEquals(ImportResult.NotALinksFile, useCase(png)("content://x"))
+        assertEquals(ImportResult.NotALinksFile, useCase("\uFFFD\uFFFDab\uFFFD\uFFFD\uFFFD")("content://x"))
+    }
+
+    @Test
+    fun hugeTitlesAndDescriptionsAreCapped() = runTest {
+        val repo = FakeBackup()
+        useCase("url,title,description\nhttps://a.dev,${"t".repeat(5_000)},${"d".repeat(5_000)}\n", repo)("content://x")
+        assertEquals(300, repo.received.single().title.length)
+        assertEquals(1_000, repo.received.single().description?.length)
     }
 }

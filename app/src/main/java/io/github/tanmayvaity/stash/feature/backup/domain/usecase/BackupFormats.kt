@@ -57,9 +57,10 @@ internal object BackupFormats {
         val rows = parseCsv(text).filter { row -> row.any { it.isNotBlank() } }
         if (rows.isEmpty()) return emptyList()
         val header = rows.first().map { it.trim().lowercase() }
-        val hasHeader = "url" in header
+        val urlHeader = URL_HEADERS.firstOrNull { it in header }
+        val hasHeader = urlHeader != null
         val index = { name: String, fallback: Int -> if (hasHeader) header.indexOf(name) else fallback }
-        val urlAt = index("url", 0)
+        val urlAt = index(urlHeader ?: "url", 0)
         val titleAt = index("title", 1)
         val descriptionAt = index("description", -1)
         val categoryAt = index("category", -1)
@@ -78,6 +79,9 @@ internal object BackupFormats {
             )
         }
     }
+
+    /** Column names that hold the link, in order of preference. */
+    private val URL_HEADERS = listOf("url", "link", "href", "address")
 
     private fun String.csvEscape(): String =
         if (any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"${replace("\"", "\"\"")}\"" else this
@@ -185,6 +189,7 @@ internal object BackupFormats {
     }
 
     private val MARKDOWN_LINK = Regex("""\[((?:\\.|[^\]\\])*)]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)""")
+    private val MARKDOWN_IMAGE = Regex("""!\[(?:\\.|[^\]\\])*]\(\s*<?[^)\s>]+>?(?:\s+"[^"]*")?\s*\)""")
     private val BARE_URL = Regex("""https?://[^\s<>()\[\]]+""", RegexOption.IGNORE_CASE)
     private val HEADING = Regex("""^(#{1,6})\s+(.*?)\s*#*\s*$""")
 
@@ -198,13 +203,14 @@ internal object BackupFormats {
         var category: String? = null
         val links = mutableListOf<PortableLink>()
         text.lineSequence().forEach { raw ->
-            val line = raw.trim()
-            HEADING.find(line)?.let { m ->
+            HEADING.find(raw.trim())?.let { m ->
                 if (m.groupValues[1].length >= 2) {
                     category = m.groupValues[2].trim().takeUnless { it.isEmpty() || it.equals(UNSORTED_HEADING, true) }
                 }
                 return@forEach
             }
+            // ![alt](src) is an embedded image, not a saved link; drop it before looking for links.
+            val line = MARKDOWN_IMAGE.replace(raw.trim(), " ").trim()
             val matches = MARKDOWN_LINK.findAll(line).toList()
             if (matches.isNotEmpty()) {
                 // Bare or <angle-bracket> URLs next to the [title](url) links count too.

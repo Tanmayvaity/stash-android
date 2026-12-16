@@ -41,6 +41,8 @@ class BackupViewModel @Inject constructor(
             is ImportResult.Done -> result.summary.message
             ImportResult.NothingFound -> "No links found in that file"
             ImportResult.Unreadable -> "Couldn't read that file"
+            ImportResult.TooLarge -> "That file is too big to be a links file"
+            ImportResult.NotALinksFile -> "That isn't a links file"
         }
     }
 

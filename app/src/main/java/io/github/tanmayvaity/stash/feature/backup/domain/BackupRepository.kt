@@ -1,6 +1,7 @@
 package io.github.tanmayvaity.stash.feature.backup.domain
 
 import io.github.tanmayvaity.stash.feature.backup.domain.model.PortableLink
+import java.io.IOException
 
 interface BackupRepository {
     /** Every saved link with its category name, newest first. */
@@ -18,5 +19,9 @@ interface BackupRepository {
 interface DocumentStore {
     suspend fun write(uri: String, text: String)
 
-    suspend fun read(uri: String): String
+    /** Reads the document as text; throws [DocumentTooLargeException] if it is over [maxBytes]. */
+    suspend fun read(uri: String, maxBytes: Long): String
 }
+
+/** The picked document is bigger than the caller allows, so it was not read into memory. */
+class DocumentTooLargeException(val maxBytes: Long) : IOException("Document is larger than $maxBytes bytes")

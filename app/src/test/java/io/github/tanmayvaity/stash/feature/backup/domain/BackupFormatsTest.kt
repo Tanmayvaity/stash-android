@@ -116,4 +116,30 @@ class BackupFormatsTest {
         assertEquals("great book", parsed[1].description)
         assertEquals("Refactoring UI", parsed[1].title)
     }
+
+    @Test
+    fun markdownSkipsEmbeddedImages() {
+        val md = """
+            ## Design
+            - ![screenshot](https://site.com/shot.png)
+            - [Material 3](https://m3.material.io) — the guidelines ![icon](https://m3.material.io/icon.svg)
+            [![badge](https://img.shields.io/b.svg)](https://github.com/a/b)
+            https://plain.dev
+        """.trimIndent()
+        val links = BackupFormats.fromMarkdown(md)
+        assertEquals(
+            listOf("https://m3.material.io", "https://github.com/a/b", "https://plain.dev"),
+            links.map { it.url },
+        )
+        assertEquals("Design", links.first().category)
+    }
+
+    @Test
+    fun csvAcceptsOtherNamesForTheLinkColumn() {
+        listOf("link", "HREF", "Address").forEach { name ->
+            val csv = "image,$name,title\nhttps://cdn.dev/pic.jpg,https://a.dev,A\n"
+            assertEquals(listOf("https://a.dev"), BackupFormats.fromCsv(csv).map { it.url })
+            assertEquals("A", BackupFormats.fromCsv(csv).single().title)
+        }
+    }
 }
