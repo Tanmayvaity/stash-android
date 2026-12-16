@@ -3,6 +3,7 @@ package io.github.tanmayvaity.stash.navigation
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import io.github.tanmayvaity.stash.core.designsystem.util.DismissableSnackbar
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -47,7 +48,7 @@ fun StashApp(
             snackbarHost = {
                 // Keep confirmations clear of the Save link button on the links screen.
                 val lift = if (currentTab == TopLevelDestination.Links) 80.dp else 0.dp
-                SnackbarHost(snackbars, Modifier.padding(bottom = lift))
+                SnackbarHost(snackbars, Modifier.padding(bottom = lift)) { data -> DismissableSnackbar(data) }
             },
             bottomBar = {
                 if (currentTab != null) {
