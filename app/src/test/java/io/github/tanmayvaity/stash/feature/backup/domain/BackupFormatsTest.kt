@@ -135,11 +135,12 @@ class BackupFormatsTest {
     }
 
     @Test
-    fun csvAcceptsOtherNamesForTheLinkColumn() {
+    fun csvPutsNamedLinkColumnsFirst() {
         listOf("link", "HREF", "Address").forEach { name ->
             val csv = "image,$name,title\nhttps://cdn.dev/pic.jpg,https://a.dev,A\n"
-            assertEquals(listOf("https://a.dev"), BackupFormats.fromCsv(csv).map { it.url })
-            assertEquals("A", BackupFormats.fromCsv(csv).single().title)
+            val links = BackupFormats.fromCsv(csv)
+            assertEquals(listOf("https://a.dev", "https://cdn.dev/pic.jpg"), links.map { it.url })
+            assertEquals(listOf("A", "A"), links.map { it.title })
         }
     }
 
@@ -152,13 +153,29 @@ class BackupFormatsTest {
     }
 
     @Test
-    fun csvPrefersPageLinksOverImagesWhenTheHeaderIsUnknown() {
+    fun csvKeepsEveryLinkInARowIncludingImages() {
         val csv = "picture,page,label\n" +
             "https://cdn.dev/cat.jpg,https://a.dev,Cats\n" +
             "https://cdn.dev/dog.png?w=200,https://b.dev,Dogs\n"
         val links = BackupFormats.fromCsv(csv)
-        assertEquals(listOf("https://a.dev", "https://b.dev"), links.map { it.url })
-        assertEquals(listOf("Cats", "Dogs"), links.map { it.title })
+        assertEquals(
+            listOf("https://cdn.dev/cat.jpg", "https://a.dev", "https://cdn.dev/dog.png?w=200", "https://b.dev"),
+            links.map { it.url },
+        )
+        assertEquals(listOf("Cats", "Cats", "Dogs", "Dogs"), links.map { it.title })
+    }
+
+    @Test
+    fun csvKeepsRowDetailsOnEveryLinkAndSkipsTextThatOnlyMentionsALink() {
+        val csv = "url,mirror,title,description,category\n" +
+            "https://a.dev,https://mirror.a.dev,A,see https://a.dev for more,Dev\n"
+        val links = BackupFormats.fromCsv(csv)
+        assertEquals(listOf("https://a.dev", "https://mirror.a.dev"), links.map { it.url })
+        links.forEach {
+            assertEquals("A", it.title)
+            assertEquals("see https://a.dev for more", it.description)
+            assertEquals("Dev", it.category)
+        }
     }
 
     @Test
@@ -170,8 +187,11 @@ class BackupFormatsTest {
     }
 
     @Test
-    fun csvOfOnlyImagesStillImportsThem() {
+    fun csvOfOnlyImagesImportsThemAll() {
         val csv = "https://cdn.dev/a.png,https://cdn.dev/a-large.png\nhttps://cdn.dev/b.png,https://cdn.dev/b-large.png\n"
-        assertEquals(listOf("https://cdn.dev/a.png", "https://cdn.dev/b.png"), BackupFormats.fromCsv(csv).map { it.url })
+        assertEquals(
+            listOf("https://cdn.dev/a.png", "https://cdn.dev/a-large.png", "https://cdn.dev/b.png", "https://cdn.dev/b-large.png"),
+            BackupFormats.fromCsv(csv).map { it.url },
+        )
     }
 }

@@ -54,99 +54,55 @@ internal object BackupFormats {
     }
 
     /**
-     * Reads links from a CSV file. The link column is the one the header calls url, link, href or
-     * address; failing that, the column whose cells are mostly web links that aren't images or
-     * other media. The first row counts as a header unless it already holds a link there.
+     * Reads links from a CSV file. Every cell that is a web link becomes a link, so a row with a
+     * page link and an image link saves both. The first row is a header unless it holds a link.
+     * Title comes from a title or name column, else the row's first plain-text cell; description,
+     * category, tags and saved_at columns (by header name) apply to every link in the row.
      */
     fun fromCsv(text: String): List<PortableLink> {
         val rows = parseCsv(text).filter { row -> row.any { it.isNotBlank() } }
         if (rows.isEmpty()) return emptyList()
-        val header = rows.first().map { it.trim().lowercase() }
-        val named = URL_HEADERS.firstNotNullOfOrNull { name -> header.indexOf(name).takeIf { it >= 0 } }
-        val urlAt: Int
-        val hasHeader: Boolean
-        if (named != null) {
-            urlAt = named
-            hasHeader = true
-        } else {
-            val detected = linkColumnByContents(rows)
-            urlAt = detected ?: 0
-            hasHeader = detected != null && !rows.first().getOrNull(detected).orEmpty().trim().isWebUrl()
-        }
-        val body = rows.drop(if (hasHeader) 1 else 0)
-        val index = { name: String -> if (hasHeader) header.indexOf(name) else -1 }
+        val hasHeader = rows.first().none { it.trim().isWebUrl() }
+        val header = if (hasHeader) rows.first().map { it.trim().lowercase() } else emptyList()
+        val index = { name: String -> header.indexOf(name) }
+        val titleAt = TITLE_HEADERS.map(index).firstOrNull { it >= 0 } ?: -1
         val descriptionAt = index("description")
         val categoryAt = index("category")
         val tagsAt = index("tags")
         val savedAt = index("saved_at")
-        val titleAt = TITLE_HEADERS.firstNotNullOfOrNull { n -> index(n).takeIf { it >= 0 } }
-            ?: textColumn(body, exclude = setOf(urlAt, descriptionAt, categoryAt, tagsAt, savedAt))
-            ?: -1
-        return body.mapNotNull { row ->
+        val metaColumns = setOf(titleAt, descriptionAt, categoryAt, tagsAt, savedAt) - (-1)
+        // Named link columns (url, link, …) come first in each row, then the rest left to right.
+        val named = URL_HEADERS.map(index).filter { it >= 0 }
+        return rows.drop(if (hasHeader) 1 else 0).flatMap { row ->
             fun col(i: Int) = row.getOrNull(i)?.trim()?.ifEmpty { null }
-            val url = col(urlAt) ?: return@mapNotNull null
-            PortableLink(
-                url = url,
-                title = col(titleAt) ?: url,
-                description = col(descriptionAt),
-                category = col(categoryAt),
-                tags = col(tagsAt)?.split(Regex("[\\s,]+"))?.filter { it.isNotBlank() }.orEmpty(),
-                savedAt = col(savedAt)?.let(::parseInstant),
-            )
-        }
-    }
-
-    /**
-     * Scores each column over a sample of rows: the share of cells that are web links, less the
-     * share that point at images or other media. Needs at least half the cells to be links; ties
-     * go to the leftmost column. Null when no column qualifies.
-     */
-    private fun linkColumnByContents(rows: List<List<String>>): Int? {
-        val sample = (if (rows.size > 1) rows.drop(1) else rows).take(CSV_SAMPLE_ROWS)
-        val columns = sample.maxOf { it.size }
-        var best: Int? = null
-        var bestScore = Double.NEGATIVE_INFINITY
-        for (i in 0 until columns) {
-            val cells = sample.map { it.getOrNull(i).orEmpty().trim() }
-            val links = cells.count { it.isWebUrl() }
-            if (links * 2 < cells.size) continue
-            val media = cells.count { it.isWebUrl() && it.looksLikeMedia() }
-            val score = (links - media).toDouble() / cells.size
-            if (score > bestScore) {
-                best = i
-                bestScore = score
+            val order = (named + row.indices).distinct().filter { it !in metaColumns }
+            val urls = order.mapNotNull { i -> col(i)?.takeIf { it.isWebUrl() } }
+            val title = col(titleAt)
+                ?: row.indices.firstOrNull { i -> i !in metaColumns && col(i)?.isWebUrl() == false }?.let(::col)
+            val description = col(descriptionAt)
+            val category = col(categoryAt)
+            val tags = col(tagsAt)?.split(Regex("[\\s,]+"))?.filter { it.isNotBlank() }.orEmpty()
+            val saved = col(savedAt)?.let(::parseInstant)
+            urls.map { url ->
+                PortableLink(
+                    url = url,
+                    title = title ?: url,
+                    description = description,
+                    category = category,
+                    tags = tags,
+                    savedAt = saved,
+                )
             }
         }
-        return best
     }
 
-    /** The first column, other than [exclude], whose sampled cells are mostly non-link text. */
-    private fun textColumn(rows: List<List<String>>, exclude: Set<Int>): Int? {
-        val sample = rows.take(CSV_SAMPLE_ROWS)
-        if (sample.isEmpty()) return null
-        val columns = sample.maxOf { it.size }
-        return (0 until columns).firstOrNull { i ->
-            i !in exclude && sample.map { it.getOrNull(i).orEmpty().trim() }
-                .let { cells -> cells.count { it.isNotEmpty() && !it.isWebUrl() } * 2 > cells.size }
-        }
-    }
-
-    private fun String.isWebUrl() = startsWith("http://", true) || startsWith("https://", true)
-
-    private fun String.looksLikeMedia(): Boolean {
-        val path = substringBefore('#').substringBefore('?').substringAfterLast('/')
-        return path.substringAfterLast('.', "").lowercase() in MEDIA_EXTENSIONS
-    }
-
-    private const val CSV_SAMPLE_ROWS = 50
-    private val TITLE_HEADERS = listOf("title", "name")
-    private val MEDIA_EXTENSIONS = setOf(
-        "png", "jpg", "jpeg", "gif", "webp", "svg", "ico", "bmp", "avif", "heic", "tif", "tiff",
-        "mp4", "mov", "webm", "mkv", "avi", "mp3", "wav", "ogg", "m4a", "flac",
-    )
+    /** A single web address (no spaces), not text that merely contains one. */
+    private fun String.isWebUrl() =
+        (startsWith("http://", true) || startsWith("https://", true)) && none { it.isWhitespace() }
 
     /** Column names that hold the link, in order of preference. */
     private val URL_HEADERS = listOf("url", "link", "href", "address")
+    private val TITLE_HEADERS = listOf("title", "name")
 
     private fun String.csvEscape(): String =
         if (any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"${replace("\"", "\"\"")}\"" else this
