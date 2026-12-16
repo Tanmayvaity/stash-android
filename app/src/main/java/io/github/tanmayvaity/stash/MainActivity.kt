@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash
 
+import io.github.tanmayvaity.stash.feature.links.data.PagePictureBackfill
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -17,10 +18,12 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @Inject lateinit var observeAppearance: ObserveAppearanceUseCase
+    @Inject lateinit var pagePictureBackfill: PagePictureBackfill
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        pagePictureBackfill.start()
         // Only a fresh start reads the intent; after recreation the back stack is restored.
         if (savedInstanceState == null) pendingSaveUrl = intent.saveUrl()
         setThemedContent(observeAppearance()) {

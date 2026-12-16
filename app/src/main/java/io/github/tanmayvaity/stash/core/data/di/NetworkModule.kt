@@ -1,5 +1,8 @@
 package io.github.tanmayvaity.stash.core.data.di
 
+import dagger.Binds
+import io.github.tanmayvaity.stash.core.data.network.AndroidNetworkStatus
+import io.github.tanmayvaity.stash.core.domain.network.NetworkStatus
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -7,6 +10,13 @@ import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+interface NetworkStatusModule {
+    @Binds
+    fun bindNetworkStatus(impl: AndroidNetworkStatus): NetworkStatus
+}
 
 @Module
 @InstallIn(SingletonComponent::class)

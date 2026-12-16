@@ -20,4 +20,10 @@ interface LinkRepository {
     suspend fun restoreLinks(links: List<Link>)
 
     suspend fun deleteAllLinks()
+
+    /** Up to [limit] links whose page was never checked for a picture, newest first. */
+    suspend fun linksNeedingPicture(limit: Int): List<Link>
+
+    /** Records the page picture found for a link; null means it has none. Either way it is not checked again. */
+    suspend fun setPicture(id: Long, imageUrl: String?)
 }

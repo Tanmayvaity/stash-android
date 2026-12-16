@@ -32,6 +32,15 @@ class FakeLinkRepository(initial: List<Link> = emptyList()) : LinkRepository {
         return deleted
     }
     override suspend fun restoreLinks(links: List<Link>) { this.links.value = this.links.value + links }
+
+    /** Ids whose page has been checked for a picture. */
+    val pictureChecked = mutableSetOf<Long>()
+    override suspend fun linksNeedingPicture(limit: Int): List<Link> =
+        links.value.filter { it.imageUrl == null && it.id !in pictureChecked }.sortedByDescending { it.savedAt }.take(limit)
+    override suspend fun setPicture(id: Long, imageUrl: String?) {
+        pictureChecked += id
+        links.value = links.value.map { if (it.id == id) it.copy(imageUrl = imageUrl) else it }
+    }
 }
 
 class FakeCategoryRepository(initial: List<Category> = listOf(TestData.dev, TestData.ai)) : CategoryRepository {

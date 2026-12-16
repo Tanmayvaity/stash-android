@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.feature.links.data
 
+import java.time.Clock
 import android.database.sqlite.SQLiteConstraintException
 import io.github.tanmayvaity.stash.core.data.database.dao.LinkDao
 import io.github.tanmayvaity.stash.core.data.database.entity.LinkEntity
@@ -10,7 +11,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
-class LinkRepositoryImpl @Inject constructor(private val dao: LinkDao) : LinkRepository {
+class LinkRepositoryImpl @Inject constructor(
+    private val dao: LinkDao,
+    private val clock: Clock,
+) : LinkRepository {
     override fun observeLinks(): Flow<List<Link>> = dao.observeAll().map { rows -> rows.map { it.toModel() } }
 
     override fun observeLinkCount(): Flow<Int> = dao.observeCount()
@@ -37,6 +41,13 @@ class LinkRepositoryImpl @Inject constructor(private val dao: LinkDao) : LinkRep
     }
 
     override suspend fun deleteAllLinks() = dao.deleteAll()
+
+    override suspend fun linksNeedingPicture(limit: Int): List<Link> {
+        val ids = dao.getUncheckedForPicture(limit).map { it.id }
+        return dao.getByIds(ids).map { it.toModel() }.sortedByDescending { it.savedAt }
+    }
+
+    override suspend fun setPicture(id: Long, imageUrl: String?) = dao.setPicture(id, imageUrl, clock.millis())
 
     private fun Link.toEntity() = LinkEntity(
         id = id,

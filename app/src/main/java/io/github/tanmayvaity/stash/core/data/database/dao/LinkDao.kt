@@ -54,4 +54,11 @@ interface LinkDao {
 
     @Query("SELECT COUNT(*) FROM links")
     fun observeCount(): Flow<Int>
+
+    /** Links never checked for a page picture, newest first. */
+    @Query("SELECT * FROM links WHERE image_url IS NULL AND image_checked_at IS NULL ORDER BY created_at DESC LIMIT :limit")
+    suspend fun getUncheckedForPicture(limit: Int): List<LinkEntity>
+
+    @Query("UPDATE links SET image_url = :imageUrl, image_checked_at = :checkedAt WHERE id = :id")
+    suspend fun setPicture(id: Long, imageUrl: String?, checkedAt: Long)
 }
