@@ -30,8 +30,21 @@ internal object HtmlPreviewParser {
         val words = body.split(Regex("\\s+")).count { it.isNotBlank() }
         val minutes = if (words >= MIN_WORDS_FOR_ESTIMATE) ceil(words / WORDS_PER_MINUTE.toDouble()).toInt() else null
 
-        return LinkPreview(title, description, siteName, minutes, keywords)
+        val image = (
+            listOfNotNull(meta("og:image:secure_url", "og:image", "og:image:url", "twitter:image", "twitter:image:src")) +
+                doc.select("link[rel~=(?i)apple-touch-icon], link[rel~=(?i)^icon$], link[rel~=(?i)shortcut icon]")
+                    .map { it.attr("href") }
+            )
+            .firstNotNullOfOrNull { it.absoluteHttpUrl(baseUrl) }
+
+        return LinkPreview(title, description, siteName, minutes, keywords, image)
     }
 
     private fun String.clean(): String? = replace(Regex("\\s+"), " ").trim().ifEmpty { null }
+
+    /** This address made absolute against [base]; null unless it ends up http or https. */
+    private fun String.absoluteHttpUrl(base: String): String? = runCatching {
+        val resolved = java.net.URI(base).resolve(trim().replace(" ", "%20"))
+        resolved.toString().takeIf { resolved.scheme in setOf("http", "https") && !resolved.host.isNullOrEmpty() }
+    }.getOrNull()
 }

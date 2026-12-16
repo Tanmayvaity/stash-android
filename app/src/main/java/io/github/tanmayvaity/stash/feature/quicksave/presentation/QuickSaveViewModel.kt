@@ -108,6 +108,8 @@ class QuickSaveViewModel @AssistedInject constructor(
                 categoryId = suggestion?.category?.id,
                 autoSorted = suggestion != null && !suggestion.fromSiteRule,
                 tags = prepared.tags,
+                imageUrl = prepared.preview?.imageUrl,
+                imageChecked = prepared.preview != null,
             ),
         )
         when (result) {

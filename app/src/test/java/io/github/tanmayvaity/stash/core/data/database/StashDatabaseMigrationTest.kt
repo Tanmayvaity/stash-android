@@ -42,7 +42,7 @@ class StashDatabaseMigrationTest {
             assertEquals("Dev", dev.name)
             assertEquals(0, dev.colorIndex)
             assertNull(dev.colorArgb)
-            assertEquals(3, room.openHelper.readableDatabase.version)
+            assertEquals(4, room.openHelper.readableDatabase.version)
         } finally {
             room.close()
         }
@@ -69,6 +69,31 @@ class StashDatabaseMigrationTest {
         try {
             val pinned = room.categoryDao().getAll().filter { it.pinned }.map { it.name }
             assertEquals(listOf("Reading", "Videos", "Design", "AI"), pinned)
+        } finally {
+            room.close()
+        }
+    }
+
+    @Test
+    fun version3LinksHaveNoPictureAndAreLeftToCheck() = runTest {
+        val file = context.getDatabasePath(DB).apply { parentFile?.mkdirs(); delete() }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            createFromSchema(db, version = 3)
+            db.execSQL(
+                "INSERT INTO links (url, title, description, domain, category_id, auto_sorted, tags, created_at) " +
+                    "VALUES ('https://a.dev/', 'A', NULL, 'a.dev', NULL, 0, '[]', 0)",
+            )
+        }
+
+        val room = Room.databaseBuilder(context, StashDatabase::class.java, DB)
+            .openHelperFactory(FrameworkSQLiteOpenHelperFactory())
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val link = room.linkDao().getAll().single()
+            assertEquals("https://a.dev/", link.url)
+            assertNull(link.imageUrl)
+            assertNull(link.imageCheckedAt)
         } finally {
             room.close()
         }

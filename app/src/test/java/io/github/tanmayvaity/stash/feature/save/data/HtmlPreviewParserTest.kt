@@ -39,4 +39,24 @@ class HtmlPreviewParserTest {
         assertEquals("Desc", preview.description)
         assertEquals(10, preview.readingMinutes)
     }
+
+    @Test
+    fun `reads the open graph picture and makes it absolute`() {
+        val html = """<html><head><meta property="og:image" content="/img/cover.png"></head></html>"""
+        assertEquals("https://blog.example.dev/img/cover.png", HtmlPreviewParser.parse(html, "https://blog.example.dev/post/1").imageUrl)
+    }
+
+    @Test
+    fun `falls back to the twitter picture then the page icon`() {
+        val twitter = """<html><head><meta name="twitter:image" content="https://cdn.example.com/t.jpg"><link rel="icon" href="/favicon.png"></head></html>"""
+        assertEquals("https://cdn.example.com/t.jpg", HtmlPreviewParser.parse(twitter, "https://example.com/").imageUrl)
+        val icon = """<html><head><link rel="apple-touch-icon" href="touch.png"></head></html>"""
+        assertEquals("https://example.com/a/touch.png", HtmlPreviewParser.parse(icon, "https://example.com/a/b").imageUrl)
+    }
+
+    @Test
+    fun `ignores pictures that are not web addresses`() {
+        val html = """<html><head><meta property="og:image" content="data:image/png;base64,AAAA"><link rel="icon" href="javascript:alert(1)"></head></html>"""
+        assertNull(HtmlPreviewParser.parse(html, "https://example.com/").imageUrl)
+    }
 }

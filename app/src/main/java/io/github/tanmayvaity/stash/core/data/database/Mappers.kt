@@ -18,4 +18,5 @@ fun LinkWithCategory.toModel() = Link(
     autoSorted = link.autoSorted,
     tags = link.tags,
     savedAt = Instant.ofEpochMilli(link.createdAt),
+    imageUrl = link.imageUrl,
 )

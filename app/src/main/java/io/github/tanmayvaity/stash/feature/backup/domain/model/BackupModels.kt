@@ -18,6 +18,7 @@ data class PortableLink(
     val tags: List<String> = emptyList(),
     val savedAt: Instant? = null,
     val autoSorted: Boolean = false,
+    val imageUrl: String? = null,
 )
 
 data class ImportSummary(val imported: Int, val skipped: Int, val newCategories: Int) {

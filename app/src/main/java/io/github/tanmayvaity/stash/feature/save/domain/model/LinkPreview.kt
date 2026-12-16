@@ -9,4 +9,6 @@ data class LinkPreview(
     val readingMinutes: Int?,
     /** Lower-cased page keywords (meta keywords and article tags). */
     val keywords: List<String> = emptyList(),
+    /** The page's preview picture (og:image, twitter:image, else its icon); absolute http(s). */
+    val imageUrl: String? = null,
 )

@@ -19,6 +19,7 @@ internal data class StashBackup(val app: String = "Stash", val version: Int = 1,
         val tags: List<String> = emptyList(),
         val savedAt: String? = null,
         val autoSorted: Boolean = false,
+        val imageUrl: String? = null,
     )
 }
 
@@ -30,13 +31,13 @@ internal object BackupFormats {
         StashBackup(
             exportedAt = now.toString(),
             links = links.map {
-                StashBackup.Item(it.url, it.title, it.description, it.category, it.tags, it.savedAt?.toString(), it.autoSorted)
+                StashBackup.Item(it.url, it.title, it.description, it.category, it.tags, it.savedAt?.toString(), it.autoSorted, it.imageUrl)
             },
         ),
     )
 
     fun fromJson(text: String): List<PortableLink> = json.decodeFromString(StashBackup.serializer(), text).links.map {
-        PortableLink(it.url, it.title, it.description, it.category, it.tags, it.savedAt?.let(::parseInstant), it.autoSorted)
+        PortableLink(it.url, it.title, it.description, it.category, it.tags, it.savedAt?.let(::parseInstant), it.autoSorted, it.imageUrl)
     }
 
     // CSV (RFC 4180)

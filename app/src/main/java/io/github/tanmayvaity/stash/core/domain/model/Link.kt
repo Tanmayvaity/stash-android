@@ -13,4 +13,6 @@ data class Link(
     val autoSorted: Boolean,
     val tags: List<String>,
     val savedAt: Instant,
+    /** The page's preview picture, when known. */
+    val imageUrl: String? = null,
 )

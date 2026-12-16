@@ -56,6 +56,7 @@ data class PreviewUi(
     val description: String?,
     val readingMinutes: Int?,
     val fetched: Boolean,
+    val imageUrl: String? = null,
 ) {
     val letter: String get() = domain.firstOrNull()?.uppercase() ?: "#"
 }

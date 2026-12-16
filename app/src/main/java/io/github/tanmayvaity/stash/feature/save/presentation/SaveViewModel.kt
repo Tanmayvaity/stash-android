@@ -97,6 +97,7 @@ class SaveViewModel @AssistedInject constructor(
                             description = result.preview?.description,
                             readingMinutes = result.preview?.readingMinutes,
                             fetched = result.preview != null,
+                            imageUrl = result.preview?.imageUrl,
                         ),
                         suggestion = suggestion,
                         selectedCategoryId = suggestion?.category?.id,
@@ -144,6 +145,8 @@ class SaveViewModel @AssistedInject constructor(
                     categoryId = state.selectedCategoryId,
                     autoSorted = suggestion != null && !suggestion.fromSiteRule && state.suggestedSelected,
                     tags = state.tags,
+                    imageUrl = state.preview?.imageUrl,
+                    imageChecked = state.preview?.fetched == true,
                 ),
             )
             _state.update { it.copy(isSaving = false) }

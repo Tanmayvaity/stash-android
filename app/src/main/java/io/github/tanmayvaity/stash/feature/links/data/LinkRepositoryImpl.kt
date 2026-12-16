@@ -48,5 +48,6 @@ class LinkRepositoryImpl @Inject constructor(private val dao: LinkDao) : LinkRep
         autoSorted = autoSorted,
         tags = tags,
         createdAt = savedAt.toEpochMilli(),
+        imageUrl = imageUrl,
     )
 }

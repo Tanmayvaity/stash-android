@@ -26,6 +26,8 @@ class SaveRepositoryImpl @Inject constructor(
             autoSorted = link.autoSorted,
             tags = link.tags,
             createdAt = clock.millis(),
+            imageUrl = link.imageUrl,
+            imageCheckedAt = if (link.imageChecked) clock.millis() else null,
         ),
     )
 

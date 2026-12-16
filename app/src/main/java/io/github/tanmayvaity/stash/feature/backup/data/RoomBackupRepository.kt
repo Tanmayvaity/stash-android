@@ -28,6 +28,7 @@ class RoomBackupRepository @Inject constructor(
             tags = row.link.tags,
             savedAt = Instant.ofEpochMilli(row.link.createdAt),
             autoSorted = row.link.autoSorted,
+            imageUrl = row.link.imageUrl,
         )
     }
 
@@ -67,6 +68,7 @@ class RoomBackupRepository @Inject constructor(
                     autoSorted = l.autoSorted,
                     tags = l.tags,
                     createdAt = l.savedAt?.toEpochMilli() ?: now,
+                    imageUrl = l.imageUrl,
                 )
             }
             val ids = db.linkDao().insertAllIgnoringDuplicates(entities)

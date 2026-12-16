@@ -9,4 +9,7 @@ data class NewLink(
     val categoryId: Long?,
     val autoSorted: Boolean,
     val tags: List<String>,
+    val imageUrl: String? = null,
+    /** True when the page was fetched, so a missing picture is known rather than unchecked. */
+    val imageChecked: Boolean = false,
 )

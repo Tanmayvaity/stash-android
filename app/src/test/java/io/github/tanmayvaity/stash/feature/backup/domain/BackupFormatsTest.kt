@@ -17,6 +17,7 @@ class BackupFormatsTest {
             tags = listOf("transformers", "paper"),
             savedAt = saved,
             autoSorted = true,
+            imageUrl = "https://arxiv.org/static/og.png",
         ),
         PortableLink(url = "https://example.com/", title = "Example & <friends>", savedAt = saved),
     )
@@ -28,10 +29,16 @@ class BackupFormatsTest {
     }
 
     @Test
+    fun jsonFromBeforePicturesStillImports() {
+        val text = """{"app":"Stash","version":1,"exportedAt":"2026-12-10T08:30:00Z","links":[{"url":"https://a.dev/","title":"A"}]}"""
+        assertEquals(null, BackupFormats.fromJson(text).single().imageUrl)
+    }
+
+    @Test
     fun csvRoundTripHandlesQuotesCommasAndNewlines() {
         val text = BackupFormats.toCsv(links)
-        // CSV is for spreadsheets, so it leaves out the auto-sorted marker.
-        assertEquals(links.map { it.copy(autoSorted = false) }, BackupFormats.fromCsv(text))
+        // CSV is for spreadsheets, so it leaves out the auto-sorted marker and the picture.
+        assertEquals(links.map { it.copy(autoSorted = false, imageUrl = null) }, BackupFormats.fromCsv(text))
     }
 
     @Test
