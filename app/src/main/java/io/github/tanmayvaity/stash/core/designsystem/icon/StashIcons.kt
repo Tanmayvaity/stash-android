@@ -92,6 +92,9 @@ object StashIcons {
     val More by lazy { icon("More", circle(12f, 12f, 1f), circle(19f, 12f, 1f), circle(5f, 12f, 1f)) }
     val Message by lazy { icon("Message", "M7.9 20A9 9 0 1 0 4 16.1L2 22Z") }
     val Markdown by lazy { icon("Markdown", "M16 3h3v18h-3", "M8 21H5V3h3") }
+    val MarkdownFile by lazy {
+        icon("MarkdownFile", rect(2f, 5f, 20f, 14f, 2f), "M6 15V9l3 3 3-3v6", "M17 9v6", "m14.5 12.5 2.5 2.5 2.5-2.5")
+    }
     val Lock by lazy { icon("Lock", rect(3f, 11f, 18f, 11f, 2f), "M7 11V7a5 5 0 0 1 10 0v4") }
 
     // Category icons

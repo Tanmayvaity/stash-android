@@ -132,7 +132,7 @@ data class SettingsActions(
     val onImport: () -> Unit = {},
 )
 
-private val importMimeTypes = arrayOf("text/html", "application/json", "text/csv", "text/comma-separated-values", "text/plain", "application/octet-stream")
+private val importMimeTypes = arrayOf("text/html", "application/json", "text/csv", "text/comma-separated-values", "text/plain", "text/markdown", "text/x-markdown", "application/octet-stream")
 
 private data class ToggleRow(val toggle: Toggle, val title: String, val subtitle: String)
 

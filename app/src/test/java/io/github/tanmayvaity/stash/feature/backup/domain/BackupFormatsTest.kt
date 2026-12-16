@@ -69,4 +69,51 @@ class BackupFormatsTest {
         assertEquals(listOf("Bookmarks bar", "Design"), parsed.map { it.category })
         assertEquals(Instant.ofEpochSecond(1765355400), parsed[0].savedAt)
     }
+
+    @Test
+    fun markdownRoundTripKeepsTitlesUrlsCategoriesAndDescriptions() {
+        val text = BackupFormats.toMarkdown(links)
+        assertEquals(
+            listOf(
+                PortableLink("https://arxiv.org/abs/1706.03762", "Attention, \"is\" all you need", "Line one line two", "AI"),
+                PortableLink("https://example.com/", "Example & <friends>"),
+            ),
+            BackupFormats.fromMarkdown(text),
+        )
+    }
+
+    @Test
+    fun markdownExportGroupsByCategoryWithUnsortedLast() {
+        val text = BackupFormats.toMarkdown(
+            listOf(
+                PortableLink("https://u.dev", "Loose"),
+                PortableLink("https://d.dev", "Tool [beta]", category = "Dev"),
+            ),
+        )
+        assertEquals(
+            "# Stash links\n\n## Dev\n\n- [Tool \\[beta\\]](https://d.dev)\n\n## Unsorted\n\n- [Loose](https://u.dev)\n",
+            text,
+        )
+    }
+
+    @Test
+    fun markdownReadsHandWrittenNotes() {
+        val text = """
+            # Reading list
+            Some intro text with https://intro.dev/page.
+            ## Design
+            * [Refactoring UI](https://refactoringui.com) - great book
+            1. <https://m3.material.io> and [two](https://two.dev)
+            ### Later
+            - https://later.dev/x
+        """.trimIndent()
+        val parsed = BackupFormats.fromMarkdown(text)
+        assertEquals(
+            listOf("https://intro.dev/page", "https://refactoringui.com", "https://two.dev", "https://m3.material.io", "https://later.dev/x"),
+            parsed.map { it.url },
+        )
+        assertEquals(listOf(null, "Design", "Design", "Design", "Later"), parsed.map { it.category })
+        assertEquals("great book", parsed[1].description)
+        assertEquals("Refactoring UI", parsed[1].title)
+    }
 }

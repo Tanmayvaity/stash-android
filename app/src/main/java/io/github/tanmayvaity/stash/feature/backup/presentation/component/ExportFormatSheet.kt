@@ -46,6 +46,7 @@ private val ExportFormat.hint: String
         ExportFormat.Json -> "Full backup with categories and tags"
         ExportFormat.Csv -> "Opens in Sheets or Excel"
         ExportFormat.Html -> "Import into Chrome, Firefox or Safari"
+        ExportFormat.Markdown -> "For notes apps like Obsidian or Notion"
     }
 
 private val ExportFormat.icon: ImageVector
@@ -53,6 +54,7 @@ private val ExportFormat.icon: ImageVector
         ExportFormat.Json -> StashIcons.Braces
         ExportFormat.Csv -> StashIcons.Table
         ExportFormat.Html -> StashIcons.Globe
+        ExportFormat.Markdown -> StashIcons.MarkdownFile
     }
 
 private val ExportFormat.palette: CategoryColors
@@ -60,6 +62,7 @@ private val ExportFormat.palette: CategoryColors
         ExportFormat.Json -> CategoryPalette.Blue
         ExportFormat.Csv -> CategoryPalette.Green
         ExportFormat.Html -> CategoryPalette.Orange
+        ExportFormat.Markdown -> CategoryPalette.Purple
     }
 
 /**

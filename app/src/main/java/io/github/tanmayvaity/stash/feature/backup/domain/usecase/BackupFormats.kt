@@ -164,6 +164,88 @@ internal object BackupFormats {
         return null
     }
 
+    // Markdown: a "## Category" heading per category with "- [title](url)" bullets under it.
+
+    private const val UNSORTED_HEADING = "Unsorted"
+
+    fun toMarkdown(links: List<PortableLink>): String = buildString {
+        appendLine("# Stash links")
+        // Categories first in the order they appear, Unsorted last.
+        val groups = links.groupBy { it.category }.entries.sortedBy { it.key == null }
+        groups.forEach { (category, items) ->
+            appendLine()
+            appendLine("## ${category ?: UNSORTED_HEADING}")
+            appendLine()
+            items.forEach { l ->
+                append("- [").append(l.title.markdownEscape()).append("](").append(l.url.markdownUrl()).append(")")
+                l.description?.replace(Regex("\\s+"), " ")?.trim()?.takeIf { it.isNotEmpty() }?.let { append(" — ").append(it) }
+                appendLine()
+            }
+        }
+    }
+
+    private val MARKDOWN_LINK = Regex("""\[((?:\\.|[^\]\\])*)]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)""")
+    private val BARE_URL = Regex("""https?://[^\s<>()\[\]]+""", RegexOption.IGNORE_CASE)
+    private val HEADING = Regex("""^(#{1,6})\s+(.*?)\s*#*\s*$""")
+
+    /**
+     * Reads "[title](url)" links and bare URLs from any Markdown file. A heading of level 2 or
+     * deeper puts the links under it into the category of that name ("Unsorted" means none);
+     * the top-level "#" heading is the document's title. Text after a link on the same line
+     * becomes its description.
+     */
+    fun fromMarkdown(text: String): List<PortableLink> {
+        var category: String? = null
+        val links = mutableListOf<PortableLink>()
+        text.lineSequence().forEach { raw ->
+            val line = raw.trim()
+            HEADING.find(line)?.let { m ->
+                if (m.groupValues[1].length >= 2) {
+                    category = m.groupValues[2].trim().takeUnless { it.isEmpty() || it.equals(UNSORTED_HEADING, true) }
+                }
+                return@forEach
+            }
+            val matches = MARKDOWN_LINK.findAll(line).toList()
+            if (matches.isNotEmpty()) {
+                // Bare or <angle-bracket> URLs next to the [title](url) links count too.
+                val outside = MARKDOWN_LINK.replace(line, " ")
+                val rest = line.substring(matches.last().range.last + 1)
+                    .trim().trimStart('—', '–', '-', ':', ' ').trim()
+                matches.forEach { m ->
+                    val url = m.groupValues[2].trim()
+                    val title = m.groupValues[1].replace(Regex("""\\(.)"""), "$1").trim()
+                    links += PortableLink(
+                        url = url,
+                        title = title.ifEmpty { url },
+                        description = rest.takeIf { matches.size == 1 && it.isNotEmpty() && !BARE_URL.containsMatchIn(it) },
+                        category = category,
+                    )
+                }
+                links += bareUrls(outside, category)
+            } else {
+                links += bareUrls(line, category)
+            }
+        }
+        return links
+    }
+
+    private fun bareUrls(text: String, category: String?): List<PortableLink> =
+        BARE_URL.findAll(text).map { m ->
+            val url = m.value.trimEnd('.', ',', ';', ':', '!', '?')
+            PortableLink(url = url, title = url, category = category)
+        }.toList()
+
+    /** True when the text reads as Markdown: headings, bullets of links, or "[title](url)" links. */
+    fun looksLikeMarkdown(text: String): Boolean =
+        text.lineSequence().any { line ->
+            val t = line.trimStart()
+            HEADING.containsMatchIn(t) || MARKDOWN_LINK.containsMatchIn(t)
+        }
+
+    private fun String.markdownEscape(): String = replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+
+    private fun String.markdownUrl(): String = replace(" ", "%20").replace("(", "%28").replace(")", "%29")
+
     private fun String.html(): String =
         replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 

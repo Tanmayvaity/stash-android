@@ -7,7 +7,7 @@ import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
 
-/** Writes every saved link to a user-picked file as JSON, CSV or a browser bookmarks file. */
+/** Writes every saved link to a user-picked file as JSON, CSV, a browser bookmarks file or Markdown. */
 class ExportLinksUseCase @Inject constructor(
     private val repository: BackupRepository,
     private val documents: DocumentStore,
@@ -22,6 +22,7 @@ class ExportLinksUseCase @Inject constructor(
             ExportFormat.Json -> BackupFormats.toJson(links, clock.instant())
             ExportFormat.Csv -> BackupFormats.toCsv(links)
             ExportFormat.Html -> BackupFormats.toBookmarksHtml(links)
+            ExportFormat.Markdown -> BackupFormats.toMarkdown(links)
         }
         documents.write(uri, text)
         return links.size

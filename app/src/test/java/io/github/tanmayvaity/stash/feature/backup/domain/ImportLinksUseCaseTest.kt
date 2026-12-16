@@ -66,4 +66,13 @@ class ImportLinksUseCaseTest {
         assertEquals("Imported 1 link", ImportSummary(1, 0, 0).message)
         assertEquals("Imported 3 links, skipped 2 already saved, added 1 category", ImportSummary(3, 2, 1).message)
     }
+
+    @Test
+    fun markdownIsDetectedAndCreatesCategories() = runTest {
+        val repo = FakeBackup()
+        val result = useCase("# Links\n\n## Dev\n- [Tool](https://tool.dev)\n", repo)("content://x")
+        assertEquals(ImportResult.Done(ImportSummary(1, 0, 0)), result)
+        assertEquals(listOf(PortableLink("https://tool.dev", "Tool", category = "Dev")), repo.received)
+        assertEquals(true, repo.createCategories)
+    }
 }

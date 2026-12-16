@@ -6,6 +6,7 @@ enum class ExportFormat(val extension: String, val mimeType: String, val label: 
     Json("json", "application/json", "JSON"),
     Csv("csv", "text/csv", "CSV"),
     Html("html", "text/html", "HTML bookmarks"),
+    Markdown("md", "text/markdown", "Markdown"),
 }
 
 /** A link as written to or read from a backup file. [category] is a category name. */

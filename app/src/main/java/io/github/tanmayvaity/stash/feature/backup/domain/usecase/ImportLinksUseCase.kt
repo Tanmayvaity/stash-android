@@ -13,7 +13,7 @@ sealed interface ImportResult {
 }
 
 /**
- * Imports links from a Stash JSON backup, a CSV file, or a browser bookmarks export.
+ * Imports links from a Stash JSON backup, a CSV file, a browser bookmarks export, or Markdown.
  * Stash backups bring their categories along; browser folders only map onto categories that
  * already exist, so a big bookmarks file doesn't flood Stash with folders.
  */
@@ -32,6 +32,7 @@ class ImportLinksUseCase @Inject constructor(
             when {
                 trimmed.startsWith("{") -> BackupFormats.fromJson(trimmed) to true
                 trimmed.startsWith("<") -> BackupFormats.fromBookmarksHtml(trimmed) to false
+                BackupFormats.looksLikeMarkdown(trimmed) -> BackupFormats.fromMarkdown(trimmed) to true
                 else -> BackupFormats.fromCsv(trimmed) to true
             }
         }.getOrElse { return ImportResult.Unreadable }
