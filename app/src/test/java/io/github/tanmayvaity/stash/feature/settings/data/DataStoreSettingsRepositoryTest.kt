@@ -1,6 +1,8 @@
 package io.github.tanmayvaity.stash.feature.settings.data
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
 import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
 import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
@@ -44,5 +46,22 @@ class DataStoreSettingsRepositoryTest {
 
         repo.setColorStyle(ColorStyle.Gruvbox)
         assertEquals(ColorStyle.Gruvbox, repo.settings.first().colorStyle)
+    }
+
+    @Test
+    fun `an old ask before sorting choice carries over inverted`() = runTest {
+        val scope = TestScope(UnconfinedTestDispatcher(testScheduler))
+        val store = PreferenceDataStoreFactory.create(scope = scope.backgroundScope) {
+            folder.newFile("old.preferences_pb").also { it.delete() }
+        }
+        val repo = DataStoreSettingsRepository(store)
+        assertEquals(true, repo.settings.first().suggestCategory)
+
+        store.edit { it[booleanPreferencesKey("ask_before_sorting")] = true }
+        assertEquals(false, repo.settings.first().suggestCategory)
+
+        repo.setToggle(Toggle.SuggestCategory, true)
+        assertEquals(true, repo.settings.first().suggestCategory)
+        assertEquals(null, store.data.first()[booleanPreferencesKey("ask_before_sorting")])
     }
 }

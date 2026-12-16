@@ -108,7 +108,7 @@ class FakeSettingsRepository(initial: UserSettings = UserSettings()) : SettingsR
     override suspend fun setToggle(toggle: Toggle, on: Boolean) {
         state.value = when (toggle) {
             Toggle.AutoSort -> state.value.copy(autoSort = on)
-            Toggle.AskBeforeSorting -> state.value.copy(askBeforeSorting = on)
+            Toggle.SuggestCategory -> state.value.copy(suggestCategory = on)
             Toggle.UseOnDeviceAi -> state.value.copy(useOnDeviceAi = on)
             Toggle.OfferClipboardLinks -> state.value.copy(offerClipboardLinks = on)
             Toggle.FetchPreviews -> state.value.copy(fetchPreviews = on)

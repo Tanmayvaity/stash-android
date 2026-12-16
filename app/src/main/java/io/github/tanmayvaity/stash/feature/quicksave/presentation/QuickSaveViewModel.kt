@@ -104,7 +104,7 @@ class QuickSaveViewModel @AssistedInject constructor(
         _state.update { it.copy(categories = categories) }
         // Duplicates are always detected here: saving twice from the share sheet is never wanted.
         val options = getSaveOptions().copy(warnDuplicates = true)
-        val askFirst = settingsRepository.settings.first().askBeforeSorting
+        val suggest = settingsRepository.settings.first().suggestCategory
         val prepared = prepareLink(text, categories, options)
         if (prepared == null) {
             _state.update { it.copy(stage = QuickSaveStage.NoLink, title = text.take(80)) }
@@ -134,9 +134,9 @@ class QuickSaveViewModel @AssistedInject constructor(
             imageUrl = prepared.preview?.imageUrl,
             imageChecked = prepared.preview != null,
         )
-        // "Ask before sorting": no category is picked for the user; the picker opens instead.
+        // "Suggest a category" off: nothing is picked for the user and the picker opens instead.
         // A site rule is the user's own choice, so it still applies.
-        val suggested = suggestion?.takeIf { !askFirst || it.fromSiteRule }
+        val suggested = suggestion?.takeIf { suggest || it.fromSiteRule }
         _state.update {
             it.copy(
                 stage = QuickSaveStage.Ready(
@@ -144,7 +144,7 @@ class QuickSaveViewModel @AssistedInject constructor(
                     autoSorted = suggested != null && !suggested.fromSiteRule,
                     alreadySaved = false,
                 ),
-                changing = askFirst && suggested == null,
+                changing = !suggest && suggested == null,
             )
         }
     }

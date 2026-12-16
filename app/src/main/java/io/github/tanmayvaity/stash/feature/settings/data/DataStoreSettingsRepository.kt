@@ -31,7 +31,8 @@ class DataStoreSettingsRepository @Inject constructor(
             fun Toggle.read(default: Boolean) = prefs[key] ?: default
             UserSettings(
                 autoSort = Toggle.AutoSort.read(defaults.autoSort),
-                askBeforeSorting = Toggle.AskBeforeSorting.read(defaults.askBeforeSorting),
+                // Was "Ask before sorting", the opposite: an old value is read inverted until changed.
+                suggestCategory = prefs[Toggle.SuggestCategory.key] ?: prefs[OLD_ASK_BEFORE_SORTING]?.not() ?: defaults.suggestCategory,
                 useOnDeviceAi = Toggle.UseOnDeviceAi.read(defaults.useOnDeviceAi),
                 offerClipboardLinks = Toggle.OfferClipboardLinks.read(defaults.offerClipboardLinks),
                 fetchPreviews = Toggle.FetchPreviews.read(defaults.fetchPreviews),
@@ -47,7 +48,10 @@ class DataStoreSettingsRepository @Inject constructor(
         .distinctUntilChanged()
 
     override suspend fun setToggle(toggle: Toggle, on: Boolean) {
-        dataStore.edit { it[toggle.key] = on }
+        dataStore.edit {
+            it[toggle.key] = on
+            if (toggle == Toggle.SuggestCategory) it.remove(OLD_ASK_BEFORE_SORTING)
+        }
     }
 
     override suspend fun setCopyFormat(format: CopyFormat) {
@@ -70,7 +74,7 @@ class DataStoreSettingsRepository @Inject constructor(
         get() = booleanPreferencesKey(
             when (this) {
                 Toggle.AutoSort -> "auto_sort"
-                Toggle.AskBeforeSorting -> "ask_before_sorting"
+                Toggle.SuggestCategory -> "suggest_category"
                 Toggle.UseOnDeviceAi -> "use_on_device_ai"
                 Toggle.OfferClipboardLinks -> "offer_clipboard_links"
                 Toggle.FetchPreviews -> "fetch_previews"
@@ -85,5 +89,6 @@ class DataStoreSettingsRepository @Inject constructor(
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val COLOR_STYLE = stringPreferencesKey("color_style")
         val LINK_LAYOUT = stringPreferencesKey("link_layout")
+        val OLD_ASK_BEFORE_SORTING = booleanPreferencesKey("ask_before_sorting")
     }
 }

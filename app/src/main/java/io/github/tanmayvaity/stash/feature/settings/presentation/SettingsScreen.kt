@@ -171,7 +171,7 @@ private data class ToggleRow(val toggle: Toggle, val title: String, val subtitle
 
 private val autoSortRows = listOf(
     ToggleRow(Toggle.AutoSort, "Auto-sort new links", "Sort by site, title and page text"),
-    ToggleRow(Toggle.AskBeforeSorting, "Ask before sorting", "Confirm the category each time you share to Stash"),
+    ToggleRow(Toggle.SuggestCategory, "Suggest a category", "Pre-select the category auto-sort picks. You still confirm with Save."),
 )
 
 private val savingRows = listOf(

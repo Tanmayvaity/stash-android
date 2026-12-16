@@ -5,7 +5,8 @@ import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 /** Everything the user can switch in Settings, with the mockup's defaults. */
 data class UserSettings(
     val autoSort: Boolean = true,
-    val askBeforeSorting: Boolean = false,
+    /** Pre-select the auto-sort suggestion when saving; off means the user always picks. */
+    val suggestCategory: Boolean = true,
     val useOnDeviceAi: Boolean = true,
     val offerClipboardLinks: Boolean = true,
     val fetchPreviews: Boolean = true,
@@ -33,7 +34,7 @@ data class Appearance(val themeMode: ThemeMode = ThemeMode.System, val colorStyl
 /** The on/off settings, so screens and storage can treat them uniformly. */
 enum class Toggle {
     AutoSort,
-    AskBeforeSorting,
+    SuggestCategory,
     UseOnDeviceAi,
     OfferClipboardLinks,
     FetchPreviews,
@@ -44,7 +45,7 @@ enum class Toggle {
 
 fun UserSettings.isOn(toggle: Toggle): Boolean = when (toggle) {
     Toggle.AutoSort -> autoSort
-    Toggle.AskBeforeSorting -> askBeforeSorting
+    Toggle.SuggestCategory -> suggestCategory
     Toggle.UseOnDeviceAi -> useOnDeviceAi
     Toggle.OfferClipboardLinks -> offerClipboardLinks
     Toggle.FetchPreviews -> fetchPreviews

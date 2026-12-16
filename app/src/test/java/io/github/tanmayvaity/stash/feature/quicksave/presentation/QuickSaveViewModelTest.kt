@@ -206,8 +206,8 @@ class QuickSaveViewModelTest {
     }
 
     @Test
-    fun `ask before sorting picks no category and opens the picker`() = runTest {
-        settings.setToggle(Toggle.AskBeforeSorting, true)
+    fun `with suggestions off no category is picked and the picker opens`() = runTest {
+        settings.setToggle(Toggle.SuggestCategory, false)
         val vm = viewModel("https://blog.example.ai/x")
         advanceUntilIdle()
         assertTrue(vm.uiState.value.changing)
