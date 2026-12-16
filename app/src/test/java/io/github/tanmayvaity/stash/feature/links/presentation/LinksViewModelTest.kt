@@ -41,7 +41,7 @@ class LinksViewModelTest {
 
     private val links = FakeLinkRepository(
         listOf(
-            link(1, title = "Allocator", category = dev, savedAt = now.minusHours(2).toInstant()),
+            link(1, title = "Allocator", category = dev, savedAt = now.minusHours(2).toInstant(), imageUrl = "https://example.com/cover.png"),
             link(2, title = "Attention", category = ai, savedAt = now.minusDays(1).toInstant()),
         ),
     )
@@ -73,6 +73,15 @@ class LinksViewModelTest {
             assertEquals(listOf("All", "Dev", "AI"), state.chips.map { it.label })
             assertTrue(state.chips[0].selected)
             assertEquals("2 links in 2 categories, sorted for you", state.summary)
+        }
+    }
+
+    @Test
+    fun `page pictures show only while previews are fetched`() = runTest {
+        viewModel().uiState.test {
+            assertEquals("https://example.com/cover.png", expectMostRecentItem().groups[0].links[0].imageUrl)
+            settings.setToggle(Toggle.FetchPreviews, false)
+            assertEquals(null, expectMostRecentItem().groups[0].links[0].imageUrl)
         }
     }
 

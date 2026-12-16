@@ -19,7 +19,6 @@ class OkHttpLinkPreviewFetcher @Inject constructor(
         val request = Request.Builder()
             .url(url)
             .header("Accept", "text/html,application/xhtml+xml")
-            .header("User-Agent", USER_AGENT)
             .build()
         try {
             client.newCall(request).execute().use { response ->
@@ -45,6 +44,5 @@ class OkHttpLinkPreviewFetcher @Inject constructor(
     private companion object {
         const val MAX_BYTES = 1_000_000L
         val HTML_TYPES = setOf("html", "xhtml+xml")
-        const val USER_AGENT = "Mozilla/5.0 (Linux; Android) Stash link preview"
     }
 }

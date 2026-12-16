@@ -26,6 +26,7 @@ object TestData {
         category: Category? = dev,
         domain: String = "example.com",
         tags: List<String> = emptyList(),
+        imageUrl: String? = null,
     ) = Link(
         id = id,
         url = "https://$domain/$id",
@@ -36,5 +37,6 @@ object TestData {
         autoSorted = true,
         tags = tags,
         savedAt = savedAt,
+        imageUrl = imageUrl,
     )
 }

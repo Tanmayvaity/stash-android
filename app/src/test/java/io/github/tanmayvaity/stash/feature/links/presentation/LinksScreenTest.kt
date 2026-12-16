@@ -81,6 +81,43 @@ class LinksScreenTest {
     }
 
     @Test
+    fun previewsLayoutShowsTheLetterWhenThereIsNoPicture() {
+        var opened: LinkItemUi? = null
+        var copied: LinkItemUi? = null
+        compose.setContent {
+            StashTheme(darkTheme = false) {
+                LinksScreen(
+                    state.copy(layout = LinkLayout.Previews),
+                    {},
+                    {},
+                    LinksActions(onOpenLink = { opened = it }, onCopyLink = { copied = it }),
+                )
+            }
+        }
+
+        compose.onNodeWithText("G").assertIsDisplayed()
+        compose.onNodeWithText(item.title).assertIsDisplayed()
+        compose.onNodeWithText("github.com · 2h ago").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Copy link").performClick()
+        compose.onNodeWithText(item.title).performClick()
+        assertEquals(item, copied)
+        assertEquals(item, opened)
+    }
+
+    @Test
+    fun layoutMenuOffersPreviews() {
+        var chosen: LinkLayout? = null
+        compose.setContent {
+            StashTheme(darkTheme = false) {
+                LinksScreen(state, {}, {}, LinksActions(onLayoutChosen = { chosen = it }))
+            }
+        }
+        compose.onNodeWithContentDescription("Link layout: Cards").performClick()
+        compose.onNodeWithText("Previews").performClick()
+        assertEquals(LinkLayout.Previews, chosen)
+    }
+
+    @Test
     fun forwardsActions() {
         var copied: LinkItemUi? = null
         var filter: Long? = -1

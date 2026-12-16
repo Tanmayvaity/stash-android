@@ -88,6 +88,9 @@ object StashIcons {
         )
     }
     val ViewCards by lazy { icon("ViewCards", rect(3f, 3f, 18f, 8f, 2f), rect(3f, 13f, 18f, 8f, 2f)) }
+    val ViewImages by lazy {
+        icon("ViewImages", rect(3f, 3f, 18f, 18f, 2f), circle(9f, 9f, 2f), "m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21")
+    }
     val ViewList by lazy {
         icon("ViewList", "M8 6h13", "M8 12h13", "M8 18h13", "M3 6h.01", "M3 12h.01", "M3 18h.01")
     }

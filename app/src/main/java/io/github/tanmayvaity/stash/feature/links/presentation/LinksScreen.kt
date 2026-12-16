@@ -15,6 +15,7 @@ import androidx.compose.material3.Icon
 import io.github.tanmayvaity.stash.feature.links.presentation.component.CompactLinkRow
 import io.github.tanmayvaity.stash.feature.links.presentation.component.LinkLayoutMenu
 import io.github.tanmayvaity.stash.feature.links.presentation.component.PlainLinkRow
+import io.github.tanmayvaity.stash.feature.links.presentation.component.PreviewLinkCard
 import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -266,6 +267,24 @@ fun LinksScreen(
                             modifier = Modifier
                                 .padding(horizontal = 16.dp)
                                 .padding(bottom = 2.dp)
+                                .animateItem(),
+                        )
+                        return@itemsIndexed
+                    }
+                    if (state.layout == LinkLayout.Previews) {
+                        PreviewLinkCard(
+                            item = link,
+                            shape = groupedShape(index, group.links.size),
+                            onOpen = { actions.onOpenLink(link) },
+                            onCopy = { actions.onCopyLink(link) },
+                            onShare = { actions.onShareLink(link) },
+                            selecting = state.selecting,
+                            selected = link.id in state.selectedIds,
+                            onLongClick = { actions.onLongPress(link) },
+                            onToggleSelected = { actions.onToggleSelected(link) },
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp)
+                                .padding(bottom = 3.dp)
                                 .animateItem(),
                         )
                         return@itemsIndexed

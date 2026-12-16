@@ -86,6 +86,7 @@ class LinksViewModel @Inject constructor(
                             time = timeLabel(link.savedAt, clock),
                             category = link.category,
                             autoSorted = link.autoSorted,
+                            imageUrl = link.imageUrl,
                         )
                     },
                 )
@@ -104,6 +105,7 @@ class LinksViewModel @Inject constructor(
             sharing = id?.let { sharedId -> state.groups.flatMap { it.links }.find { it.id == sharedId } },
             autoSortEnabled = s.autoSort,
             layout = s.linkLayout,
+            groups = if (s.fetchPreviews) state.groups else state.groups.map { g -> g.copy(links = g.links.map { it.copy(imageUrl = null) }) },
             // Links that left the list (deleted, filtered out) drop out of the selection.
             selectedIds = selected intersect state.visibleIds,
         )

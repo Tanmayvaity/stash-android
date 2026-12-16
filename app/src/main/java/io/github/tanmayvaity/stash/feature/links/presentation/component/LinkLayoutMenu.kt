@@ -23,6 +23,7 @@ val LinkLayout.label: String
         LinkLayout.Cards -> "Cards"
         LinkLayout.Compact -> "Compact"
         LinkLayout.Plain -> "Plain links"
+        LinkLayout.Previews -> "Previews"
     }
 
 val LinkLayout.icon: ImageVector
@@ -30,9 +31,10 @@ val LinkLayout.icon: ImageVector
         LinkLayout.Cards -> StashIcons.ViewCards
         LinkLayout.Compact -> StashIcons.ViewList
         LinkLayout.Plain -> StashIcons.Link
+        LinkLayout.Previews -> StashIcons.ViewImages
     }
 
-/** The button next to "Your links": shows the current layout and opens a menu of all three. */
+/** The button next to "Your links": shows the current layout and opens a menu of all of them. */
 @Composable
 fun LinkLayoutMenu(
     current: LinkLayout,

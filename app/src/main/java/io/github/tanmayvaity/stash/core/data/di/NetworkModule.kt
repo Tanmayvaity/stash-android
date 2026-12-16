@@ -18,5 +18,15 @@ object NetworkModule {
         .readTimeout(10, TimeUnit.SECONDS)
         .callTimeout(15, TimeUnit.SECONDS)
         .followRedirects(true)
+        // Some sites (Wikimedia among them) refuse OkHttp's default agent, including for page pictures.
+        .addInterceptor { chain ->
+            val request = chain.request()
+            chain.proceed(
+                if (request.header("User-Agent") != null) request
+                else request.newBuilder().header("User-Agent", USER_AGENT).build(),
+            )
+        }
         .build()
+
+    const val USER_AGENT = "Mozilla/5.0 (Linux; Android) Stash link preview"
 }

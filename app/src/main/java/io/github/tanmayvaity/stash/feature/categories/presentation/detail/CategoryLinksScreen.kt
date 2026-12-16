@@ -60,6 +60,7 @@ import io.github.tanmayvaity.stash.feature.links.presentation.LinkItemUi
 import io.github.tanmayvaity.stash.feature.links.presentation.LinksEffect
 import io.github.tanmayvaity.stash.feature.links.presentation.component.CompactLinkRow
 import io.github.tanmayvaity.stash.feature.links.presentation.component.PlainLinkRow
+import io.github.tanmayvaity.stash.feature.links.presentation.component.PreviewLinkCard
 import io.github.tanmayvaity.stash.feature.links.presentation.component.LinkCard
 import io.github.tanmayvaity.stash.feature.links.presentation.component.SelectionBar
 import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
@@ -286,6 +287,19 @@ fun CategoryLinksScreen(
                             item = link,
                             shape = groupedShape(index, group.links.size),
                             onOpen = { actions.onOpenLink(link) },
+                            selecting = state.selecting,
+                            selected = link.id in state.selectedIds,
+                            onLongClick = { actions.onToggleSelected(link) },
+                            onToggleSelected = { actions.onToggleSelected(link) },
+                            modifier = rowModifier,
+                        )
+                    } else if (state.layout == LinkLayout.Previews) {
+                        PreviewLinkCard(
+                            item = link,
+                            shape = groupedShape(index, group.links.size),
+                            onOpen = { actions.onOpenLink(link) },
+                            onCopy = { actions.onCopyLink(link) },
+                            onShare = { actions.onShareLink(link) },
                             selecting = state.selecting,
                             selected = link.id in state.selectedIds,
                             onLongClick = { actions.onToggleSelected(link) },

@@ -92,6 +92,7 @@ class CategoryLinksViewModel @AssistedInject constructor(
                         time = timeLabel(link.savedAt, clock),
                         category = link.category,
                         autoSorted = link.autoSorted,
+                        imageUrl = link.imageUrl.takeIf { s.fetchPreviews },
                     )
                 },
             )

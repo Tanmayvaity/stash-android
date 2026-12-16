@@ -65,6 +65,8 @@ data class LinkItemUi(
     val time: String,
     val category: Category?,
     val autoSorted: Boolean,
+    /** The page's preview picture; null when there is none or previews are turned off. */
+    val imageUrl: String? = null,
 ) {
     val letter: String get() = domain.firstOrNull()?.uppercase() ?: "#"
 }

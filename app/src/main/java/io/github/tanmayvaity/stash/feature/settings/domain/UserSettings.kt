@@ -19,7 +19,7 @@ data class UserSettings(
 )
 
 /** How the home screen lists links: roomy cards with actions, or one compact line each. */
-enum class LinkLayout { Cards, Compact, Plain }
+enum class LinkLayout { Cards, Compact, Plain, Previews }
 
 /** Whether the app follows the phone's dark theme setting or always uses light or dark. */
 enum class ThemeMode { System, Light, Dark }
