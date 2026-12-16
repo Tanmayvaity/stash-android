@@ -13,5 +13,11 @@ interface LinkRepository {
 
     suspend fun deleteLink(id: Long)
 
+    /** Deletes the links with [ids] and returns them as they were, so they can be put back. */
+    suspend fun deleteLinks(ids: Set<Long>): List<Link>
+
+    /** Puts deleted [links] back with their ids, dates and categories. */
+    suspend fun restoreLinks(links: List<Link>)
+
     suspend fun deleteAllLinks()
 }

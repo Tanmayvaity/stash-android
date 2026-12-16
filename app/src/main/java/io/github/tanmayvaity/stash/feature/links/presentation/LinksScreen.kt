@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,8 @@ import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareTar
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import io.github.tanmayvaity.stash.feature.links.presentation.component.SelectionBar
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -52,6 +55,11 @@ data class LinksActions(
     val onShareLink: (LinkItemUi) -> Unit = {},
     val onShareTarget: (LinkItemUi, ShareTarget) -> Unit = { _, _ -> },
     val onDismissShare: () -> Unit = {},
+    val onLongPress: (LinkItemUi) -> Unit = {},
+    val onToggleSelected: (LinkItemUi) -> Unit = {},
+    val onSelectAll: () -> Unit = {},
+    val onClearSelection: () -> Unit = {},
+    val onDeleteSelected: () -> Unit = {},
 )
 
 /** Navigation callbacks the app shell provides. */
@@ -97,6 +105,11 @@ fun LinksRoute(
                     )
                     if (result == SnackbarResult.ActionPerformed) navigation.onSaveUrl(effect.url)
                 }
+                is LinksEffect.Deleted -> launch {
+                    snackbars.currentSnackbarData?.dismiss()
+                    val result = snackbars.showSnackbar(effect.message, actionLabel = "Undo", duration = SnackbarDuration.Long)
+                    if (result == SnackbarResult.ActionPerformed) viewModel.onUndoDelete()
+                }
             }
         }
     }
@@ -123,6 +136,11 @@ fun LinksRoute(
             onShareLink = viewModel::onShare,
             onShareTarget = viewModel::onShareTarget,
             onDismissShare = viewModel::onDismissShare,
+            onLongPress = viewModel::onLongPress,
+            onToggleSelected = viewModel::onToggleSelected,
+            onSelectAll = viewModel::onSelectAll,
+            onClearSelection = viewModel::onClearSelection,
+            onDeleteSelected = viewModel::onDeleteSelected,
         ),
         contentPadding = contentPadding,
         modifier = modifier,
@@ -138,6 +156,7 @@ fun LinksScreen(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
+    BackHandler(enabled = state.selecting, onBack = actions.onClearSelection)
     Box(modifier.fillMaxSize().padding(contentPadding)) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -145,10 +164,12 @@ fun LinksScreen(
         ) {
             item(key = "header") {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    // Keeps its place while selecting; the selection bar floats over it.
                     LinksSearchBar(
                         query = state.query,
                         onQueryChange = onQueryChange,
                         onOpenSettings = actions.onOpenSettings,
+                        modifier = Modifier.alpha(if (state.selecting) 0f else 1f),
                     )
                     Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 20.dp)) {
                         Text("Your links", style = MaterialTheme.typography.displaySmall)
@@ -201,6 +222,10 @@ fun LinksScreen(
                         onOpen = { actions.onOpenLink(link) },
                         onCopy = { actions.onCopyLink(link) },
                         onShare = { actions.onShareLink(link) },
+                        selecting = state.selecting,
+                        selected = link.id in state.selectedIds,
+                        onLongClick = { actions.onLongPress(link) },
+                        onToggleSelected = { actions.onToggleSelected(link) },
                         modifier = Modifier
                             .padding(horizontal = 16.dp)
                             .padding(bottom = 3.dp)
@@ -224,14 +249,27 @@ fun LinksScreen(
                 }
             }
         }
-        StashExtendedFab(
-            text = "Save link",
-            icon = StashIcons.Plus,
-            onClick = actions.onSaveLink,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(16.dp),
-        )
+        if (state.selecting) {
+            SelectionBar(
+                count = state.selectedIds.size,
+                allSelected = state.allSelected,
+                onClose = actions.onClearSelection,
+                onSelectAll = actions.onSelectAll,
+                onDelete = actions.onDeleteSelected,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        } else {
+            StashExtendedFab(
+                text = "Save link",
+                icon = StashIcons.Plus,
+                onClick = actions.onSaveLink,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp),
+            )
+        }
     }
     state.sharing?.let { item ->
         ShareLinkSheet(

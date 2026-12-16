@@ -35,6 +35,13 @@ interface LinkDao {
     @Update
     suspend fun update(link: LinkEntity)
 
+    @Transaction
+    @Query("SELECT * FROM links WHERE id IN (:ids)")
+    suspend fun getByIds(ids: Collection<Long>): List<LinkWithCategory>
+
+    @Query("DELETE FROM links WHERE id IN (:ids)")
+    suspend fun deleteByIds(ids: Collection<Long>)
+
     @Query("DELETE FROM links WHERE id = :id")
     suspend fun deleteById(id: Long)
 

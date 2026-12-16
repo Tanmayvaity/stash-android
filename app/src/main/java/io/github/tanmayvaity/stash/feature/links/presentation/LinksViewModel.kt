@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.tanmayvaity.stash.core.designsystem.theme.colors
 import io.github.tanmayvaity.stash.core.model.Category
+import io.github.tanmayvaity.stash.core.model.Link
+import io.github.tanmayvaity.stash.feature.links.domain.usecase.DeleteLinksUseCase
+import io.github.tanmayvaity.stash.feature.links.domain.usecase.RestoreLinksUseCase
 import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
 import io.github.tanmayvaity.stash.feature.links.domain.LinkFilterSelection
 import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
@@ -38,12 +41,18 @@ class LinksViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val findNewClipboardLink: FindNewClipboardLinkUseCase,
     private val formatLinkText: FormatLinkTextUseCase,
+    private val deleteLinks: DeleteLinksUseCase,
+    private val restoreLinks: RestoreLinksUseCase,
     private val clock: Clock,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
     private val filter = filterSelection.filter
     private val sharingId = MutableStateFlow<Long?>(null)
+    private val selection = MutableStateFlow<Set<Long>>(emptySet())
+
+    /** The last links deleted, kept until the next delete so Undo can put them back. */
+    private var lastDeleted: List<Link> = emptyList()
 
     private val _effects = Channel<LinksEffect>(Channel.BUFFERED)
 
@@ -85,10 +94,12 @@ class LinksViewModel @Inject constructor(
     private val settings = settingsRepository.settings
         .stateIn(viewModelScope, SharingStarted.Eagerly, UserSettings())
 
-    val uiState: StateFlow<LinksUiState> = combine(content, sharingId, settings) { state, id, s ->
+    val uiState: StateFlow<LinksUiState> = combine(content, sharingId, settings, selection) { state, id, s, selected ->
         state.copy(
             sharing = id?.let { sharedId -> state.groups.flatMap { it.links }.find { it.id == sharedId } },
             autoSortEnabled = s.autoSort,
+            // Links that left the list (deleted, filtered out) drop out of the selection.
+            selectedIds = selected intersect state.visibleIds,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LinksUiState())
 
@@ -121,6 +132,40 @@ class LinksViewModel @Inject constructor(
             ShareTarget.MoreApps -> LinksEffect.ShareText(format(item, CopyFormat.TitleAndUrl), item.title)
         }
         _effects.trySend(effect)
+    }
+
+    /** A long press starts selection mode with [item] ticked, or toggles it when already selecting. */
+    fun onLongPress(item: LinkItemUi) = onToggleSelected(item)
+
+    fun onToggleSelected(item: LinkItemUi) {
+        selection.value = uiState.value.selectedIds.let { if (item.id in it) it - item.id else it + item.id }
+    }
+
+    /** Ticks every link on screen, or clears the selection when they are all ticked already. */
+    fun onSelectAll() {
+        val state = uiState.value
+        selection.value = if (state.allSelected) emptySet() else state.visibleIds
+    }
+
+    fun onClearSelection() {
+        selection.value = emptySet()
+    }
+
+    fun onDeleteSelected() {
+        val ids = uiState.value.selectedIds
+        if (ids.isEmpty()) return
+        selection.value = emptySet()
+        viewModelScope.launch {
+            lastDeleted = deleteLinks(ids)
+            val n = lastDeleted.size
+            if (n > 0) _effects.send(LinksEffect.Deleted(if (n == 1) "Deleted 1 link" else "Deleted $n links"))
+        }
+    }
+
+    fun onUndoDelete() {
+        val links = lastDeleted
+        lastDeleted = emptyList()
+        viewModelScope.launch { restoreLinks(links) }
     }
 
     fun onOpen(item: LinkItemUi) {

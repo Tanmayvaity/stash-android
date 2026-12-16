@@ -26,6 +26,12 @@ class FakeLinkRepository(initial: List<Link> = emptyList()) : LinkRepository {
     override suspend fun getLink(id: Long): Link? = links.value.find { it.id == id }
     override suspend fun deleteLink(id: Long) { links.value = links.value.filterNot { it.id == id } }
     override suspend fun deleteAllLinks() { links.value = emptyList() }
+    override suspend fun deleteLinks(ids: Set<Long>): List<Link> {
+        val deleted = links.value.filter { it.id in ids }
+        links.value = links.value.filterNot { it.id in ids }
+        return deleted
+    }
+    override suspend fun restoreLinks(links: List<Link>) { this.links.value = this.links.value + links }
 }
 
 class FakeCategoryRepository(initial: List<Category> = listOf(TestData.dev, TestData.ai)) : CategoryRepository {

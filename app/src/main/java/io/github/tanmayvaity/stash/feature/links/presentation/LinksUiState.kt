@@ -14,7 +14,15 @@ data class LinksUiState(
     val isLoading: Boolean = true,
     /** Link whose share sheet is open, if any. */
     val sharing: LinkItemUi? = null,
+    /** Links ticked in selection mode (started by a long press). Empty when not selecting. */
+    val selectedIds: Set<Long> = emptySet(),
 ) {
+    val selecting: Boolean get() = selectedIds.isNotEmpty()
+
+    val visibleIds: Set<Long> get() = groups.flatMapTo(mutableSetOf()) { g -> g.links.map { it.id } }
+
+    val allSelected: Boolean get() = selecting && selectedIds.containsAll(visibleIds)
+
     val summary: String
         get() = buildString {
             append(if (totalLinks == 1) "1 link" else "$totalLinks links")
@@ -63,4 +71,7 @@ sealed interface LinksEffect {
     data class ShareText(val text: String, val title: String) : LinksEffect
     data class OpenUrl(val url: String) : LinksEffect
     data class OfferClipboardLink(val url: String) : LinksEffect
+
+    /** Links were deleted; the screen offers Undo. */
+    data class Deleted(val message: String) : LinksEffect
 }

@@ -3,7 +3,9 @@ package io.github.tanmayvaity.stash.feature.links.presentation
 import app.cash.turbine.test
 import io.github.tanmayvaity.stash.feature.links.data.InMemoryLinkFilterSelection
 import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
+import io.github.tanmayvaity.stash.feature.links.domain.usecase.DeleteLinksUseCase
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.FilterLinksUseCase
+import io.github.tanmayvaity.stash.feature.links.domain.usecase.RestoreLinksUseCase
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.FormatLinkTextUseCase
 import io.github.tanmayvaity.stash.feature.links.presentation.component.ShareTarget
 import org.junit.Assert.assertNull
@@ -52,6 +54,8 @@ class LinksViewModelTest {
         settingsRepository = settings,
         findNewClipboardLink = FindNewClipboardLinkUseCase(ParseLinkUseCase(), saveRepo),
         formatLinkText = FormatLinkTextUseCase(),
+        deleteLinks = DeleteLinksUseCase(links),
+        restoreLinks = RestoreLinksUseCase(links),
         clock = TestData.clock,
     )
 
@@ -182,5 +186,72 @@ class LinksViewModelTest {
             vm.onClipboardText("https://other.dev/b")
             expectNoEvents()
         }
+    }
+
+    private fun LinksUiState.item(id: Long) = groups.flatMap { it.links }.first { it.id == id }
+
+    @Test
+    fun `long press starts selecting and taps toggle links`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            val start = expectMostRecentItem()
+            assertEquals(false, start.selecting)
+            vm.onLongPress(start.item(1))
+            assertEquals(setOf(1L), expectMostRecentItem().selectedIds)
+            vm.onToggleSelected(start.item(2))
+            assertEquals(setOf(1L, 2L), expectMostRecentItem().selectedIds)
+            vm.onToggleSelected(start.item(1))
+            assertEquals(setOf(2L), expectMostRecentItem().selectedIds)
+            vm.onClearSelection()
+            assertEquals(false, expectMostRecentItem().selecting)
+        }
+    }
+
+    @Test
+    fun `select all ticks every visible link, then clears`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            vm.onLongPress(expectMostRecentItem().item(1))
+            vm.onSelectAll()
+            val all = expectMostRecentItem()
+            assertEquals(setOf(1L, 2L), all.selectedIds)
+            assertTrue(all.allSelected)
+            vm.onSelectAll()
+            assertEquals(emptySet<Long>(), expectMostRecentItem().selectedIds)
+        }
+    }
+
+    @Test
+    fun `deleting selected links offers undo, which puts them back`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            val start = expectMostRecentItem()
+            vm.onLongPress(start.item(1))
+            vm.onToggleSelected(start.item(2))
+            cancelAndIgnoreRemainingEvents()
+        }
+        vm.effects.test {
+            vm.onDeleteSelected()
+            assertEquals(LinksEffect.Deleted("Deleted 2 links"), awaitItem())
+        }
+        assertEquals(emptyList<Long>(), links.links.value.map { it.id })
+        assertEquals(false, vm.uiState.value.selecting)
+
+        vm.onUndoDelete()
+        assertEquals(setOf(1L, 2L), links.links.value.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `deleting one link says so`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            vm.onLongPress(expectMostRecentItem().item(2))
+            cancelAndIgnoreRemainingEvents()
+        }
+        vm.effects.test {
+            vm.onDeleteSelected()
+            assertEquals(LinksEffect.Deleted("Deleted 1 link"), awaitItem())
+        }
+        assertEquals(listOf(1L), links.links.value.map { it.id })
     }
 }

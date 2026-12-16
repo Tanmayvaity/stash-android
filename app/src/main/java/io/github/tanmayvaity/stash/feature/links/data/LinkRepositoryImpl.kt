@@ -1,6 +1,8 @@
 package io.github.tanmayvaity.stash.feature.links.data
 
+import android.database.sqlite.SQLiteConstraintException
 import io.github.tanmayvaity.stash.core.database.dao.LinkDao
+import io.github.tanmayvaity.stash.core.database.entity.LinkEntity
 import io.github.tanmayvaity.stash.core.database.toModel
 import io.github.tanmayvaity.stash.core.model.Link
 import io.github.tanmayvaity.stash.feature.links.domain.LinkRepository
@@ -17,5 +19,34 @@ class LinkRepositoryImpl @Inject constructor(private val dao: LinkDao) : LinkRep
 
     override suspend fun deleteLink(id: Long) = dao.deleteById(id)
 
+    override suspend fun deleteLinks(ids: Set<Long>): List<Link> {
+        if (ids.isEmpty()) return emptyList()
+        val links = dao.getByIds(ids).map { it.toModel() }
+        dao.deleteByIds(ids)
+        return links
+    }
+
+    override suspend fun restoreLinks(links: List<Link>) {
+        val entities = links.map { it.toEntity() }
+        try {
+            dao.insertAllIgnoringDuplicates(entities)
+        } catch (_: SQLiteConstraintException) {
+            // A category was deleted in the meantime: bring the links back as Unsorted.
+            dao.insertAllIgnoringDuplicates(entities.map { it.copy(categoryId = null, autoSorted = false) })
+        }
+    }
+
     override suspend fun deleteAllLinks() = dao.deleteAll()
+
+    private fun Link.toEntity() = LinkEntity(
+        id = id,
+        url = url,
+        title = title,
+        description = description,
+        domain = domain,
+        categoryId = category?.id,
+        autoSorted = autoSorted,
+        tags = tags,
+        createdAt = savedAt.toEpochMilli(),
+    )
 }
