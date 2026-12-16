@@ -2,6 +2,8 @@ package io.github.tanmayvaity.stash.feature.categories.domain
 
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.AddSiteRuleResult
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.AddSiteRuleUseCase
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryResult
+import io.github.tanmayvaity.stash.feature.categories.domain.usecase.CreateCategoryUseCase
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.RenameCategoryUseCase
 import io.github.tanmayvaity.stash.feature.categories.domain.usecase.RenameResult
 import io.github.tanmayvaity.stash.testing.FakeCategoryRepository
@@ -25,6 +27,24 @@ class CategoryUseCasesTest {
         assertEquals(RenameResult.Renamed, rename(dev.id, "  Code  "))
         assertEquals("Code", categories.categories.value.first { it.id == dev.id }.name)
         assertEquals(RenameResult.BlankName, rename(ai.id, " "))
+    }
+
+    @Test
+    fun `rename can change the colour too`() = runTest {
+        val rename = RenameCategoryUseCase(categories)
+        assertEquals(RenameResult.Renamed, rename(dev.id, "Dev", colorIndex = 4))
+        assertEquals(4, categories.categories.value.first { it.id == dev.id }.colorIndex)
+        assertEquals(RenameResult.Renamed, rename(dev.id, "Code"))
+        assertEquals(4, categories.categories.value.first { it.id == dev.id }.colorIndex)
+        assertEquals(RenameResult.NameTaken, rename(dev.id, "AI", colorIndex = 1))
+        assertEquals(4, categories.categories.value.first { it.id == dev.id }.colorIndex)
+    }
+
+    @Test
+    fun `create uses the picked colour`() = runTest {
+        val create = CreateCategoryUseCase(categories)
+        val result = create("Recipes", colorIndex = 3) as CreateCategoryResult.Created
+        assertEquals(3, result.category.colorIndex)
     }
 
     @Test

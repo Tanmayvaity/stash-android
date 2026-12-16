@@ -112,8 +112,8 @@ fun CategoryActionsSheet(
                 )
                 ActionRow(
                     icon = StashIcons.Pen,
-                    title = "Rename",
-                    subtitle = "Change its name",
+                    title = "Edit",
+                    subtitle = "Change its name or colour",
                     shape = groupedShape(1, 3),
                     onClick = { hideThen(onRename) },
                 )

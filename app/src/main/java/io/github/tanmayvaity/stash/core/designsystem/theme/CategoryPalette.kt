@@ -32,6 +32,9 @@ object CategoryPalette {
 
     val all: List<CategoryColors> = listOf(Blue, Purple, Orange, Pink, Green, Yellow)
 
+    /** Spoken names for [all], in the same order. */
+    val names: List<String> = listOf("Blue", "Purple", "Orange", "Pink", "Green", "Yellow")
+
     /** Returns the colours for [index], wrapping around so any stored index is valid. */
     fun forIndex(index: Int): CategoryColors = all[Math.floorMod(index, all.size)]
 }

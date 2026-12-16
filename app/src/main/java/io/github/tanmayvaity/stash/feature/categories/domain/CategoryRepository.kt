@@ -18,6 +18,9 @@ interface CategoryRepository {
 
     suspend fun renameCategory(id: Long, name: String)
 
+    /** Sets the category's palette colour (an index into the category palette). */
+    suspend fun setCategoryColor(id: Long, colorIndex: Int)
+
     /** Deletes the category; its links become Unsorted and its site rules are removed. */
     suspend fun deleteCategory(id: Long)
 }

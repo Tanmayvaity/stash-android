@@ -35,7 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.tanmayvaity.stash.core.designsystem.component.CategoryNameSheet
+import io.github.tanmayvaity.stash.core.designsystem.component.CategoryEditorSheet
 import io.github.tanmayvaity.stash.core.designsystem.component.CategoryTag
 import io.github.tanmayvaity.stash.core.designsystem.component.PillButton
 import io.github.tanmayvaity.stash.core.designsystem.component.SmallScreenHeader
@@ -87,7 +87,7 @@ fun SaveRoute(
             }
         },
         onCategorySelected = viewModel::onCategorySelected,
-        onCreateCategory = viewModel::onCreateCategory,
+        onCreateCategory = { name, color -> viewModel.onCreateCategory(name, color) },
         onRemoveTag = viewModel::onRemoveTag,
         onSave = viewModel::onSave,
         modifier = modifier,
@@ -103,7 +103,7 @@ fun SaveScreen(
     onInputChange: (String) -> Unit,
     onPaste: () -> Unit,
     onCategorySelected: (Long) -> Unit,
-    onCreateCategory: (String) -> Unit,
+    onCreateCategory: (name: String, colorIndex: Int) -> Unit,
     onRemoveTag: (String) -> Unit,
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
@@ -205,12 +205,13 @@ fun SaveScreen(
     }
 
     if (creatingCategory) {
-        CategoryNameSheet(
+        CategoryEditorSheet(
             title = "New category",
             confirmLabel = "Create",
-            onConfirm = { name ->
+            initialColorIndex = state.categories.size,
+            onConfirm = { name, color ->
                 creatingCategory = false
-                onCreateCategory(name)
+                onCreateCategory(name, color)
             },
             onDismiss = { creatingCategory = false },
         )

@@ -28,7 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.tanmayvaity.stash.core.designsystem.component.CategoryNameSheet
+import io.github.tanmayvaity.stash.core.designsystem.component.CategoryEditorSheet
 import io.github.tanmayvaity.stash.core.designsystem.component.LargeScreenHeader
 import io.github.tanmayvaity.stash.core.designsystem.component.OutlinedPillButton
 import io.github.tanmayvaity.stash.core.designsystem.component.SectionHeader
@@ -65,8 +65,8 @@ fun CategoriesRoute(
         actions = CategoriesActions(
             onBack = onBack,
             onShowLinks = viewModel::onShowLinks,
-            onCreate = viewModel::onCreate,
-            onRename = viewModel::onRename,
+            onCreate = { name, color -> viewModel.onCreate(name, color) },
+            onRename = { id, name, color -> viewModel.onRename(id, name, color) },
             onDelete = viewModel::onDelete,
             onAddRule = viewModel::onAddRule,
             onDeleteRule = viewModel::onDeleteRule,
@@ -80,8 +80,8 @@ fun CategoriesRoute(
 data class CategoriesActions(
     val onBack: () -> Unit = {},
     val onShowLinks: (Long) -> Unit = {},
-    val onCreate: (String) -> Unit = {},
-    val onRename: (Long, String) -> Unit = { _, _ -> },
+    val onCreate: (name: String, colorIndex: Int) -> Unit = { _, _ -> },
+    val onRename: (id: Long, name: String, colorIndex: Int) -> Unit = { _, _, _ -> },
     val onDelete: (Long) -> Unit = {},
     val onAddRule: (String, Long) -> Unit = { _, _ -> },
     val onDeleteRule: (Long) -> Unit = {},
@@ -191,19 +191,22 @@ fun CategoriesScreen(
         )
     }
     if (creating) {
-        CategoryNameSheet(
+        CategoryEditorSheet(
             title = "New category",
             confirmLabel = "Create",
-            onConfirm = { creating = false; actions.onCreate(it) },
+            initialColorIndex = state.categories.size,
+            onConfirm = { name, color -> creating = false; actions.onCreate(name, color) },
             onDismiss = { creating = false },
         )
     }
     state.categories.find { it.category.id == renaming }?.let { item ->
-        CategoryNameSheet(
-            title = "Rename category",
-            confirmLabel = "Rename",
+        CategoryEditorSheet(
+            title = "Edit category",
+            confirmLabel = "Save",
             initialName = item.category.name,
-            onConfirm = { renaming = null; actions.onRename(item.category.id, it) },
+            initialColorIndex = item.category.colorIndex,
+            iconKey = item.category.iconKey,
+            onConfirm = { name, color -> renaming = null; actions.onRename(item.category.id, name, color) },
             onDismiss = { renaming = null },
         )
     }

@@ -117,9 +117,9 @@ class SaveViewModel @AssistedInject constructor(
         _state.update { it.copy(tags = it.tags - tag) }
     }
 
-    fun onCreateCategory(name: String) {
+    fun onCreateCategory(name: String, colorIndex: Int? = null) {
         viewModelScope.launch {
-            when (val result = createCategory(name)) {
+            when (val result = createCategory(name, colorIndex = colorIndex)) {
                 is CreateCategoryResult.Created -> _state.update { it.copy(selectedCategoryId = result.category.id) }
                 is CreateCategoryResult.AlreadyExists -> _state.update { it.copy(selectedCategoryId = result.category.id) }
                 CreateCategoryResult.BlankName -> _effects.send(SaveEffect.Message("Give the category a name"))
