@@ -1,5 +1,10 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.flow.first
+import io.github.tanmayvaity.stash.feature.settings.domain.OpenLinksIn
+import io.github.tanmayvaity.stash.testing.FakeInAppBrowserSupport
+import io.github.tanmayvaity.stash.feature.browser.domain.usecase.DecideLinkOpeningUseCase
 import app.cash.turbine.test
 import io.github.tanmayvaity.stash.feature.links.data.InMemoryLinkFilterSelection
 import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
@@ -61,8 +66,30 @@ class LinksViewModelTest {
         restoreLinks = RestoreLinksUseCase(links),
         setLinkLayout = SetLinkLayoutUseCase(settings),
         setPinnedCategories = SetPinnedCategoriesUseCase(categories),
+        decideLinkOpening = DecideLinkOpeningUseCase(browserSupport),
         clock = TestData.clock,
     )
+
+    private val browserSupport = FakeInAppBrowserSupport()
+
+    @Test
+    fun `tapping a link follows the open links in setting`() = runTest {
+        val vm = viewModel()
+        val item = vm.uiState.first { !it.isLoading }.groups.first().links.first()
+        vm.effects.test {
+            vm.onOpen(item)
+            assertEquals(LinksEffect.OpenUrl(item.url), awaitItem())
+
+            settings.setOpenLinksIn(OpenLinksIn.InAppBrowser)
+            runCurrent()
+            vm.onOpen(item)
+            assertEquals(LinksEffect.OpenInApp(item.url), awaitItem())
+
+            browserSupport.isSupported = false
+            vm.onOpen(item)
+            assertEquals(LinksEffect.OpenUrl(item.url, inAppUnsupported = true), awaitItem())
+        }
+    }
 
     @Test
     fun `shows grouped links, chips and summary`() = runTest {

@@ -16,6 +16,9 @@ import kotlinx.serialization.Serializable
 /** Save a link screen, optionally prefilled with [url]. */
 @Serializable data class SaveRoute(val url: String? = null) : NavKey
 
+/** Stash's own browser, showing [url]. */
+@Serializable data class BrowserRoute(val url: String) : NavKey
+
 /** The three destinations in the bottom bar. Links is the start destination. */
 enum class TopLevelDestination(val route: NavKey) {
     Links(LinksRoute),

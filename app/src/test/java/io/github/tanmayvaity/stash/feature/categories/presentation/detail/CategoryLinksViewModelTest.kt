@@ -1,5 +1,9 @@
 package io.github.tanmayvaity.stash.feature.categories.presentation.detail
 
+import kotlinx.coroutines.flow.first
+import io.github.tanmayvaity.stash.feature.settings.domain.OpenLinksIn
+import io.github.tanmayvaity.stash.testing.FakeInAppBrowserSupport
+import io.github.tanmayvaity.stash.feature.browser.domain.usecase.DecideLinkOpeningUseCase
 import app.cash.turbine.test
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.DeleteLinksUseCase
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.FilterLinksUseCase
@@ -45,7 +49,19 @@ class CategoryLinksViewModelTest {
         restoreLinks = RestoreLinksUseCase(links),
         clock = TestData.clock,
         setLinkLayout = SetLinkLayoutUseCase(settings),
+        decideLinkOpening = DecideLinkOpeningUseCase(FakeInAppBrowserSupport()),
     )
+
+    @Test
+    fun `tapping a link opens it in-app when chosen`() = runTest {
+        settings.setOpenLinksIn(OpenLinksIn.InAppBrowser)
+        val vm = viewModel()
+        val item = vm.uiState.first { !it.isLoading }.groups.first().links.first()
+        vm.effects.test {
+            vm.onOpen(item)
+            assertEquals(LinksEffect.OpenInApp(item.url), awaitItem())
+        }
+    }
 
     @Test
     fun `chosen layout is shown and shared with home`() = runTest {

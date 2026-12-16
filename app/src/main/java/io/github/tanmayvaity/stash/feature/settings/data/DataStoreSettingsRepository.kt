@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.tanmayvaity.stash.core.domain.model.CopyFormat
 import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
 import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
+import io.github.tanmayvaity.stash.feature.settings.domain.OpenLinksIn
 import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
 import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
@@ -43,6 +44,7 @@ class DataStoreSettingsRepository @Inject constructor(
                 themeMode = prefs[THEME_MODE]?.let { name -> ThemeMode.entries.find { it.name == name } } ?: defaults.themeMode,
                 colorStyle = prefs[COLOR_STYLE]?.let { name -> ColorStyle.entries.find { it.name == name } } ?: defaults.colorStyle,
                 linkLayout = prefs[LINK_LAYOUT]?.let { name -> LinkLayout.entries.find { it.name == name } } ?: defaults.linkLayout,
+                openLinksIn = prefs[OPEN_LINKS_IN]?.let { name -> OpenLinksIn.entries.find { it.name == name } } ?: defaults.openLinksIn,
             )
         }
         .distinctUntilChanged()
@@ -70,6 +72,10 @@ class DataStoreSettingsRepository @Inject constructor(
         dataStore.edit { it[LINK_LAYOUT] = layout.name }
     }
 
+    override suspend fun setOpenLinksIn(where: OpenLinksIn) {
+        dataStore.edit { it[OPEN_LINKS_IN] = where.name }
+    }
+
     private val Toggle.key: Preferences.Key<Boolean>
         get() = booleanPreferencesKey(
             when (this) {
@@ -89,6 +95,7 @@ class DataStoreSettingsRepository @Inject constructor(
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val COLOR_STYLE = stringPreferencesKey("color_style")
         val LINK_LAYOUT = stringPreferencesKey("link_layout")
+        val OPEN_LINKS_IN = stringPreferencesKey("open_links_in")
         val OLD_ASK_BEFORE_SORTING = booleanPreferencesKey("ask_before_sorting")
     }
 }

@@ -8,6 +8,7 @@ data class SettingsUiState(
     val categoryCount: Int = 0,
     val ruleCount: Int = 0,
     val linkCount: Int = 0,
+    val inAppBrowserSupported: Boolean = true,
 ) {
     val categoriesValue: String
         get() = "$categoryCount · ${if (ruleCount == 1) "1 rule" else "$ruleCount rules"}"

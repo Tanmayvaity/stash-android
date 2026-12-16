@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
+import io.github.tanmayvaity.stash.feature.browser.domain.usecase.DecideLinkOpeningUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -47,6 +48,7 @@ class LinksViewModel @Inject constructor(
     private val restoreLinks: RestoreLinksUseCase,
     private val setLinkLayout: SetLinkLayoutUseCase,
     private val setPinnedCategories: SetPinnedCategoriesUseCase,
+    private val decideLinkOpening: DecideLinkOpeningUseCase,
     private val clock: Clock,
 ) : ViewModel() {
 
@@ -182,7 +184,7 @@ class LinksViewModel @Inject constructor(
     }
 
     fun onOpen(item: LinkItemUi) {
-        _effects.trySend(LinksEffect.OpenUrl(item.url))
+        _effects.trySend(decideLinkOpening(item.url, settings.value.openLinksIn).toEffect())
     }
 
     private val copyFormat get() = settings.value.copyFormat

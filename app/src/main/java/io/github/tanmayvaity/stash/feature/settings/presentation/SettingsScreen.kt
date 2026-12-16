@@ -51,6 +51,8 @@ import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.settings.domain.isOn
 import io.github.tanmayvaity.stash.feature.settings.presentation.component.AppearancePicker
 import io.github.tanmayvaity.stash.feature.settings.presentation.component.CopyFormatPicker
+import io.github.tanmayvaity.stash.feature.settings.presentation.component.OpenLinksInPicker
+import io.github.tanmayvaity.stash.feature.settings.domain.OpenLinksIn
 import io.github.tanmayvaity.stash.feature.settings.domain.ColorStyle
 import io.github.tanmayvaity.stash.feature.settings.domain.ThemeMode
 
@@ -120,6 +122,7 @@ fun SettingsRoute(
             onOpenCategories = onOpenCategories,
             onToggle = viewModel::onToggle,
             onCopyFormat = viewModel::onCopyFormat,
+            onOpenLinksIn = viewModel::onOpenLinksIn,
             onThemeMode = viewModel::onThemeMode,
             onColorStyle = viewModel::onColorStyle,
             onDeleteAllLinks = viewModel::onDeleteAllLinks,
@@ -146,6 +149,7 @@ data class SettingsActions(
     val onOpenCategories: () -> Unit = {},
     val onToggle: (Toggle, Boolean) -> Unit = { _, _ -> },
     val onCopyFormat: (CopyFormat) -> Unit = {},
+    val onOpenLinksIn: (OpenLinksIn) -> Unit = {},
     val onThemeMode: (ThemeMode) -> Unit = {},
     val onColorStyle: (ColorStyle) -> Unit = {},
     val onDeleteAllLinks: () -> Unit = {},
@@ -251,6 +255,14 @@ fun SettingsScreen(
                     )
                 }
             }
+
+            SectionHeader("Opening links")
+            OpenLinksInPicker(
+                selected = settings.openLinksIn,
+                inAppSupported = state.inAppBrowserSupported,
+                onSelect = actions.onOpenLinksIn,
+                shape = groupedShape(0, 1),
+            )
 
             SectionHeader("Copy and share")
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {

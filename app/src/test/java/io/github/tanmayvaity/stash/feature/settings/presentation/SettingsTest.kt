@@ -1,5 +1,12 @@
 package io.github.tanmayvaity.stash.feature.settings.presentation
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import io.github.tanmayvaity.stash.feature.settings.domain.OpenLinksIn
+import io.github.tanmayvaity.stash.testing.FakeInAppBrowserSupport
+import io.github.tanmayvaity.stash.feature.browser.domain.usecase.IsInAppBrowserSupportedUseCase
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.SetOpenLinksInUseCase
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -48,7 +55,7 @@ class SettingsTest {
     fun viewModelSavesTogglesAndDeletesLinks() = runTest {
         val settings = FakeSettingsRepository()
         val links = FakeLinkRepository(listOf(link(1), link(2)))
-        val vm = SettingsViewModel(settings, FakeCategoryRepository(), FakeSiteRuleRepository(), links, DeleteAllLinksUseCase(links))
+        val vm = SettingsViewModel(settings, FakeCategoryRepository(), FakeSiteRuleRepository(), links, DeleteAllLinksUseCase(links), SetOpenLinksInUseCase(settings), IsInAppBrowserSupportedUseCase(FakeInAppBrowserSupport()))
 
         vm.onToggle(Toggle.RemoveTracking, false)
         vm.onCopyFormat(CopyFormat.TitleAndUrl)
@@ -58,6 +65,8 @@ class SettingsTest {
         assertEquals(ThemeMode.Dark, settings.state.value.themeMode)
         assertEquals(false, settings.state.value.removeTracking)
         assertEquals(CopyFormat.TitleAndUrl, settings.state.value.copyFormat)
+        vm.onOpenLinksIn(OpenLinksIn.InAppBrowser)
+        assertEquals(OpenLinksIn.InAppBrowser, settings.state.value.openLinksIn)
 
         vm.uiState.test {
             assertEquals(2, expectMostRecentItem().linkCount)
@@ -132,5 +141,27 @@ class SettingsTest {
         assertEquals(ColorStyle.Wallpaper, style)
         assertEquals(true, exported)
         assertEquals(true, imported)
+    }
+
+    @Test
+    fun openLinksInRowPicksWhereLinksOpen() {
+        var picked: OpenLinksIn? = null
+        var supported by mutableStateOf(true)
+        compose.setContent {
+            StashTheme(darkTheme = false) {
+                SettingsScreen(
+                    state = SettingsUiState(inAppBrowserSupported = supported),
+                    actions = SettingsActions(onOpenLinksIn = { picked = it }),
+                    version = "1.0",
+                )
+            }
+        }
+        compose.onNodeWithText("Open links in").assertExists()
+        compose.onNodeWithText("Your browser, or the app that handles the link").assertExists()
+        compose.onNodeWithText("In-app browser").performScrollTo().performClick()
+        assertEquals(OpenLinksIn.InAppBrowser, picked)
+
+        supported = false
+        compose.onNodeWithText("can't show pages inside Stash", substring = true).performScrollTo().assertIsDisplayed()
     }
 }

@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
+import io.github.tanmayvaity.stash.feature.browser.domain.model.LinkOpening
 import androidx.compose.ui.graphics.Color
 import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
@@ -75,9 +76,19 @@ sealed interface LinksEffect {
     data class CopyToClipboard(val text: String, val message: String) : LinksEffect
     data class SendMessage(val text: String) : LinksEffect
     data class ShareText(val text: String, val title: String) : LinksEffect
-    data class OpenUrl(val url: String) : LinksEffect
+    /** Open in the phone's app for it; [inAppUnsupported] adds a note that in-app wasn't possible. */
+    data class OpenUrl(val url: String, val inAppUnsupported: Boolean = false) : LinksEffect
+
+    /** Open in Stash's own browser screen. */
+    data class OpenInApp(val url: String) : LinksEffect
     data class OfferClipboardLink(val url: String) : LinksEffect
 
     /** Links were deleted; the screen offers Undo. */
     data class Deleted(val message: String) : LinksEffect
+}
+
+/** The screen effect that carries out a decided [LinkOpening]. */
+fun LinkOpening.toEffect(): LinksEffect = when (this) {
+    is LinkOpening.InApp -> LinksEffect.OpenInApp(url)
+    is LinkOpening.External -> LinksEffect.OpenUrl(url, inAppUnsupported)
 }

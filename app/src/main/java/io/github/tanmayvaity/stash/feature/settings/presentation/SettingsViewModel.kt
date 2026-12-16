@@ -1,5 +1,8 @@
 package io.github.tanmayvaity.stash.feature.settings.presentation
 
+import io.github.tanmayvaity.stash.feature.browser.domain.usecase.IsInAppBrowserSupportedUseCase
+import io.github.tanmayvaity.stash.feature.settings.domain.OpenLinksIn
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.SetOpenLinksInUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -29,7 +32,11 @@ class SettingsViewModel @Inject constructor(
     siteRuleRepository: SiteRuleRepository,
     linkRepository: LinkRepository,
     private val deleteAllLinks: DeleteAllLinksUseCase,
+    private val setOpenLinksIn: SetOpenLinksInUseCase,
+    isInAppBrowserSupported: IsInAppBrowserSupportedUseCase,
 ) : ViewModel() {
+
+    private val inAppSupported = isInAppBrowserSupported()
 
     val uiState: StateFlow<SettingsUiState> = combine(
         settingsRepository.settings,
@@ -37,7 +44,7 @@ class SettingsViewModel @Inject constructor(
         siteRuleRepository.observeRules(),
         linkRepository.observeLinkCount(),
     ) { settings, categories, rules, links ->
-        SettingsUiState(settings, categories.size, rules.size, links)
+        SettingsUiState(settings, categories.size, rules.size, links, inAppSupported)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     private val _effects = Channel<SettingsEffect>(Channel.BUFFERED)
@@ -49,6 +56,10 @@ class SettingsViewModel @Inject constructor(
 
     fun onCopyFormat(format: CopyFormat) {
         viewModelScope.launch { settingsRepository.setCopyFormat(format) }
+    }
+
+    fun onOpenLinksIn(where: OpenLinksIn) {
+        viewModelScope.launch { setOpenLinksIn(where) }
     }
 
     fun onThemeMode(mode: ThemeMode) {

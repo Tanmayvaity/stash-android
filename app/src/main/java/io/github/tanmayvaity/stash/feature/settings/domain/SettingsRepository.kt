@@ -15,4 +15,6 @@ interface SettingsRepository {
     suspend fun setColorStyle(style: ColorStyle)
 
     suspend fun setLinkLayout(layout: LinkLayout)
+
+    suspend fun setOpenLinksIn(where: OpenLinksIn)
 }

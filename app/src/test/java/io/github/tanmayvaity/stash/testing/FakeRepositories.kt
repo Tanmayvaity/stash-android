@@ -133,4 +133,11 @@ class FakeSettingsRepository(initial: UserSettings = UserSettings()) : SettingsR
     override suspend fun setLinkLayout(layout: io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout) {
         state.value = state.value.copy(linkLayout = layout)
     }
+
+    override suspend fun setOpenLinksIn(where: io.github.tanmayvaity.stash.feature.settings.domain.OpenLinksIn) {
+        state.value = state.value.copy(openLinksIn = where)
+    }
 }
+
+class FakeInAppBrowserSupport(override var isSupported: Boolean = true) :
+    io.github.tanmayvaity.stash.feature.browser.domain.InAppBrowserSupport

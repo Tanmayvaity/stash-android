@@ -88,6 +88,7 @@ data class CategoryLinksActions(
 fun CategoryLinksRoute(
     categoryId: Long,
     onBack: () -> Unit,
+    onOpenInBrowser: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     categoriesViewModel: CategoriesViewModel = hiltViewModel(),
@@ -118,7 +119,10 @@ fun CategoryLinksRoute(
                 }
                 is LinksEffect.OpenUrl -> if (!ExternalActions.openUrl(context, effect.url)) {
                     launch { snackbars.showSnackbar("No app can open this link") }
+                } else if (effect.inAppUnsupported) {
+                    launch { snackbars.showSnackbar("In-app browser isn't supported by this phone's WebView, so the link opened in your browser", duration = SnackbarDuration.Long) }
                 }
+                is LinksEffect.OpenInApp -> onOpenInBrowser(effect.url)
                 is LinksEffect.ShareText -> ExternalActions.shareText(context, effect.text, effect.title)
                 is LinksEffect.Deleted -> launch {
                     snackbars.currentSnackbarData?.dismiss()

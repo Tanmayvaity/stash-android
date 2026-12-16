@@ -1,5 +1,7 @@
 package io.github.tanmayvaity.stash.feature.categories.presentation.detail
 
+import io.github.tanmayvaity.stash.feature.links.presentation.toEffect
+import io.github.tanmayvaity.stash.feature.browser.domain.usecase.DecideLinkOpeningUseCase
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.assisted.Assisted
@@ -60,6 +62,7 @@ class CategoryLinksViewModel @AssistedInject constructor(
     private val restoreLinks: RestoreLinksUseCase,
     private val clock: Clock,
     private val setLinkLayout: SetLinkLayoutUseCase,
+    private val decideLinkOpening: DecideLinkOpeningUseCase,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -102,7 +105,7 @@ class CategoryLinksViewModel @AssistedInject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CategoryLinksUiState())
 
     fun onOpen(item: LinkItemUi) {
-        _effects.trySend(LinksEffect.OpenUrl(item.url))
+        _effects.trySend(decideLinkOpening(item.url, settings.value.openLinksIn).toEffect())
     }
 
     fun onCopy(item: LinkItemUi) {

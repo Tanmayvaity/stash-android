@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.navigation
 
+import io.github.tanmayvaity.stash.feature.browser.presentation.BrowserRoute as BrowserScreenRoute
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -70,6 +71,7 @@ fun StashApp(
                             navigation = LinksNavigation(
                                 onSaveLink = { backStack.push(SaveRoute()) },
                                 onSaveUrl = { url -> backStack.push(SaveRoute(url)) },
+                                onOpenInBrowser = { url -> backStack.push(BrowserRoute(url)) },
                             ),
                             contentPadding = padding,
                         )
@@ -91,8 +93,12 @@ fun StashApp(
                         CategoryLinksScreenRoute(
                             categoryId = route.categoryId,
                             onBack = { backStack.pop() },
+                            onOpenInBrowser = { url -> backStack.push(BrowserRoute(url)) },
                             contentPadding = padding,
                         )
+                    }
+                    entry<BrowserRoute> { route ->
+                        BrowserScreenRoute(url = route.url, onClose = { backStack.pop() })
                     }
                     entry<SaveRoute> { route ->
                         SaveScreenRoute(
