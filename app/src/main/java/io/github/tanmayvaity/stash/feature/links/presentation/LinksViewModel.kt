@@ -3,7 +3,6 @@ package io.github.tanmayvaity.stash.feature.links.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.colors
 import io.github.tanmayvaity.stash.core.domain.model.Category
 import io.github.tanmayvaity.stash.core.domain.model.Link
 import io.github.tanmayvaity.stash.feature.links.domain.usecase.DeleteLinksUseCase
@@ -213,6 +212,6 @@ class LinksViewModel @Inject constructor(
         // (opened from the Categories tab), so the selection is always visible.
         val shown = categories.filter { it.pinned || it.id == selectedId }
         return listOf(FilterChipUi(null, "All", selectedId == null)) +
-            shown.map { FilterChipUi(it.id, it.name, it.id == selectedId, it.colors.accent) }
+            shown.map { FilterChipUi(it.id, it.name, it.id == selectedId, it) }
     }
 }

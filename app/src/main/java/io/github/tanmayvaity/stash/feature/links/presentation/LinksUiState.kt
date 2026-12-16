@@ -43,8 +43,8 @@ data class FilterChipUi(
     val categoryId: Long?,
     val label: String,
     val selected: Boolean,
-    /** Pastel dot colour for a category chip; null for "All". */
-    val dot: Color? = null,
+    /** The chip's category, for its colour dot; null for "All". */
+    val category: Category? = null,
 )
 
 data class LinkGroupUi(val group: DateGroup, val links: List<LinkItemUi>) {

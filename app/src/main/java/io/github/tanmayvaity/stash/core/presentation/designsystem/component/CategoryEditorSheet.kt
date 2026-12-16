@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.CategoryIcons
 import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
 import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.CategoryPalette
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.LocalCategoryColors
 
 /**
  * Bottom sheet that creates or edits a category: a live preview tile, a name field, palette
@@ -98,7 +99,7 @@ fun CategoryEditorSheet(
         onConfirm = { onConfirm(name.text, colorIndex, colorArgb) },
         confirmEnabled = name.text.isNotBlank(),
     ) { hideThen ->
-        CategoryPreview(name = name.text, colors = CategoryPalette.resolve(colorIndex, colorArgb), iconKey = iconKey)
+        CategoryPreview(name = name.text, colors = LocalCategoryColors.current.resolve(colorIndex, colorArgb), iconKey = iconKey)
         OutlinedTextField(
             value = name,
             onValueChange = { name = it },
@@ -132,13 +133,14 @@ fun CategoryColorPicker(
     modifier: Modifier = Modifier,
 ) {
     val controller = rememberColorPickerController()
-    val start = remember { colorArgb?.let(::Color) ?: CategoryPalette.forIndex(colorIndex).accent }
+    val palette = LocalCategoryColors.current
+    val start = remember { colorArgb?.let(::Color) ?: palette.forIndex(colorIndex).accent }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         PaletteSwatches(
             selected = colorIndex.takeIf { colorArgb == null },
             onSelect = { index ->
                 onPreset(index)
-                controller.selectByColor(CategoryPalette.all[index].accent, fromUser = false)
+                controller.selectByColor(palette.all[index].accent, fromUser = false)
             },
         )
         HsvColorPicker(

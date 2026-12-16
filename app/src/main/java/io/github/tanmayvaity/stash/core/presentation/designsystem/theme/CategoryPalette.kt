@@ -2,6 +2,8 @@ package io.github.tanmayvaity.stash.core.presentation.designsystem.theme
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.graphics.ColorUtils
 
@@ -20,6 +22,59 @@ data class CategoryColors(
     val shape: ScallopSpec,
 )
 
+/**
+ * One full set of category colours: the six a category's stored index picks from, the
+ * neutral set for Unsorted, and their spoken names.
+ */
+@Immutable
+class CategoryColorSet(val all: List<CategoryColors>, val neutral: CategoryColors, val names: List<String>) {
+    fun forIndex(index: Int): CategoryColors = all[Math.floorMod(index, all.size)]
+
+    /** A category's picked colour when there is one (always pastel style), else its set colour. */
+    fun resolve(index: Int, argb: Int?): CategoryColors =
+        if (argb == null) forIndex(index) else CategoryPalette.fromSeed(Color(argb), forIndex(index).shape)
+}
+
+/** The category colours in use; Stash's pastels unless the theme says otherwise. */
+val LocalCategoryColors = staticCompositionLocalOf { CategoryPalette.Pastel }
+
+/** Gruvbox accents for categories (MIT licensed palette), in the same slots as the pastels. */
+object GruvboxCategoryColors {
+    private val shapes = CategoryPalette.all.map { it.shape }
+    private val names = listOf("Blue", "Purple", "Orange", "Red", "Green", "Yellow")
+
+    // Gruvbox's faded accents: dark enough for white icons on badges in both modes.
+    private val accents = listOf(0xFF076678, 0xFF8F3F71, 0xFFAF3A03, 0xFF9D0006, 0xFF79740E, 0xFFB57614).map { Color(it) }
+    // Gruvbox's bright (dark-mode) accents, used for text on dark tags.
+    private val bright = listOf(0xFF83A598, 0xFFD3869B, 0xFFFE8019, 0xFFFB4934, 0xFFB8BB26, 0xFFFABD2F).map { Color(it) }
+
+    val Light = CategoryColorSet(
+        all = accents.mapIndexed { i, accent ->
+            CategoryColors(
+                container = lerp(Color(0xFFFBF1C7), accent, 0.18f),
+                onContainer = lerp(accent, Color(0xFF282828), 0.45f),
+                accent = accent,
+                shape = shapes[i],
+            )
+        },
+        neutral = CategoryColors(Color(0xFFD5C4A1), Color(0xFF3C3836), Color(0xFF7C6F64), ScallopSpec.Soft),
+        names = names,
+    )
+
+    val Dark = CategoryColorSet(
+        all = accents.mapIndexed { i, accent ->
+            CategoryColors(
+                container = lerp(Color(0xFF32302F), accent, 0.35f),
+                onContainer = lerp(bright[i], Color(0xFFFBF1C7), 0.35f),
+                accent = accent,
+                shape = shapes[i],
+            )
+        },
+        neutral = CategoryColors(Color(0xFF504945), Color(0xFFEBDBB2), Color(0xFFA89984), ScallopSpec.Soft),
+        names = names,
+    )
+}
+
 /** Category colours from the mockup. Categories store an index into [all]. */
 object CategoryPalette {
     val Blue = CategoryColors(Color(0xFFD3E3FD), Color(0xFF0842A0), Color(0xFF0B57D0), ScallopSpec.Cookie)
@@ -36,6 +91,8 @@ object CategoryPalette {
 
     /** Spoken names for [all], in the same order. */
     val names: List<String> = listOf("Blue", "Purple", "Orange", "Pink", "Green", "Yellow")
+
+    val Pastel: CategoryColorSet by lazy { CategoryColorSet(all, Neutral, names) }
 
     /** Returns the colours for [index], wrapping around so any stored index is valid. */
     fun forIndex(index: Int): CategoryColors = all[Math.floorMod(index, all.size)]

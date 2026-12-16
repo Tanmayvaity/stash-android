@@ -54,6 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.tanmayvaity.stash.core.presentation.designsystem.component.StashExtendedFab
 import io.github.tanmayvaity.stash.core.presentation.designsystem.component.StashFilterChip
 import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
+import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.colors
 import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.groupedShape
 import io.github.tanmayvaity.stash.feature.links.presentation.component.LinkCard
 import io.github.tanmayvaity.stash.feature.links.presentation.component.LinksSearchBar
@@ -220,7 +221,7 @@ fun LinksScreen(
                             label = chip.label,
                             selected = chip.selected,
                             onClick = { onFilterSelected(chip.categoryId) },
-                            dot = chip.dot,
+                            dot = chip.category?.let { it.colors.accent },
                         )
                     }
                     item(key = "choose") {
