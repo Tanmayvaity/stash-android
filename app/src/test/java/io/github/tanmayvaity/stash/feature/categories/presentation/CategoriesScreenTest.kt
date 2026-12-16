@@ -1,6 +1,10 @@
 package io.github.tanmayvaity.stash.feature.categories.presentation
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -52,7 +56,20 @@ class CategoriesScreenTest {
         compose.onNodeWithContentDescription("Remove rule for youtube.com").performClick()
         compose.onNodeWithText("AI").performClick()
         compose.onNodeWithText("Show links").performClick()
+        compose.waitForIdle()
         assertEquals(1L, removed)
         assertEquals(ai.id, shown)
+    }
+
+    @Test
+    fun actionsSheetShowsCountsAndPrefillsTheSiteRule() {
+        compose.setContent { StashTheme(darkTheme = false) { CategoriesScreen(state, CategoriesActions()) } }
+        compose.onAllNodesWithText("Videos")[0].performClick()
+        compose.onNodeWithText("0 links · 1 site rule").assertIsDisplayed()
+        compose.onNodeWithText("Delete category").assertIsDisplayed()
+        compose.onNodeWithText("Always save a site's links here").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Add rule").assertIsDisplayed()
+        compose.onNode(hasText("Videos") and isToggleable()).assertIsOn()
     }
 }

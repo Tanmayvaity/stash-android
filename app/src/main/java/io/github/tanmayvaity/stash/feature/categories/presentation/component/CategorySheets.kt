@@ -33,9 +33,10 @@ fun AddSiteRuleSheet(
     categories: List<Category>,
     onAdd: (site: String, categoryId: Long) -> Unit,
     onDismiss: () -> Unit,
+    initialCategoryId: Long? = null,
 ) {
     var site by rememberSaveable { mutableStateOf("") }
-    var categoryId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var categoryId by rememberSaveable { mutableStateOf(initialCategoryId) }
     val focus = remember { FocusRequester() }
     StashActionSheet(
         title = "Add a site rule",

@@ -69,6 +69,14 @@ object StashIcons {
     val Download by lazy {
         icon("Download", "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "m7 10 5 5 5-5", "M12 15V3")
     }
+    val Trash by lazy {
+        icon(
+            "Trash",
+            "M3 6h18",
+            "M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6",
+            "M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2",
+        )
+    }
     val Close by lazy { icon("Close", "M18 6 6 18", "m6 6 12 12") }
     val Bookmark by lazy { icon("Bookmark", "M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z") }
     val More by lazy { icon("More", circle(12f, 12f, 1f), circle(19f, 12f, 1f), circle(5f, 12f, 1f)) }

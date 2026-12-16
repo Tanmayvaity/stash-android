@@ -98,6 +98,7 @@ fun CategoriesScreen(
 ) {
     var creating by rememberSaveable { mutableStateOf(false) }
     var addingRule by rememberSaveable { mutableStateOf(false) }
+    var ruleCategory by rememberSaveable { mutableStateOf<Long?>(null) }
     var actionsFor by rememberSaveable { mutableStateOf<Long?>(null) }
     var renaming by rememberSaveable { mutableStateOf<Long?>(null) }
     var deleting by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -168,8 +169,10 @@ fun CategoriesScreen(
     if (selected != null) {
         CategoryActionsSheet(
             item = selected,
+            ruleCount = state.rules.count { it.category.id == selected.category.id },
             onShowLinks = { actionsFor = null; actions.onShowLinks(selected.category.id) },
             onRename = { actionsFor = null; renaming = selected.category.id },
+            onAddRule = { actionsFor = null; ruleCategory = selected.category.id; addingRule = true },
             onDelete = { actionsFor = null; deleting = selected.category.id },
             onDismiss = { actionsFor = null },
         )
@@ -202,8 +205,9 @@ fun CategoriesScreen(
     if (addingRule) {
         AddSiteRuleSheet(
             categories = state.plainCategories,
-            onAdd = { site, id -> addingRule = false; actions.onAddRule(site, id) },
-            onDismiss = { addingRule = false },
+            initialCategoryId = ruleCategory,
+            onAdd = { site, id -> addingRule = false; ruleCategory = null; actions.onAddRule(site, id) },
+            onDismiss = { addingRule = false; ruleCategory = null },
         )
     }
 }
