@@ -55,7 +55,6 @@ import io.github.tanmayvaity.stash.core.presentation.designsystem.component.Stas
 import io.github.tanmayvaity.stash.core.presentation.designsystem.component.StashFilterChip
 import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
 import io.github.tanmayvaity.stash.core.presentation.designsystem.theme.groupedShape
-import io.github.tanmayvaity.stash.feature.links.presentation.component.AutoSortBanner
 import io.github.tanmayvaity.stash.feature.links.presentation.component.LinkCard
 import io.github.tanmayvaity.stash.feature.links.presentation.component.LinksSearchBar
 
@@ -63,7 +62,6 @@ import io.github.tanmayvaity.stash.feature.links.presentation.component.LinksSea
 data class LinksActions(
     val onSaveLink: () -> Unit = {},
     val onOpenSettings: () -> Unit = {},
-    val onManageCategories: () -> Unit = {},
     val onOpenLink: (LinkItemUi) -> Unit = {},
     val onCopyLink: (LinkItemUi) -> Unit = {},
     val onShareLink: (LinkItemUi) -> Unit = {},
@@ -83,7 +81,6 @@ data class LinksNavigation(
     val onSaveLink: () -> Unit = {},
     val onSaveUrl: (String) -> Unit = {},
     val onOpenSettings: () -> Unit = {},
-    val onManageCategories: () -> Unit = {},
 )
 
 @Composable
@@ -146,7 +143,6 @@ fun LinksRoute(
         actions = LinksActions(
             onSaveLink = navigation.onSaveLink,
             onOpenSettings = navigation.onOpenSettings,
-            onManageCategories = navigation.onManageCategories,
             onOpenLink = viewModel::onOpen,
             onCopyLink = viewModel::onCopy,
             onShareLink = viewModel::onShare,
@@ -238,16 +234,8 @@ fun LinksScreen(
                     }
                 }
             }
-            if (state.autoSortEnabled) {
-                item(key = "banner") {
-                    AutoSortBanner(
-                        onManage = actions.onManageCategories,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-                }
-            }
             if (state.layout == LinkLayout.Plain) {
-                item(key = "plain-top") { Spacer(Modifier.height(16.dp)) }
+                item(key = "plain-top") { Spacer(Modifier.height(4.dp)) }
                 items(state.groups.flatMap { it.links }, key = { it.id }) { link ->
                     PlainLinkRow(
                         item = link,

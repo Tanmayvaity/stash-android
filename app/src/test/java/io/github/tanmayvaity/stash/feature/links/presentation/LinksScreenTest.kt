@@ -49,7 +49,6 @@ class LinksScreenTest {
 
         compose.onNodeWithText("Your links").assertIsDisplayed()
         compose.onNodeWithText("1 link in 1 category, sorted for you").assertIsDisplayed()
-        compose.onNodeWithText("Auto-sort is on").assertIsDisplayed()
         compose.onNodeWithText("Today").assertIsDisplayed()
         compose.onNodeWithText(item.title).assertIsDisplayed()
         compose.onNodeWithText("github.com · 2h ago").assertIsDisplayed()

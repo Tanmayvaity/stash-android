@@ -71,7 +71,6 @@ fun StashApp(
                                 onSaveLink = { backStack.push(SaveRoute()) },
                                 onSaveUrl = { url -> backStack.push(SaveRoute(url)) },
                                 onOpenSettings = { backStack.selectTopLevel(TopLevelDestination.Settings) },
-                                onManageCategories = { backStack.selectTopLevel(TopLevelDestination.Categories) },
                             ),
                             contentPadding = padding,
                         )
