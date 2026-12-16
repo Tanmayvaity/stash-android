@@ -1,5 +1,6 @@
 package io.github.tanmayvaity.stash.feature.links.presentation
 
+import androidx.compose.ui.graphics.Color
 import io.github.tanmayvaity.stash.core.model.Category
 import io.github.tanmayvaity.stash.feature.links.domain.model.DateGroup
 
@@ -26,7 +27,13 @@ data class LinksUiState(
 }
 
 /** A filter chip; [categoryId] null is the "All" chip. */
-data class FilterChipUi(val categoryId: Long?, val label: String, val selected: Boolean)
+data class FilterChipUi(
+    val categoryId: Long?,
+    val label: String,
+    val selected: Boolean,
+    /** Pastel dot colour for a category chip; null for "All". */
+    val dot: Color? = null,
+)
 
 data class LinkGroupUi(val group: DateGroup, val links: List<LinkItemUi>) {
     val label: String

@@ -3,6 +3,7 @@ package io.github.tanmayvaity.stash.feature.links.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.tanmayvaity.stash.core.designsystem.theme.colors
 import io.github.tanmayvaity.stash.core.model.Category
 import io.github.tanmayvaity.stash.feature.categories.domain.CategoryRepository
 import io.github.tanmayvaity.stash.feature.links.domain.LinkFilterSelection
@@ -147,6 +148,6 @@ class LinksViewModel @Inject constructor(
         // A filter for a category that no longer exists falls back to All.
         val selectedId = (selected as? LinkFilter.InCategory)?.categoryId?.takeIf { id -> categories.any { it.id == id } }
         return listOf(FilterChipUi(null, "All", selectedId == null)) +
-            categories.map { FilterChipUi(it.id, it.name, it.id == selectedId) }
+            categories.map { FilterChipUi(it.id, it.name, it.id == selectedId, it.colors.accent) }
     }
 }

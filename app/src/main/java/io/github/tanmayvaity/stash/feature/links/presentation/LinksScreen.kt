@@ -172,6 +172,7 @@ fun LinksScreen(
                             label = chip.label,
                             selected = chip.selected,
                             onClick = { onFilterSelected(chip.categoryId) },
+                            dot = chip.dot,
                         )
                     }
                 }
