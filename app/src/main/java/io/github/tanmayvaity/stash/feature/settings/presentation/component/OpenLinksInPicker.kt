@@ -20,11 +20,10 @@ private val OpenLinksIn.label: String
         OpenLinksIn.DefaultApp -> "Default app"
     }
 
-/** Where tapped links open. [inAppSupported] false adds a note that in-app can't work here. */
+/** Where tapped links open. Shown only when this phone's WebView can show pages in-app. */
 @Composable
 fun OpenLinksInPicker(
     selected: OpenLinksIn,
-    inAppSupported: Boolean,
     onSelect: (OpenLinksIn) -> Unit,
     shape: Shape,
     modifier: Modifier = Modifier,
@@ -40,11 +39,8 @@ fun OpenLinksInPicker(
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text("Open links in", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             Text(
-                when {
-                    !inAppSupported -> "This phone's WebView can't show pages inside Stash yet, so links open in your browser. Updating Android System WebView may add it."
-                    selected == OpenLinksIn.InAppBrowser -> "Pages open inside Stash. Use the menu to switch to your browser."
-                    else -> "Your browser, or the app that handles the link"
-                },
+                if (selected == OpenLinksIn.InAppBrowser) "Pages open inside Stash. Use the menu to switch to your browser."
+                else "Your browser, or the app that handles the link",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
             )

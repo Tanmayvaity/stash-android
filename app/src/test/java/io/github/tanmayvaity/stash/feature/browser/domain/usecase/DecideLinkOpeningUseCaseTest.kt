@@ -29,13 +29,12 @@ class DecideLinkOpeningUseCaseTest {
     }
 
     @Test
-    fun `falls back to the default app when the WebView lacks support`() {
+    fun `counts as default app while the WebView lacks support`() {
         support.isSupported = false
-        assertEquals(
-            LinkOpening.External("https://example.com", inAppUnsupported = true),
-            decide("https://example.com", OpenLinksIn.InAppBrowser),
-        )
-        // Nothing to warn about when the user didn't ask for in-app.
-        assertEquals(LinkOpening.External("https://example.com"), decide("https://example.com", OpenLinksIn.DefaultApp))
+        assertEquals(LinkOpening.External("https://example.com"), decide("https://example.com", OpenLinksIn.InAppBrowser))
+        assertEquals(OpenLinksIn.DefaultApp, decide.effective(OpenLinksIn.InAppBrowser))
+
+        support.isSupported = true
+        assertEquals(OpenLinksIn.InAppBrowser, decide.effective(OpenLinksIn.InAppBrowser))
     }
 }

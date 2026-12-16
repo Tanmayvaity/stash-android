@@ -8,7 +8,8 @@ data class SettingsUiState(
     val categoryCount: Int = 0,
     val ruleCount: Int = 0,
     val linkCount: Int = 0,
-    val inAppBrowserSupported: Boolean = true,
+    /** Whether this phone's WebView can show pages in Stash; the Open links in row shows only then. */
+    val inAppBrowserSupported: Boolean = false,
 ) {
     val categoriesValue: String
         get() = "$categoryCount · ${if (ruleCount == 1) "1 rule" else "$ruleCount rules"}"

@@ -44,8 +44,10 @@ class SettingsViewModel @Inject constructor(
         siteRuleRepository.observeRules(),
         linkRepository.observeLinkCount(),
     ) { settings, categories, rules, links ->
-        SettingsUiState(settings, categories.size, rules.size, links, inAppSupported)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+        // Unsupported: the row is hidden and counts as Default app; the stored choice is kept.
+        val shown = if (inAppSupported) settings else settings.copy(openLinksIn = OpenLinksIn.DefaultApp)
+        SettingsUiState(shown, categories.size, rules.size, links, inAppSupported)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState(inAppBrowserSupported = inAppSupported))
 
     private val _effects = Channel<SettingsEffect>(Channel.BUFFERED)
     val effects: Flow<SettingsEffect> = _effects.receiveAsFlow()

@@ -256,13 +256,15 @@ fun SettingsScreen(
                 }
             }
 
-            SectionHeader("Opening links")
-            OpenLinksInPicker(
-                selected = settings.openLinksIn,
-                inAppSupported = state.inAppBrowserSupported,
-                onSelect = actions.onOpenLinksIn,
-                shape = groupedShape(0, 1),
-            )
+            // The only row here; hidden, with its section, until the WebView supports in-app pages.
+            if (state.inAppBrowserSupported) {
+                SectionHeader("Opening links")
+                OpenLinksInPicker(
+                    selected = settings.openLinksIn,
+                    onSelect = actions.onOpenLinksIn,
+                    shape = groupedShape(0, 1),
+                )
+            }
 
             SectionHeader("Copy and share")
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {

@@ -87,7 +87,7 @@ class LinksViewModelTest {
 
             browserSupport.isSupported = false
             vm.onOpen(item)
-            assertEquals(LinksEffect.OpenUrl(item.url, inAppUnsupported = true), awaitItem())
+            assertEquals(LinksEffect.OpenUrl(item.url), awaitItem())
         }
     }
 

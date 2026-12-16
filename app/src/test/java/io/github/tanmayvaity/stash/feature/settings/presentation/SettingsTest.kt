@@ -144,7 +144,7 @@ class SettingsTest {
     }
 
     @Test
-    fun openLinksInRowPicksWhereLinksOpen() {
+    fun openLinksInRowShowsOnlyWhenSupported() {
         var picked: OpenLinksIn? = null
         var supported by mutableStateOf(true)
         compose.setContent {
@@ -156,12 +156,33 @@ class SettingsTest {
                 )
             }
         }
-        compose.onNodeWithText("Open links in").assertExists()
+        compose.onNodeWithText("Opening links").assertExists()
         compose.onNodeWithText("Your browser, or the app that handles the link").assertExists()
         compose.onNodeWithText("In-app browser").performScrollTo().performClick()
         assertEquals(OpenLinksIn.InAppBrowser, picked)
 
         supported = false
-        compose.onNodeWithText("can't show pages inside Stash", substring = true).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Opening links").assertDoesNotExist()
+        compose.onNodeWithText("Open links in").assertDoesNotExist()
+        compose.onNodeWithText("In-app browser").assertDoesNotExist()
+    }
+
+    @Test
+    fun unsupportedWebViewCountsAsDefaultAppButKeepsTheStoredChoice() = runTest {
+        val settings = FakeSettingsRepository(UserSettings(openLinksIn = OpenLinksIn.InAppBrowser))
+        val links = FakeLinkRepository(emptyList())
+        fun vm(supported: Boolean) = SettingsViewModel(
+            settings, FakeCategoryRepository(), FakeSiteRuleRepository(), links, DeleteAllLinksUseCase(links),
+            SetOpenLinksInUseCase(settings), IsInAppBrowserSupportedUseCase(FakeInAppBrowserSupport(supported)),
+        )
+        vm(supported = false).uiState.test {
+            val state = expectMostRecentItem()
+            assertEquals(false, state.inAppBrowserSupported)
+            assertEquals(OpenLinksIn.DefaultApp, state.settings.openLinksIn)
+        }
+        assertEquals(OpenLinksIn.InAppBrowser, settings.state.value.openLinksIn)
+        vm(supported = true).uiState.test {
+            assertEquals(OpenLinksIn.InAppBrowser, expectMostRecentItem().settings.openLinksIn)
+        }
     }
 }

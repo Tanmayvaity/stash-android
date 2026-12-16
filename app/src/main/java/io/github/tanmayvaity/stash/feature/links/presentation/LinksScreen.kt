@@ -106,8 +106,6 @@ fun LinksRoute(
                 }
                 is LinksEffect.OpenUrl -> if (!ExternalActions.openUrl(context, effect.url)) {
                     launch { snackbars.showSnackbar("No app can open this link") }
-                } else if (effect.inAppUnsupported) {
-                    launch { snackbars.showSnackbar("In-app browser isn't supported by this phone's WebView, so the link opened in your browser", duration = SnackbarDuration.Long) }
                 }
                 is LinksEffect.OpenInApp -> navigation.onOpenInBrowser(effect.url)
                 is LinksEffect.SendMessage -> if (!ExternalActions.sendAsMessage(context, effect.text)) {
