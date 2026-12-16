@@ -20,6 +20,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.SetLinkLayoutUseCase
 
 class CategoryLinksViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule()
@@ -32,15 +34,29 @@ class CategoryLinksViewModelTest {
         ),
     )
 
+    private val settings = FakeSettingsRepository()
+
     private fun viewModel(categoryId: Long = dev.id) = CategoryLinksViewModel(
         categoryId = categoryId,
         observeLinkGroups = ObserveLinkGroupsUseCase(links, FilterLinksUseCase(), GroupLinksByDateUseCase(TestData.clock)),
-        settingsRepository = FakeSettingsRepository(),
+        settingsRepository = settings,
         formatLinkText = FormatLinkTextUseCase(),
         deleteLinks = DeleteLinksUseCase(links),
         restoreLinks = RestoreLinksUseCase(links),
         clock = TestData.clock,
+        setLinkLayout = SetLinkLayoutUseCase(settings),
     )
+
+    @Test
+    fun `chosen layout is shown and shared with home`() = runTest {
+        val vm = viewModel()
+        vm.uiState.test {
+            assertEquals(LinkLayout.Cards, expectMostRecentItem().layout)
+            vm.onLayoutChosen(LinkLayout.Plain)
+            assertEquals(LinkLayout.Plain, expectMostRecentItem().layout)
+        }
+        assertEquals(LinkLayout.Plain, settings.state.value.linkLayout)
+    }
 
     @Test
     fun `shows only the category's links`() = runTest {

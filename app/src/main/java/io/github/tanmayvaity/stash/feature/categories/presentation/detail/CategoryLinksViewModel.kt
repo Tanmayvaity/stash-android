@@ -18,6 +18,7 @@ import io.github.tanmayvaity.stash.feature.links.presentation.LinkItemUi
 import io.github.tanmayvaity.stash.feature.links.presentation.LinksEffect
 import io.github.tanmayvaity.stash.feature.links.presentation.timeLabel
 import io.github.tanmayvaity.stash.feature.settings.domain.LinkLayout
+import io.github.tanmayvaity.stash.feature.settings.domain.usecase.SetLinkLayoutUseCase
 import io.github.tanmayvaity.stash.feature.settings.domain.SettingsRepository
 import io.github.tanmayvaity.stash.feature.settings.domain.UserSettings
 import kotlinx.coroutines.channels.Channel
@@ -58,6 +59,7 @@ class CategoryLinksViewModel @AssistedInject constructor(
     private val deleteLinks: DeleteLinksUseCase,
     private val restoreLinks: RestoreLinksUseCase,
     private val clock: Clock,
+    private val setLinkLayout: SetLinkLayoutUseCase,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -142,4 +144,9 @@ class CategoryLinksViewModel @AssistedInject constructor(
 
     private fun format(item: LinkItemUi, format: CopyFormat) =
         formatLinkText(item.title, item.url, format, item.category?.name, settings.value.includeCategory)
+
+    /** Same remembered choice as the home list, so both screens show links the same way. */
+    fun onLayoutChosen(layout: LinkLayout) {
+        viewModelScope.launch { setLinkLayout(layout) }
+    }
 }

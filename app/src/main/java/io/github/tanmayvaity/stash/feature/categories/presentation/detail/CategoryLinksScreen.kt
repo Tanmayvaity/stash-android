@@ -18,6 +18,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import io.github.tanmayvaity.stash.feature.links.presentation.component.LinkLayoutMenu
+import androidx.compose.runtime.remember
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
@@ -76,6 +80,7 @@ data class CategoryLinksActions(
     val onSelectAll: () -> Unit = {},
     val onClearSelection: () -> Unit = {},
     val onDeleteSelected: () -> Unit = {},
+    val onLayoutChosen: (LinkLayout) -> Unit = {},
 )
 
 @Composable
@@ -150,6 +155,7 @@ fun CategoryLinksRoute(
             onSelectAll = viewModel::onSelectAll,
             onClearSelection = viewModel::onClearSelection,
             onDeleteSelected = viewModel::onDeleteSelected,
+            onLayoutChosen = viewModel::onLayoutChosen,
         ),
         modifier = modifier,
         contentPadding = contentPadding,
@@ -192,11 +198,28 @@ fun CategoryLinksScreen(
                                 tint = if (category.pinned) scheme.primary else scheme.onSurfaceVariant,
                             )
                         }
-                        IconButton(onClick = { editing = true }) {
-                            Icon(StashIcons.Pen, contentDescription = "Edit category")
-                        }
-                        IconButton(onClick = { deleting = true }) {
-                            Icon(StashIcons.Trash, contentDescription = "Delete category", tint = scheme.error)
+                        LinkLayoutMenu(current = state.layout, onChoose = actions.onLayoutChosen)
+                        // Edit and delete are used less, so they sit in a menu and the bar stays
+                        // roomy on small screens.
+                        Box {
+                            var more by remember { mutableStateOf(false) }
+                            IconButton(onClick = { more = true }) {
+                                Icon(StashIcons.More, contentDescription = "More options")
+                            }
+                            DropdownMenu(expanded = more, onDismissRequest = { more = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("Edit category") },
+                                    leadingIcon = { Icon(StashIcons.Pen, contentDescription = null, modifier = Modifier.size(20.dp)) },
+                                    onClick = { more = false; editing = true },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Delete category", color = scheme.error) },
+                                    leadingIcon = {
+                                        Icon(StashIcons.Trash, contentDescription = null, tint = scheme.error, modifier = Modifier.size(20.dp))
+                                    },
+                                    onClick = { more = false; deleting = true },
+                                )
+                            }
                         }
                     },
                 )
