@@ -3,6 +3,7 @@ package io.github.tanmayvaity.stash.feature.quicksave.presentation
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -54,10 +55,10 @@ class QuickSaveActivity : ComponentActivity() {
                 val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
                 val scope = rememberCoroutineScope()
                 val close: () -> Unit = {
-                    scope.launch { sheetState.hide() }.invokeOnCompletion { finish() }
+                    scope.launch { sheetState.hide() }.invokeOnCompletion { finishWithConfirmation() }
                 }
                 ModalBottomSheet(
-                    onDismissRequest = { finish() },
+                    onDismissRequest = { finishWithConfirmation() },
                     sheetState = sheetState,
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
@@ -79,6 +80,20 @@ class QuickSaveActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private var confirmed = false
+
+    /**
+     * Closes the sheet and, when the link is in Stash, confirms it with a toast. The toast uses
+     * the application context so it stays up over the other app after this activity finishes.
+     */
+    private fun finishWithConfirmation() {
+        if (!confirmed) {
+            confirmed = true
+            viewModel.closingMessage()?.let { Toast.makeText(applicationContext, it, Toast.LENGTH_SHORT).show() }
+        }
+        finish()
     }
 
     /** "Shared from Chrome" when Android tells us the sending app, otherwise a generic label. */

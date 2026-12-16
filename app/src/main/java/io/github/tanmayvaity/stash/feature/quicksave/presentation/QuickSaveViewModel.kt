@@ -132,6 +132,19 @@ class QuickSaveViewModel @AssistedInject constructor(
         }
     }
 
+    /**
+     * The confirmation to show once the sheet closes and the user is back in the other app:
+     * "Saved to Stash · Dev", "Already in Stash · Dev", or without the category when Unsorted.
+     * Null when nothing ended up in Stash: no link was shared, the save has not finished, or
+     * Open Stash took the link over to the Save screen.
+     */
+    fun closingMessage(): String? {
+        if (linkId == null) return null
+        val stage = _state.value.stage as? QuickSaveStage.Saved ?: return null
+        val heading = if (stage.alreadySaved) "Already in Stash" else "Saved to Stash"
+        return stage.category?.let { "$heading · ${it.name}" } ?: heading
+    }
+
     fun onToggleChange() {
         _state.update { it.copy(changing = !it.changing) }
     }
