@@ -118,11 +118,24 @@ fun CategoriesScreen(
                 state.categories.chunked(2).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { item ->
-                            CategoryCard(item, onClick = { actionsFor = item.category.id }, modifier = Modifier.weight(1f))
+                            CategoryCard(
+                                item,
+                                onClick = { actions.onShowLinks(item.category.id) },
+                                onLongClick = { actionsFor = item.category.id },
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                         if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
+            }
+            if (state.categories.isNotEmpty()) {
+                Text(
+                    "Tap a category to see its links. Hold it for more options.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, top = 10.dp),
+                )
             }
             OutlinedPillButton(
                 text = "New category",

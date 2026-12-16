@@ -8,7 +8,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.tanmayvaity.stash.core.designsystem.theme.StashTheme
 import io.github.tanmayvaity.stash.core.model.SiteRule
@@ -54,7 +56,7 @@ class CategoriesScreenTest {
             }
         }
         compose.onNodeWithContentDescription("Remove rule for youtube.com").performClick()
-        compose.onNodeWithText("AI").performClick()
+        compose.onNodeWithText("AI").performTouchInput { longClick() }
         compose.onNodeWithText("Show links").performClick()
         compose.waitForIdle()
         assertEquals(1L, removed)
@@ -64,12 +66,23 @@ class CategoriesScreenTest {
     @Test
     fun actionsSheetShowsCountsAndPrefillsTheSiteRule() {
         compose.setContent { StashTheme(darkTheme = false) { CategoriesScreen(state, CategoriesActions()) } }
-        compose.onAllNodesWithText("Videos")[0].performClick()
+        compose.onAllNodesWithText("Videos")[0].performTouchInput { longClick() }
         compose.onNodeWithText("0 links · 1 site rule").assertIsDisplayed()
         compose.onNodeWithText("Delete category").assertIsDisplayed()
         compose.onNodeWithText("Always save a site's links here").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Add rule").assertIsDisplayed()
         compose.onNode(hasText("Videos") and isToggleable()).assertIsOn()
+    }
+
+    @Test
+    fun tappingACardShowsItsLinks() {
+        var shown: Long? = null
+        compose.setContent {
+            StashTheme(darkTheme = false) { CategoriesScreen(state, CategoriesActions(onShowLinks = { shown = it })) }
+        }
+        compose.onNodeWithText("Dev").performClick()
+        assertEquals(dev.id, shown)
+        compose.onNodeWithText("Show links").assertDoesNotExist()
     }
 }
