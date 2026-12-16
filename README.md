@@ -37,16 +37,6 @@ download from Settings, shared with other apps. It works on recent flagships
 Galaxy S25 and later, and many recent OnePlus, Xiaomi, OPPO, vivo, Motorola and Honor phones.
 Everywhere else Stash works exactly as before.
 
-Why this option, and not the others:
-
-| Option | Why not (for now) |
-| --- | --- |
-| **ML Kit GenAI Prompt API (Gemini Nano)** | **Chosen.** Stable API, real language understanding, zero model bytes in the APK, the system manages updates and memory. Its only limit is device support, and the rules cover the rest. |
-| MediaPipe / LiteRT-LM with Gemma 3 bundled or downloaded by Stash | Works on more phones, but Stash would ship or host a 0.5–2 GB model, manage RAM and GPU itself, and be slow on mid-range phones. Too heavy for a link saver. |
-| MediaPipe Text Embedder (e.g. a small sentence encoder) comparing links to category names | Small and runs everywhere, but category names like "Reading" or "Dev" are too short to embed well, so it rarely beats the keyword rules, and the model file still has to ship in the APK. |
-| ML Kit GenAI Embeddings | Still alpha, and the same device list as Gemini Nano, so it adds nothing the Prompt API doesn't. |
-| A custom TFLite text classifier | Needs labelled training data and only knows fixed categories, but Stash's categories are yours to create and rename. |
-
 Everything sits behind the `LinkClassifier` interface (`feature/save/domain`), so a bring-your-own
 provider can be added later as one more implementation.
 
