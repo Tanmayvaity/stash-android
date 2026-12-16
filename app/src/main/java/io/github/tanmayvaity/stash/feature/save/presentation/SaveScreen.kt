@@ -35,7 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.tanmayvaity.stash.core.designsystem.component.CategoryNameDialog
+import io.github.tanmayvaity.stash.core.designsystem.component.CategoryNameSheet
 import io.github.tanmayvaity.stash.core.designsystem.component.CategoryTag
 import io.github.tanmayvaity.stash.core.designsystem.component.PillButton
 import io.github.tanmayvaity.stash.core.designsystem.component.SmallScreenHeader
@@ -205,7 +205,7 @@ fun SaveScreen(
     }
 
     if (creatingCategory) {
-        CategoryNameDialog(
+        CategoryNameSheet(
             title = "New category",
             confirmLabel = "Create",
             onConfirm = { name ->

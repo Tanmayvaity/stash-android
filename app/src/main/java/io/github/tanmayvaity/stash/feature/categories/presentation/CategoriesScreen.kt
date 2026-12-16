@@ -28,18 +28,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.tanmayvaity.stash.core.designsystem.component.CategoryNameDialog
+import io.github.tanmayvaity.stash.core.designsystem.component.CategoryNameSheet
 import io.github.tanmayvaity.stash.core.designsystem.component.LargeScreenHeader
 import io.github.tanmayvaity.stash.core.designsystem.component.OutlinedPillButton
 import io.github.tanmayvaity.stash.core.designsystem.component.SectionHeader
 import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
 import io.github.tanmayvaity.stash.core.designsystem.theme.groupedShape
 import io.github.tanmayvaity.stash.core.designsystem.util.LocalSnackbarHostState
-import io.github.tanmayvaity.stash.feature.categories.presentation.component.AddSiteRuleDialog
+import io.github.tanmayvaity.stash.feature.categories.presentation.component.AddSiteRuleSheet
 import io.github.tanmayvaity.stash.feature.categories.presentation.component.AutoSortCard
 import io.github.tanmayvaity.stash.feature.categories.presentation.component.CategoryActionsSheet
 import io.github.tanmayvaity.stash.feature.categories.presentation.component.CategoryCard
-import io.github.tanmayvaity.stash.feature.categories.presentation.component.DeleteCategoryDialog
+import io.github.tanmayvaity.stash.feature.categories.presentation.component.DeleteCategorySheet
 import io.github.tanmayvaity.stash.feature.categories.presentation.component.SiteRuleRow
 
 @Composable
@@ -175,7 +175,7 @@ fun CategoriesScreen(
         )
     }
     if (creating) {
-        CategoryNameDialog(
+        CategoryNameSheet(
             title = "New category",
             confirmLabel = "Create",
             onConfirm = { creating = false; actions.onCreate(it) },
@@ -183,7 +183,7 @@ fun CategoriesScreen(
         )
     }
     state.categories.find { it.category.id == renaming }?.let { item ->
-        CategoryNameDialog(
+        CategoryNameSheet(
             title = "Rename category",
             confirmLabel = "Rename",
             initialName = item.category.name,
@@ -192,7 +192,7 @@ fun CategoriesScreen(
         )
     }
     state.categories.find { it.category.id == deleting }?.let { item ->
-        DeleteCategoryDialog(
+        DeleteCategorySheet(
             name = item.category.name,
             linkCount = item.linkCount,
             onConfirm = { deleting = null; actions.onDelete(item.category.id) },
@@ -200,7 +200,7 @@ fun CategoriesScreen(
         )
     }
     if (addingRule) {
-        AddSiteRuleDialog(
+        AddSiteRuleSheet(
             categories = state.plainCategories,
             onAdd = { site, id -> addingRule = false; actions.onAddRule(site, id) },
             onDismiss = { addingRule = false },

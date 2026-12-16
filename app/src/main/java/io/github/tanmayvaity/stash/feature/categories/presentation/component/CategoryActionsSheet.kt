@@ -16,7 +16,7 @@ import io.github.tanmayvaity.stash.core.designsystem.component.NavigationRow
 import io.github.tanmayvaity.stash.core.designsystem.theme.groupedShape
 import io.github.tanmayvaity.stash.feature.categories.domain.model.CategoryWithCount
 import io.github.tanmayvaity.stash.feature.categories.presentation.countLabel
-import io.github.tanmayvaity.stash.feature.links.presentation.component.SheetHandle
+import io.github.tanmayvaity.stash.core.designsystem.component.SheetHandle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

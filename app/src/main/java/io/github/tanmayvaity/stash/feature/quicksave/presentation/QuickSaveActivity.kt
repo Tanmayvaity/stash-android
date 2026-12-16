@@ -20,7 +20,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.withCreationCallback
 import io.github.tanmayvaity.stash.MainActivity
 import io.github.tanmayvaity.stash.core.designsystem.theme.StashTheme
-import io.github.tanmayvaity.stash.feature.links.presentation.component.SheetHandle
+import io.github.tanmayvaity.stash.core.designsystem.component.SheetHandle
 import kotlinx.coroutines.launch
 
 /**

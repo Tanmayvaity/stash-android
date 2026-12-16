@@ -10,10 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,7 +39,8 @@ import io.github.tanmayvaity.stash.feature.ai.presentation.OnDeviceAiViewModel
 import io.github.tanmayvaity.stash.feature.backup.domain.model.ExportFormat
 import io.github.tanmayvaity.stash.feature.backup.presentation.BackupViewModel
 import io.github.tanmayvaity.stash.feature.backup.presentation.CreateTypedDocument
-import io.github.tanmayvaity.stash.feature.backup.presentation.component.ExportFormatDialog
+import io.github.tanmayvaity.stash.core.designsystem.component.StashActionSheet
+import io.github.tanmayvaity.stash.feature.backup.presentation.component.ExportFormatSheet
 import io.github.tanmayvaity.stash.feature.settings.domain.Toggle
 import io.github.tanmayvaity.stash.feature.settings.domain.isOn
 import io.github.tanmayvaity.stash.feature.settings.presentation.component.CopyFormatPicker
@@ -74,7 +73,7 @@ fun SettingsRoute(
         if (uri != null) backupViewModel.onImport(uri.toString())
     }
     if (pickFormat) {
-        ExportFormatDialog(
+        ExportFormatSheet(
             onPick = { format ->
                 pickFormat = false
                 exportFormat = format
@@ -265,21 +264,14 @@ fun SettingsScreen(
     }
 
     if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text("Delete all links?") },
-            text = {
-                Text(
-                    "This removes ${if (state.linkCount == 1) "your 1 saved link" else "all ${state.linkCount} saved links"}. " +
-                        "Categories and site rules stay. This can't be undone.",
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { confirmDelete = false; actions.onDeleteAllLinks() }) {
-                    Text("Delete all", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Cancel") } },
+        StashActionSheet(
+            title = "Delete all links?",
+            supportingText = "This removes ${if (state.linkCount == 1) "your 1 saved link" else "all ${state.linkCount} saved links"}. " +
+                "Categories and site rules stay. This can't be undone.",
+            onDismiss = { confirmDelete = false },
+            confirmLabel = "Delete all",
+            onConfirm = { confirmDelete = false; actions.onDeleteAllLinks() },
+            destructive = true,
         )
     }
 }

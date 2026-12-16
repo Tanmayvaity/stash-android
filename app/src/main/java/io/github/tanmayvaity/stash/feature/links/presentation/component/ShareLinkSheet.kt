@@ -2,14 +2,11 @@ package io.github.tanmayvaity.stash.feature.links.presentation.component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -29,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.tanmayvaity.stash.core.designsystem.component.OutlinedPillButton
 import io.github.tanmayvaity.stash.core.designsystem.component.ScallopBadge
+import io.github.tanmayvaity.stash.core.designsystem.component.SheetHandle
 import io.github.tanmayvaity.stash.core.designsystem.icon.StashIcons
 import io.github.tanmayvaity.stash.core.designsystem.theme.ScallopSpec
 import io.github.tanmayvaity.stash.core.designsystem.theme.colors
@@ -53,17 +51,6 @@ fun ShareLinkSheet(
     ) {
         ShareLinkSheetContent(item = item, onTarget = onTarget, onCancel = onDismiss)
     }
-}
-
-@Composable
-fun SheetHandle() {
-    Box(
-        Modifier
-            .padding(top = 16.dp, bottom = 18.dp)
-            .width(32.dp)
-            .height(4.dp)
-            .background(MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(2.dp)),
-    )
 }
 
 @Composable
