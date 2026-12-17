@@ -19,8 +19,6 @@ coreSplashscreen = "1.2.0"
 okhttp = "5.3.2"
 # 3.4.0 is the newest Coil on Compose 1.10 and Kotlin 2.3 (3.5 pulls Compose 1.11, 3.6 needs compileSdk 37).
 coil = "3.4.0"
-# alpha02 is the first androidx.web on compileSdk 36 / AGP 9.0 (alpha01 needs compileSdk 37 and AGP 9.1).
-androidxWeb = "1.0.0-alpha02"
 jsoup = "1.24.1"
 mlkit-genai-prompt = "1.0.0"
 material3 = "1.5.0-alpha10"
@@ -66,7 +64,6 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 
 okhttp = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
-androidx-web-compose = { module = "androidx.web:web-compose", version.ref = "androidxWeb" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "okhttp" }

@@ -256,7 +256,7 @@ fun SettingsScreen(
                 }
             }
 
-            // The only row here; hidden, with its section, until the WebView supports in-app pages.
+            // The only row here; hidden, with its section, on phones without a WebView.
             if (state.inAppBrowserSupported) {
                 SectionHeader("Opening links")
                 OpenLinksInPicker(

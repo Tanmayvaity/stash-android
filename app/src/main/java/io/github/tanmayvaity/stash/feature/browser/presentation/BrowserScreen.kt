@@ -1,6 +1,9 @@
 package io.github.tanmayvaity.stash.feature.browser.presentation
 
 import android.graphics.Bitmap
+import android.os.Bundle
+import android.view.ViewGroup
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -27,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -34,11 +38,8 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
-import androidx.web.compose.WebChromeClientBridge
-import androidx.web.compose.WebSurface
-import androidx.web.compose.WebViewBridge
-import androidx.web.compose.retainWebContent
 import io.github.tanmayvaity.stash.core.presentation.designsystem.icon.StashIcons
 import io.github.tanmayvaity.stash.core.presentation.designsystem.util.LocalSnackbarHostState
 import io.github.tanmayvaity.stash.core.presentation.platform.ExternalActions
@@ -54,9 +55,10 @@ data class BrowserActions(
 )
 
 /**
- * Stash's in-app browser. The page is drawn by androidx.web's Compose [WebSurface], which keeps
- * the page (a WebContent) alive across configuration changes. Back goes back through the page's
- * history first, then closes the screen.
+ * Stash's in-app browser. The page is drawn by the classic android.webkit [WebView] inside an
+ * [AndroidView], until androidx.web's Compose WebSurface works on released WebViews. The page's
+ * history is saved with the screen's state, so it survives rotation and process death. Back goes
+ * back through the page's history first, then closes the screen.
  */
 @Composable
 fun BrowserRoute(url: String, onClose: () -> Unit, modifier: Modifier = Modifier) {
@@ -66,12 +68,9 @@ fun BrowserRoute(url: String, onClose: () -> Unit, modifier: Modifier = Modifier
     val scope = rememberCoroutineScope()
 
     var state by remember(url) { mutableStateOf(BrowserUiState(url)) }
-    var bridge by remember { mutableStateOf<WebViewBridge?>(null) }
-    val content = retainWebContent()
-    // Loaded once per screen: WebContent keeps the page (and its history) across rotations.
-    var loaded by rememberSaveable(url) { mutableStateOf(false) }
+    val holder = rememberSaveable(url, saver = WebViewHolder.Saver) { WebViewHolder() }
 
-    BackHandler(enabled = state.canGoBack) { bridge?.goBack() }
+    BackHandler(enabled = state.canGoBack) { holder.webView?.goBack() }
 
     BrowserScreen(
         state = state,
@@ -92,10 +91,10 @@ fun BrowserRoute(url: String, onClose: () -> Unit, modifier: Modifier = Modifier
         ),
         modifier = modifier,
     ) { pageModifier ->
-        WebSurface(
-            content = content,
-            bridgeFactory = { ctx ->
-                WebViewBridge(ctx).apply {
+        AndroidView(
+            factory = { ctx ->
+                WebView(ctx).apply {
+                    layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                     @Suppress("SetJavaScriptEnabled")
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
@@ -121,7 +120,7 @@ fun BrowserRoute(url: String, onClose: () -> Unit, modifier: Modifier = Modifier
                             return true
                         }
                     }
-                    setWebChromeClient(object : WebChromeClientBridge() {
+                    webChromeClient = object : WebChromeClient() {
                         override fun onProgressChanged(view: WebView, newProgress: Int) {
                             state = state.copy(progress = newProgress)
                         }
@@ -129,20 +128,36 @@ fun BrowserRoute(url: String, onClose: () -> Unit, modifier: Modifier = Modifier
                         override fun onReceivedTitle(view: WebView, title: String?) {
                             state = state.copy(title = title)
                         }
-                    })
+                    }
+                    val restored = holder.savedState?.let { restoreState(it) } != null
+                    holder.savedState = null
+                    if (!restored) loadUrl(url)
+                    holder.webView = this
                 }
             },
-            bridgeUpdate = { webView ->
-                bridge = webView
-                if (!loaded) {
-                    loaded = true
-                    webView.loadUrl(url)
-                } else {
-                    state = state.copy(url = webView.url ?: state.url, title = webView.title, canGoBack = webView.canGoBack(), progress = webView.progress)
-                }
+            onRelease = { webView ->
+                if (holder.webView === webView) holder.webView = null
+                webView.stopLoading()
+                webView.destroy()
             },
-            bridgeRelease = { bridge = null },
             modifier = pageModifier,
+        )
+    }
+}
+
+/**
+ * Keeps the screen's [WebView] and, across rotation or process death, its back/forward history.
+ * The history is read from the WebView only when the screen's state is saved.
+ */
+private class WebViewHolder(var savedState: Bundle? = null) {
+    var webView: WebView? = null
+
+    companion object {
+        val Saver: Saver<WebViewHolder, Bundle> = Saver(
+            save = { holder ->
+                holder.webView?.let { view -> Bundle().also { view.saveState(it) } } ?: holder.savedState
+            },
+            restore = { WebViewHolder(savedState = it) },
         )
     }
 }

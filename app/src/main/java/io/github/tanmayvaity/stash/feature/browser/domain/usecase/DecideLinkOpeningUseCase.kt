@@ -9,9 +9,8 @@ import javax.inject.Inject
  * Decides where a tapped link opens. Only web (http/https) links can go to the in-app browser;
  * anything else goes to the default app.
  *
- * While this phone's WebView can't show pages in-app the setting is hidden and counts as Default
- * app, whatever was stored. The stored choice is kept, so it applies once a WebView update adds
- * support.
+ * On a phone without a usable WebView the setting is hidden and counts as Default app, whatever
+ * was stored. The stored choice is kept, so it applies again once a WebView is installed.
  */
 class DecideLinkOpeningUseCase @Inject constructor(private val support: InAppBrowserSupport) {
     operator fun invoke(url: String, preference: OpenLinksIn): LinkOpening =
